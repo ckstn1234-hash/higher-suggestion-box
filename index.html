@@ -571,7 +571,9 @@ function toggleViewMode(){
   try { sessionStorage.setItem("higher.viewAs", S.viewAs); } catch(e){}
   renderHeader();
   const allowed = (NAV[role()] || NAV.guest).map(n => n.k);
-  go(allowed.indexOf(S.view) >= 0 ? S.view : defaultView());
+  const twin = { tiers: "tiers-admin", "tiers-admin": "tiers", scores: "scores-admin", "scores-admin": "scores", roster: "members", members: "roster" }[S.view];
+  const next = (twin && allowed.indexOf(twin) >= 0) ? twin : (allowed.indexOf(S.view) >= 0 ? S.view : defaultView());
+  go(next);
   toast(S.viewAs === "member" ? "회원 뷰로 전환했습니다" : "운영진 뷰로 돌아왔습니다",
         S.viewAs === "member" ? "일반 회원이 보는 화면입니다" : "운영진 화면입니다");
 }
