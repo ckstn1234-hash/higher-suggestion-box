@@ -7,26 +7,26 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v15 (Production, 2026-11-29 14:49 KST) |
-| 캐시 버전 | `higher-v15-2026-11-29` |
+| 현재 배포 | v16 (Production, 2026-11-29 15:03 KST) |
+| 캐시 버전 | `higher-v16-2026-11-29` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/` 커밋 `6a43168` (배포본 index.html·sw.js·README 는 `c0ddd2c` 기준), `work/higher-pages.zip` |
-| 검증 | 배포본 `/` 응답 sha256 `8a5e45d3…` = GitHub Pages·로컬 index.html, sw.js sha256 `14af36b3…`, `VERSION` `higher-v15-2026-11-29`, `push`/`notificationclick` 등록, 캐시 키 `higher-v15-2026-11-29` |
+| 소스 | `work/higher-suggestion-box-live/` 커밋 `84dba91`, `work/higher-pages.zip` |
+| 검증 | 배포본 `/` 응답 sha256 `14084f73…` = GitHub Pages·로컬 index.html, sw.js sha256 `f0d179a8…`, `VERSION` `higher-v16-2026-11-29`, 브라우저 서비스 워커 제어·캐시 키 `higher-v16-2026-11-29` 확인 |
 
-## v15에 들어간 변경 (2026-11-29 14:49)
+## v16에 들어간 변경 (2026-11-29 15:03)
 
-1. **`sw.js` v15** — 캐시·fetch 전략은 그대로 두고 `VERSION`만 올린 뒤, `push`(잠금화면 알림 표시)와 `notificationclick`(해당 글로 이동, `?hrpost=<글 id>#highroll`) 핸들러를 병합.
-2. **🔔 알림함 + 이 기기 웹 푸시** — 헤더 알림 버튼과 미읽음 배지(`highroll_unread_count`), 알림 목록(누가 글/댓글에서 태그했는지·미리보기·시각·미읽음 강조), 클릭 시 읽음 처리 후 HighRoll 해당 글로 이동·강조, 모두 읽음, 푸시 켜기/끄기와 기기 상태(허용/차단/iOS 홈 화면 필요) 표시.
-3. **@태그 알림 발송 연결** — 글 작성·수정, 댓글 작성 시 본문의 `@이름`을 명단 기준으로 추출해 `send-highroll-push` 호출(실패해도 글·댓글은 성공 처리).
-4. **점수 기록 확인창** — `submitScore()`가 저장 전에 날짜·행사명·회원명·게임 1~4·합계·평균을 요약해 확인을 받는다(취소 시 저장 안 함).
+1. **새 익명 건의 → 운영진 폰 푸시 연결** — `submitSuggestion()`이 `submit_suggestion` RPC 응답의 건의 id로 `POST /functions/v1/send-highroll-push`(`{ kind: "new_suggestion", suggestion_id }`)를 anon 키로 호출한다(실패해도 접수는 성공 처리). 서버는 `suggestion_id`가 3분 이내 실제 건인지 확인하고 `suggestion_push_log`로 한 번만 발송한다.
+2. **운영진 알림 딥링크** — 서비스 워커가 연 `?tab=admin`(또는 `#admin`)으로 들어오면, 운영진 로그인 상태에서 곧바로 `건의함 관리` 탭으로 이동한다(회원 뷰 중이었어도 운영진 뷰로 복귀). 비로그인은 로그인 화면으로 안내.
+3. **`sw.js` v16** — `VERSION`을 올리고, `new_suggestion` 타입 푸시에 `d.url`이 없으면 `./?tab=admin`으로 여는 기본값 추가(기존 `?hrpost=` 로직 그대로).
+4. **문구** — `건의함 관리` 안내를 “새 건의는 운영진 폰 알림(🔔에서 켜기)과 텔레그램으로도 갑니다.”로 수정.
 
 ## 확인한 것 (라이브)
 
-- Cloudflare `/?cb=` 응답이 로컬 `index.html`과 **같은 바이트**(sha256 `8a5e45d3d65d8c1d…`), `sw.js`도 `14af36b3…` 동일. 배포 후 브라우저에서 서비스 워커 등록·제어(`controller`)와 캐시 키 `higher-v15-2026-11-29` 확인.
-- GitHub Pages(같은 파일): 390×844 iframe에서 헤더 `⤓ · 🔔(배지 1) · 정영수`가 한 줄에 겹침·줄바꿈 없이 표시, 문서 가로 스크롤 없음.
-- 2계정 실제 사용: 이원행(`hrpush_a`)이 `@정영수` 글 → `highroll_notifications` 1건 + `send-highroll-push` 200, 댓글 → 1건 더. 정영수(`hrpush_b`)로 로그인하니 배지 `2` → 글 알림 클릭 시 읽음(`is_read=true`, 배지 `1`) + HighRoll 해당 글로 이동, `모두 읽음` 후 두 건 모두 읽음·배지 사라짐.
-- 점수 확인창: 취소 시 시트 변화 0건(122행 그대로), 확인 시 `score_add` 호출이 실제로 나가고 시트 응답(회원명 데이터 확인 규칙 위반)이 모달에 표시됨.
-- 테스트 계정 2개·게시글·댓글·알림은 모두 삭제(현재 `admin` 1계정, HighRoll 글 0·알림 0·구독 0·Storage 0건).
+- Cloudflare `/?cb=` 응답이 로컬 `index.html`과 **같은 바이트**(sha256 `14084f73…`), `sw.js`도 `f0d179a8…` 동일. GitHub Pages도 같은 바이트. 배포 후 브라우저에서 서비스 워커 제어(`controller`)·캐시 키 `higher-v16-2026-11-29` 확인.
+- 비로그인 상태에서 화면으로 익명 건의 1건 제출 → 접수 성공 화면 + `suggestion_push_log`에 `recipients=1, subscriptions=0` 행 생성(= 운영진 푸시 호출까지 실제로 나감). 테스트 건의는 삭제.
+- 운영진(`admin`) 로그인 후 `?tab=admin`·`#admin` 진입 → `회원 뷰` 상태에서도 운영진 뷰로 돌아와 `건의함 관리` 탭이 열림.
+- 백엔드 E2E(`db/suggestion_push_e2e_test.py`, 27/27 PASS): 비로그인 anon 호출 → 운영진 구독에만 발송, 실제 암호문 복호화로 제목/본문/URL/tag 확인, 같은 id 재호출 차단, 없는 id 404·형식오류 400·3분 지난 건의 400, 만료(410) 구독 자동 삭제.
+- 남은 확인(사용자 기기 필요): 아이폰 홈 화면 앱에서 🔔 → `이 기기에서 알림 받기`를 눌러 구독을 만든 뒤, 다른 사람이 건의를 보내면 잠금화면 알림이 오는지. 이 자동화 브라우저는 알림 권한이 `denied`라 구독 생성·실수신을 대신 확인할 수 없다.
 
 ## 앞으로 고칠 때 (수동 업로드)
 
