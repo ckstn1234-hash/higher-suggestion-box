@@ -48,8 +48,7 @@
   .ibtn .tiny{font-size:13px;line-height:1}
   .ibtn.primary{background:#f0a020;border-color:#f0a020;color:#241703}
   .ibtn .who{max-width:104px;overflow:hidden;text-overflow:ellipsis}
-  nav.tabs{display:flex;gap:6px;margin:14px 0 0;padding:0 0 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0;padding:0 0 10px}
   nav.tabs button{
     flex:none;border:0;background:rgba(255,255,255,.08);color:#c3cee6;font-size:13px;font-weight:700;
     padding:9px 13px;border-radius:10px;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;
@@ -226,6 +225,8 @@
     .grid2{grid-template-columns:1fr}
     .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
     .field{margin-bottom:11px}
+    nav.tabs{gap:5px}
+    nav.tabs button{padding:7px 10px;font-size:12px;border-radius:9px}
   }
   @media(max-width:560px){
     .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
