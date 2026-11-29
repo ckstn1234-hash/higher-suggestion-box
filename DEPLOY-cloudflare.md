@@ -10,7 +10,7 @@
 | 현재 배포 | v15 (Production, 2026-11-29 14:49 KST) |
 | 캐시 버전 | `higher-v15-2026-11-29` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/` 커밋 `273c595`, `work/higher-pages.zip` |
+| 소스 | `work/higher-suggestion-box-live/` 커밋 `6a43168` (배포본 index.html·sw.js·README 는 `c0ddd2c` 기준), `work/higher-pages.zip` |
 | 검증 | 배포본 `/` 응답 sha256 `8a5e45d3…` = GitHub Pages·로컬 index.html, sw.js sha256 `14af36b3…`, `VERSION` `higher-v15-2026-11-29`, `push`/`notificationclick` 등록, 캐시 키 `higher-v15-2026-11-29` |
 
 ## v15에 들어간 변경 (2026-11-29 14:49)
