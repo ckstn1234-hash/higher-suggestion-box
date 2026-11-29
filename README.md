@@ -9,7 +9,7 @@
 
 | 역할 | 볼 수 있는 메뉴 |
 | --- | --- |
-| 비로그인 | 익명 건의 작성 (작성자 정보 저장 없음 · 텔레그램 `@HIGHERsexybot` 알림) |
+| 비로그인 | 익명 건의 작성 (작성자 정보 저장 없음 · 실시간 알림(텔레그램)) |
 | 일반 회원 `member` | 회원 명단(이름·직책만), 점수관리(읽기), 티어(읽기), 익명 건의 |
 | 운영진 `admin` | 건의함 관리, 회원관리(전체 정보·웹앱 계정 역할), 회계장부(조회·명령어 입력), 미납회비, 점수 입력, 티어 관리·기준점수, 통계요약, 익명 건의 |
 
@@ -24,7 +24,7 @@
 | `logo.png` 등 | HIGHER 공식 로고와 아이콘 (192/512/apple-touch) |
 | Supabase `public.profiles` | 계정별 아이디·역할(member/admin). 본인 행만 읽기 가능(RLS) |
 | Supabase `public.my_profile` / `admin_list_accounts` / `admin_set_role` | 역할 확인·계정 목록·역할 변경 RPC |
-| Supabase `public.submit_suggestion` | 익명 건의 제출 + 텔레그램 알림 |
+| Supabase `public.submit_suggestion` | 익명 건의 제출 + 실시간 텔레그램 알림 |
 | Supabase `public.admin_suggestions` / `admin_suggestion_update` | 운영진 건의함 관리 RPC |
 | Google Apps Script 웹앱 (`HIGHER 장부 웹앱 API`) | 스프레드시트 읽기/쓰기. 요청마다 Supabase 토큰 검증 후 역할 확인 |
 | 스프레드시트 `HIGHER볼링클럽 장부` | 실제 데이터 원본 (회원관리·회계장부·미납회비추적·점수관리·티어·통계요약) |

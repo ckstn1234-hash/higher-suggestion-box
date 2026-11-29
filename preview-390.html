@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <title>HIGHER 웹앱 모바일 미리보기 (임시)</title>
 <style>
-  body{margin:0;padding:28px;background:#e9ecf2;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+  body{margin:0;padding:24px;background:#e9ecf2;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;display:flex;gap:22px;align-items:flex-start;flex-wrap:nowrap}
   .col{display:flex;flex-direction:column;gap:8px;align-items:center}
-  .cap{font-size:13px;font-weight:700;color:#31384a}
-  .phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;background:#0f1e3d;border:9px solid #1b1f28;box-shadow:0 14px 40px rgba(15,20,35,.35)}
-  .phone.small{width:320px;height:568px;border-radius:38px}
+  .cap{font-size:12.5px;font-weight:700;color:#31384a;text-align:center;line-height:1.35}
+  .phone{position:relative;width:408px;height:862px;border-radius:46px;overflow:hidden;background:#0f1e3d;border:9px solid #1b1f28;box-shadow:0 14px 40px rgba(15,20,35,.35);box-sizing:border-box}
+  .phone.small{width:338px;height:586px;border-radius:38px}
   .phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
   .statusbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;
     padding:6px 22px 0;box-sizing:border-box;color:#fff;font-size:14px;font-weight:700;letter-spacing:.2px;
@@ -19,22 +19,29 @@
 </head>
 <body>
 <div class="col">
-  <div class="cap">A · 390×844 (홈화면 앱, 상태바 54px 겹침) — 최상단</div>
-  <div class="phone" id="p1">
+  <div class="cap">A · iPhone 390×844 홈화면 앱<br>상태바 54px 겹침 · 최상단</div>
+  <div class="phone" data-scroll="0">
     <div class="statusbar"><span>11:04</span><span class="r">▮▮▮ 5G ▮94%</span></div>
     <iframe src="./index.html"></iframe>
   </div>
 </div>
 <div class="col">
-  <div class="cap">B · 390×844 (홈화면 앱) — 400px 스크롤</div>
-  <div class="phone" id="p2">
+  <div class="cap">B · 390×844 · 로그인 화면<br>(로고 카드·아이디 예시 확인)</div>
+  <div class="phone" data-scroll="0">
+    <div class="statusbar"><span>11:04</span><span class="r">▮▮▮ 5G ▮94%</span></div>
+    <iframe src="./index.html#login"></iframe>
+  </div>
+</div>
+<div class="col">
+  <div class="cap">C · 390×844 · 400px 스크롤<br>(헤더가 상태바 영역을 계속 덮는지)</div>
+  <div class="phone" data-scroll="400">
     <div class="statusbar"><span>11:04</span><span class="r">▮▮▮ 5G ▮94%</span></div>
     <iframe src="./index.html"></iframe>
   </div>
 </div>
 <div class="col">
-  <div class="cap">C · 320×568 (작은 화면, 상태바 54px)</div>
-  <div class="phone small" id="p3">
+  <div class="cap">D · 320×568 (작은 화면)<br>상태바 54px</div>
+  <div class="phone small" data-scroll="0">
     <div class="statusbar" style="height:54px"><span>11:04</span><span class="r">▮▮ 5G ▮94%</span></div>
     <iframe src="./index.html"></iframe>
   </div>
@@ -50,22 +57,25 @@
       const s = d.createElement("style");
       s.textContent = "header.top{padding-top:calc(14px + " + SAFE + "px) !important}";
       d.head.appendChild(s);
-      const envTop = getComputedStyle(d.documentElement).getPropertyValue("--x") || "";
-      if (i === 1) { d.documentElement.scrollTop = 400; d.body.scrollTop = 400; f.contentWindow.scrollTo(0, 400); }
-      console.log(i, "env top computed:", envTop, "header padding:", getComputedStyle(d.querySelector("header.top")).paddingTop);
+      const target = Number(phone.dataset.scroll || 0);
+      if (target) setTimeout(() => f.contentWindow.scrollTo(0, target), 400);
     });
   });
   window.__report = () => {
     const out = [];
     document.querySelectorAll(".phone").forEach((phone, i) => {
-      const d = phone.querySelector("iframe").contentDocument;
+      const f = phone.querySelector("iframe");
+      const d = f.contentDocument;
       const h = d.querySelector("header.top"), tile = d.querySelector(".logo-tile"), img = tile.querySelector("img");
-      const hr = h.getBoundingClientRect(), ir = img.getBoundingClientRect();
-      out.push({ frame: i, headerTop: Math.round(hr.top + (parseFloat(h.ownerDocument.defaultView.scrollY) || 0)), headerPadTop: getComputedStyle(h).paddingTop,
-        tile: [Math.round(tile.getBoundingClientRect().width), Math.round(tile.getBoundingClientRect().height)],
-        imgBox: [Math.round(ir.width), Math.round(ir.height)], imgSrc: img.currentSrc.split("/").pop(),
-        fit: getComputedStyle(img).objectFit, docWidth: d.documentElement.scrollWidth, viewport: d.documentElement.clientWidth,
-        brandBottom: Math.round(d.querySelector(".brand").getBoundingClientRect().bottom) });
+      const hr = h.getBoundingClientRect(), br = d.querySelector(".brand").getBoundingClientRect(), ir = img.getBoundingClientRect();
+      out.push({ frame: i, viewport: d.documentElement.clientWidth + "x" + f.contentWindow.innerHeight,
+        scrollY: Math.round(f.contentWindow.scrollY),
+        headerPadTop: getComputedStyle(h).paddingTop, headerTopOnScreen: Math.round(hr.top),
+        brandTop: Math.round(br.top), brandBottom: Math.round(br.bottom),
+        tile: Math.round(tile.getBoundingClientRect().width), imgBox: Math.round(ir.width) + "x" + Math.round(ir.height),
+        imgSrc: img.currentSrc.split("/").pop(), fit: getComputedStyle(img).objectFit,
+        docWidth: d.documentElement.scrollWidth, h1Lines: Math.round(d.querySelector(".brand h1").getBoundingClientRect().height),
+        idPlaceholder: (d.getElementById("loginId") || {}).placeholder || null });
     });
     return out;
   };
