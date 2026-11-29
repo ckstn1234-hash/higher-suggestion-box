@@ -29,10 +29,11 @@
   }
   a{color:inherit}
   .wrap{width:100%;max-width:860px;margin:0 auto;padding:0 16px}
-  header.top{background:linear-gradient(160deg,#12224a 0%,#0f1e3d 60%,#0b1730 100%);color:#fff;padding:16px 0 0;position:sticky;top:0;z-index:30;box-shadow:0 6px 20px rgba(9,17,36,.18)}
+  /* iOS 홈화면 앱(black-translucent)에서는 화면 맨 위가 상태바와 겹치므로 노치/상태바 높이만큼 헤더를 내린다 */
+  header.top{background:linear-gradient(160deg,#12224a 0%,#0f1e3d 60%,#0b1730 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 0 0;position:sticky;top:0;z-index:30;box-shadow:0 6px 20px rgba(9,17,36,.18)}
   .brand{display:flex;align-items:center;gap:11px}
-  .logo-tile{width:44px;height:44px;border-radius:12px;overflow:hidden;flex:none;background:#080808;border:1px solid rgba(255,255,255,.14);box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center}
-  .logo-tile img{width:100%;height:100%;object-fit:cover;display:block}
+  .logo-tile{width:48px;height:48px;border-radius:13px;overflow:hidden;flex:none;background:#0b0b0d;border:1px solid rgba(255,255,255,.14);box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;padding:3px}
+  .logo-tile img{width:100%;height:100%;object-fit:contain;display:block}
   .brand h1{font-size:16.5px;margin:0;letter-spacing:-.2px;font-weight:800}
   .brand p{margin:1px 0 0;font-size:11.5px;color:#9fb0d2;letter-spacing:.02em}
   .brand .txt{min-width:0;flex:1}
@@ -183,7 +184,7 @@
   .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#4b5563}
   .legend span{display:inline-flex;align-items:center;gap:5px}
 
-  footer.foot{padding:18px 0 30px;text-align:center;color:#9aa3b2;font-size:11.5px}
+  footer.foot{padding:18px 0 calc(30px + env(safe-area-inset-bottom,0px));text-align:center;color:#9aa3b2;font-size:11.5px}
   footer.foot img{width:74px;opacity:.5;display:block;margin:0 auto 8px;border-radius:10px}
 
   @media(max-width:560px){
@@ -201,7 +202,7 @@
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <div class="logo-tile"><img src="./logo-mark.png" alt="HIGHER 볼링클럽 로고"></div>
+      <div class="logo-tile"><img src="./logo.png" alt="HIGHER 볼링클럽 로고"></div>
       <div class="txt">
         <h1>HIGHER 볼링클럽</h1>
         <p id="brandSub">우리 클럽 통합 관리</p>

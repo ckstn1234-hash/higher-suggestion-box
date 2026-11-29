@@ -1,14 +1,14 @@
 /* HIGHER 볼링클럽 통합 웹앱 · Service Worker
  * - 앱 껍데기(HTML·로고·매니페스트)만 캐시해서 홈 화면 앱이 빠르게 뜨게 한다.
+ * - 화면은 항상 네트워크 우선(새 수정이 즉시 반영), 실패했을 때만 캐시를 쓴다.
  * - Supabase / Apps Script API 요청은 절대 캐시하지 않는다(항상 실시간).
  */
-const VERSION = "higher-v1-2026-11-29";
+const VERSION = "higher-v2-2026-11-29";
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
   "./logo.png",
-  "./logo-mark.png",
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png"
@@ -37,29 +37,22 @@ self.addEventListener("fetch", event => {
   const isApi = /script\.google\.com|supabase\.co|googleusercontent\.com/.test(url.hostname);
 
   if (isApi) return; // API는 서비스 워커가 관여하지 않는다
+  if (!sameOrigin) return;
 
-  if (sameOrigin && req.mode === "navigate") {
-    // 문서: 네트워크 우선, 실패하면 캐시된 index.html
-    event.respondWith(
-      fetch(req)
-        .then(res => {
+  // 문서·정적 파일 모두 네트워크 우선 → 성공하면 캐시 갱신, 실패하면 캐시로 대체
+  const isDoc = req.mode === "navigate";
+  const cacheKey = isDoc ? "./index.html" : req;
+  // 문서는 HTTP 캐시도 건너뛰어 항상 최신 HTML을 받고, 이미지·아이콘은 기본 캐시 규칙을 따른다
+  const netReq = isDoc ? fetch(req, { cache: "no-store" }) : fetch(req);
+  event.respondWith(
+    netReq
+      .then(res => {
+        if (res && res.ok) {
           const copy = res.clone();
-          caches.open(VERSION).then(c => c.put("./index.html", copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match("./index.html").then(r => r || caches.match("./")))
-    );
-    return;
-  }
-
-  if (sameOrigin) {
-    // 정적 파일: 캐시 우선
-    event.respondWith(
-      caches.match(req).then(hit => hit || fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(VERSION).then(c => c.put(req, copy)).catch(() => {});
+          caches.open(VERSION).then(c => c.put(cacheKey, copy)).catch(() => {});
+        }
         return res;
-      }).catch(() => hit))
-    );
-  }
+      })
+      .catch(() => caches.match(cacheKey).then(r => r || caches.match("./index.html")).then(r => r || caches.match("./")))
+  );
 });
