@@ -13,7 +13,9 @@
 | Supabase `public.submit_suggestion` | 회원 제출 RPC. DB 저장 후 텔레그램 알림 발송 |
 | Supabase `public.admin_api` | 운영진 RPC. 비밀번호 검증 후 목록·상태·메모·삭제·비밀번호 변경 처리 |
 | Supabase `public.suggestions` | 건의 테이블. RLS로 직접 조회·수정·삭제가 막혀 있고 RPC로만 접근 |
+| Supabase `public.ping` | 주기적 접속 확인용(프로젝트 일시 중지 방지). `{"ok":true}` 반환 |
 | Supabase Vault | 텔레그램 봇 토큰·chat id 보관 (프론트엔드에 노출되지 않음) |
+| `db/schema.sql` | 위 테이블·함수·권한을 만든 SQL (다시 만들어야 할 때 참고) |
 
 프론트엔드에 들어 있는 것은 Supabase **anon key** 뿐입니다. 이 키로는 `suggestions` 테이블을 직접 읽거나 쓸 수 없고,
 위 두 RPC만 호출할 수 있습니다. 텔레그램 봇 토큰은 DB(Vault)와 함수 안에만 있습니다.
@@ -53,5 +55,6 @@ select vault.update_secret(
 
 ## 유지보수 메모
 
-- Supabase 무료 플랜은 일정 기간 접속이 없으면 프로젝트가 일시 중지됩니다. 건의가 뜸한 시기에는 대시보드에서 상태를 확인하세요.
+- Supabase 무료 플랜은 7일 정도 사용이 없으면 프로젝트가 일시 중지됩니다. 주 2회 `ping` 함수를 호출하는
+  예약 작업을 두면 계속 깨어 있습니다(호출 예: `POST /rest/v1/rpc/ping`).
 - `index.html`을 고친 뒤에는 같은 파일을 이 저장소에 다시 올리면 몇 분 안에 반영됩니다.
