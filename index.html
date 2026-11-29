@@ -131,7 +131,7 @@
   .empty div{font-size:34px;margin-bottom:10px}
 
   /* toast */
-  #toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;width:calc(100% - 28px);max-width:420px;pointer-events:none}
+  #toasts{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;width:calc(100% - 28px);max-width:420px;pointer-events:none}
   .toast{
     background:var(--navy);color:#fff;border-radius:13px;padding:13px 15px;box-shadow:0 10px 30px rgba(15,30,61,.3);
     font-size:13.5px;display:flex;gap:10px;align-items:flex-start;animation:slidein .28s ease;
@@ -139,7 +139,7 @@
   .toast .t-body{flex:1;min-width:0}
   .toast b{display:block;font-size:13.5px;margin-bottom:2px}
   .toast span{color:#c3cee6;font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @keyframes slidein{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes slidein{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 
   /* modal */
   .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:70;display:none;align-items:center;justify-content:center;padding:18px}
@@ -273,6 +273,8 @@ let state = {
   known: null,        // Set of ids seen so far (null until first load)
   timer: null,
   fresh: new Set(),
+  drafts: {},        // 아직 저장하지 않은 운영진 메모 (자동 갱신에 지워지지 않도록)
+  sig: null,
   sound: localStorage.getItem("higher_sound") !== "off",
   busy: false
 };
@@ -390,7 +392,7 @@ async function unlock(){
 
 function logout(){
   state.pw = ""; sessionStorage.removeItem("higher_pw");
-  state.items = []; state.known = null; state.fresh.clear();
+  state.items = []; state.known = null; state.fresh.clear(); state.drafts = {}; state.sig = null;
   stopPolling(); go("gate");
 }
 
@@ -418,7 +420,13 @@ async function refresh(first){
     }
     state.known = ids;
     state.items = items;
-    render();
+
+    // 내용이 그대로면 다시 그리지 않는다 (메모 입력 중 화면이 흔들리지 않도록)
+    const sig = JSON.stringify(items.map(i => [i.id, i.status, i.admin_note, i.updated_at])) + "|" + state.fresh.size;
+    if (first || sig !== state.sig){
+      state.sig = sig;
+      render();
+    }
     $("liveText").textContent = "실시간 확인 중 · " + new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   }catch(e){
     if (e.code === "28P01"){
@@ -439,7 +447,14 @@ function counts(){
   return c;
 }
 
+function draft(id, value){ state.drafts[id] = value; }
+
 function render(){
+  // 지금 메모를 쓰고 있던 칸의 위치를 기억해 두었다가 되돌린다
+  const active = document.activeElement;
+  const activeId = active && active.id && active.id.indexOf("note-") === 0 ? active.id : null;
+  const caret = activeId ? active.selectionStart : null;
+
   const c = counts();
   $("stats").innerHTML = FILTERS.map(([k,label]) =>
     `<button class="stat${state.filter===k?" on":""}" onclick="setFilter('${k}')"><b>${c[k]}</b><span>${label}</span></button>`
@@ -462,7 +477,7 @@ function render(){
           ).join("")}
         </div>
         <div class="memobox">
-          <textarea id="note-${item.id}" placeholder="운영진 메모 (회원에게는 보이지 않습니다)">${esc(item.admin_note || "")}</textarea>
+          <textarea id="note-${item.id}" oninput="draft('${item.id}', this.value)" placeholder="운영진 메모 (회원에게는 보이지 않습니다)">${esc(state.drafts[item.id] !== undefined ? state.drafts[item.id] : (item.admin_note || ""))}</textarea>
           <button class="ghost" onclick="saveNote('${item.id}')">저장</button>
         </div>
         <div class="item-foot">
@@ -474,6 +489,12 @@ function render(){
 
   const badge = $("navDot"), unseen = [...state.fresh].filter(id => state.items.some(i => i.id === id)).length;
   if (unseen) { badge.textContent = unseen; badge.classList.remove("hide"); } else badge.classList.add("hide");
+
+  if (activeId && $(activeId)){
+    const el = $(activeId);
+    el.focus();
+    try { el.setSelectionRange(caret, caret); } catch(e){}
+  }
 }
 
 function setFilter(f){ state.filter = f; render(); }
@@ -499,6 +520,8 @@ async function saveNote(id){
     const data = await rpc("admin_api", { p_password: state.pw, p_action: "set_note", p_payload: { id, note } });
     const item = state.items.find(i => i.id === id);
     if (item) Object.assign(item, data.item || {});
+    delete state.drafts[id];
+    state.sig = null;
     $(`saved-${id}`).textContent = "메모 저장됨";
     setTimeout(() => { const el = $(`saved-${id}`); if (el) el.textContent = ""; }, 2500);
   }catch(e){
@@ -513,7 +536,7 @@ async function removeItem(id){
   try{
     await rpc("admin_api", { p_password: state.pw, p_action: "delete", p_payload: { id } });
     state.items = state.items.filter(i => i.id !== id);
-    state.known.delete(id); state.fresh.delete(id);
+    state.known.delete(id); state.fresh.delete(id); delete state.drafts[id]; state.sig = null;
     render();
     toast("삭제했습니다", "건의가 목록에서 제거되었습니다.");
   }catch(e){
