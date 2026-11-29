@@ -174,6 +174,7 @@
   .login-card .field{text-align:left}
   .switch{font-size:13px;color:var(--muted);margin-top:14px}
   .switch a{color:var(--blue);font-weight:700;cursor:pointer;text-decoration:none}
+  .linkbtn{background:none;border:0;padding:2px 4px;color:var(--blue);font-weight:800;cursor:pointer;font-family:inherit;font-size:13px;text-decoration:underline}
 
   .cmdbar{display:flex;gap:8px}
   .cmdbar input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
@@ -590,8 +591,8 @@ function vLogin(){
       '<p class="err" id="loginErr"></p>' +
       '<button class="primary" id="loginBtn" onclick="' + (signup ? "doSignup()" : "doLogin()") + '">' + (signup ? "가입하기" : "로그인") + '</button>' +
       '<div class="switch">' + (signup
-        ? '이미 계정이 있나요? <a onclick="S.loginMode=\'login\';go(\'login\')">로그인</a>'
-        : '처음이신가요? <a onclick="S.loginMode=\'signup\';go(\'login\')">회원가입</a>') + '</div>' +
+        ? '이미 계정이 있나요? <button class="linkbtn" onclick="S.loginMode=\'login\';go(\'login\')">로그인</button>'
+        : '처음이신가요? <button class="linkbtn" onclick="S.loginMode=\'signup\';go(\'login\')">회원가입</button>') + '</div>' +
       '<div class="note" style="text-align:left"><span>ℹ️</span><div>가입하면 기본 <b>일반 회원</b>입니다. 운영진은 <b>회원관리 → 계정 역할</b>에서 운영진으로 바꿀 수 있습니다. 아이디는 영문 소문자·숫자 3~20자(예: <span class="kbd">chansu</span>)이며, 직접 입력한 아이디로 로그인합니다.</div></div>' +
     '</div>';
 }
