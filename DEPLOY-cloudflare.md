@@ -7,12 +7,30 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v21 (Production, 2026-11-29 17:00 KST, 활성 배포 `https://bba0b7d3.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://bba0b7d3.higher-club.pages.dev (v20은 `37f044df`) |
-| 캐시 버전 | `higher-v21-2026-11-29` |
+| 현재 배포 | v22 (Production, 2026-11-29 17:42 KST, 활성 배포 `https://19c757bd.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://19c757bd.higher-club.pages.dev (v21은 `bba0b7d3`) |
+| 캐시 버전 | `higher-v22-2026-11-29` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
 | 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages.zip` |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `02044e4c…` / `e0784a8a…` / `636b9548…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v21-2026-11-29` |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `93304cac…` / `2ce40ba3…` / `aa26e284…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v22-2026-11-29` |
+
+## v22에 들어간 변경 (2026-11-29 17:34 · README 반영해 17:42 재배포) — 일반 회원용 회계 요약
+
+사용자 요청: "회원들도 회계장부의 총수입, 총지출, 현재 잔액만 볼수있게 할까?" → "응"
+
+1. **일반 회원 탭에 `회계` 추가** — `NAV.member` 맨 뒤(HighRoll 앞)에 넣었다. 운영진 계정이 `회원 뷰`로 전환했을 때도 같은 목록을 쓰므로 동일하게 보인다. 새 키는 `acc-summary`.
+2. **화면** — `클럽 회계` 카드: 390px에서는 `총수입`·`총지출` 두 카드가 나란히, `현재 잔액`은 네이비 카드로 한 줄 더(560px 이상은 3열 한 줄). 금액은 `nfmt` 원화 콤마 표기, 카드 아래 오른쪽에 `기준 2026.11.29 17:27`. 하단 안내문은 "클럽 운영 투명성을 위해 **총수입·총지출·현재 잔액**만 공개되며, 세부 내역은 운영진만 열람합니다." 새로고침 버튼 포함.
+3. **데이터** — `api("member_accounting_summary")`. 캐시 키 `acc_summary`(계정별 분리), `viewCacheKey`·`prefetchRole`(회원·운영진 모두 `acc_summary` 포함)·`invalidateLedger()` 에 연결해 탭을 열면 캐시로 즉시 그리고 뒤에서 최신을 확인한다.
+4. **`sw.js`** — `VERSION` `higher-v22-2026-11-29`.
+5. **백엔드(같은 날 배포)** — Apps Script `HIGHER 장부 웹앱 API` **버전 6**(URL·배포 ID 그대로). 새 액션 `member_accounting_summary` 는 일반 회원·운영진 모두 호출 가능하고 `{totalIncome,totalExpense,balance,asOf}` 4개 값만 돌려준다(개별 내역 없음). bootstrap 조각 이름은 `acc_summary`. 기존 운영진 전용 액션은 그대로 admin 전용. 자세한 것은 `apps-script/DEPLOY.md`.
+
+### 검증 (2026-11-29)
+
+- **백엔드** `db/acc_summary_test.py` **26/26 PASS** — 임시 회원·임시 운영진 계정으로 실제 라이브 API 호출: 요약값이 장부 합계(수입 10,000 / 지출 3,000 / 잔액 7,000)와 일치, 응답 키 4개뿐·내역 필드 0건, 회원 토큰의 accounting/dues/members_full/stats/quick_entry/accounting_add 전부 `FORBIDDEN`, 비로그인 `UNAUTHORIZED`, 쓰기 후 캐시 즉시 무효화(입력 1,000 → 요약 11,000 → 행 삭제 후 원복). 계정·검증 행 모두 정리.
+- **화면** — 미리보기 배포 `accsum`(390×844 iframe QA 페이지)에서 임시 회원 로그인 → `회계` 탭에 10,000 / 3,000 / 7,000 표시, 문서 가로 넘침 0px, 넘치는 요소 0개. 임시 운영진 로그인 → `회원 뷰` 전환 → 회계 탭 그대로 표시. 1200px 폭에서 3열 카드 확인.
+- **정리** — 미리보기 배포 `accsum` 삭제(지금 `accsum.higher-club.pages.dev` → 404), 임시 계정 2개 삭제(`profiles` 원복), QA 파일·zip 삭제. 운영진 `admin` 계정은 로그인하지 않았다.
+- **스크린샷** — `work/higher-suggestion-webapp/screenshots/higher-v22-acc-summary-390.png`(회원·390px), `higher-v22-acc-summary-desktop.png`(1200px).
+
 
 ## v21에 들어간 변경 (2026-11-29 17:00) — 계정 프로필 사진
 

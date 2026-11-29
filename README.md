@@ -10,7 +10,7 @@
 | 역할 | 볼 수 있는 메뉴 |
 | --- | --- |
 | 비로그인 | 익명 건의 작성 (작성자 정보 저장 없음 · 실시간 알림: 텔레그램 + 운영진 폰 푸시) |
-| 일반 회원 `member` | 회원 명단(이름·직책만), 점수관리(읽기), 티어(읽기), HighRoll(글·댓글·좋아요·@태그), 익명 건의 |
+| 일반 회원 `member` | 회원 명단(이름·직책만), 점수관리(읽기), 티어(읽기), **회계 요약(총수입·총지출·현재 잔액 3개 숫자만)**, HighRoll(글·댓글·좋아요·@태그), 익명 건의 |
 | 운영진 `admin` | 건의함 관리, 회원관리(전체 정보·웹앱 계정 역할), 회계장부(조회·명령어 입력), 미납회비, 점수 입력(기록 전 확인창), 티어 관리·기준점수, 통계요약, HighRoll, 익명 건의 |
 
 운영진 메뉴는 일반 회원 화면에서 **UI에 아예 그려지지 않고**, 같은 요청을 직접 보내도 Apps Script 백엔드가 `profiles.role` 을 확인해 403으로 막습니다.
@@ -29,7 +29,7 @@
 | Supabase `public.suggestion_comments` (+ `admin_suggestion_comment_add` / `admin_suggestion_comment_delete`) | 건의 1건마다 **운영진이 각자 남기는 의견(댓글)**. RLS·권한으로 일반 회원·비로그인은 접근 불가, 작성자 표시명은 저장 시점 `profiles.member_name`(없으면 `username`, 그것도 없으면 `운영진`)으로 서버가 확정 |
 | Supabase `highroll_posts` · `highroll_comments` · `highroll_likes` | HighRoll 게시판(사진·캡션·좋아요·댓글·@태그) |
 | Supabase `push_subscriptions` · `highroll_notifications` · `suggestion_push_log` + Edge Function `send-highroll-push` | @태그·새 익명 건의 폰 알림(웹 푸시)과 인앱 🔔 알림함 (규격: `work/higher-suggestion-webapp/db/push_API.md`) |
-| Google Apps Script 웹앱 (`HIGHER 장부 웹앱 API`) | 스프레드시트 읽기/쓰기. 요청마다 Supabase 토큰 검증 후 역할 확인 |
+| Google Apps Script 웹앱 (`HIGHER 장부 웹앱 API`) | 스프레드시트 읽기/쓰기. 요청마다 Supabase 토큰 검증 후 역할 확인. 일반 회원은 `roster`·`scores`·`tiers`·`member_accounting_summary`(총수입·총지출·현재 잔액만) 만 호출 가능 |
 | 스프레드시트 `HIGHER볼링클럽 장부` | 실제 데이터 원본 (회원관리·회계장부·미납회비추적·점수관리·티어·통계요약) |
 
 ## 계정
