@@ -1410,7 +1410,7 @@ function renderAdminSuggest(){
   $("app").innerHTML =
     '<div class="card pad">' +
       '<div class="row spread"><h2 class="sec">건의함 관리</h2><span class="tag">익명</span></div>' +
-      '<p class="sub">20초마다 자동 갱신됩니다. 새 건의는 텔레그램으로도 알림이 갑니다.</p>' +
+      '<p class="sub">20초마다 자동 갱신됩니다. 새 건의는 운영진 폰 알림(🔔에서 켜기)과 텔레그램으로도 갑니다.</p>' +
       '<div class="stats">' +
         ['all', 'received', 'reviewing', 'done'].map((k, i) => '<div class="stat' + (st.filter === k ? " on" : "") + '" style="cursor:pointer" onclick="setSuggestFilter(\'' + k + '\')"><b>' + c[k] + '</b><span>' + ["전체", "접수", "검토 중", "완료"][i] + '</span></div>').join("") +
       '</div>' +
