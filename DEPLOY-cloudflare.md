@@ -7,12 +7,29 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v20 (Production, 2026-11-29 16:32 KST, 활성 배포 `https://37f044df.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://37f044df.higher-club.pages.dev (v19는 `5b5a64cc`) |
-| 캐시 버전 | `higher-v20-2026-11-29` |
+| 현재 배포 | v21 (Production, 2026-11-29 17:00 KST, 활성 배포 `https://bba0b7d3.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://bba0b7d3.higher-club.pages.dev (v20은 `37f044df`) |
+| 캐시 버전 | `higher-v21-2026-11-29` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/` 커밋 `4a7652c`, `work/higher-pages.zip` |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `7661f7dd…` / `77c46775…` / `dd3f5d03…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v20-2026-11-29` |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages.zip` |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `02044e4c…` / `e0784a8a…` / `636b9548…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v21-2026-11-29` |
+
+## v21에 들어간 변경 (2026-11-29 17:00) — 계정 프로필 사진
+
+사용자 요청: "각 계정 프로필 사진 변경 가능하게 할수있어?"
+
+1. **DB** (`db/schema_v5_avatars.sql`) — `profiles.avatar_url` 추가. `update_my_avatar(p_avatar_url)` RPC는 `auth.uid()` 본인 행만 바꾸고 **우리 `avatars` 버킷·본인 uid 폴더 URL만** 허용한다(`BAD_AVATAR_URL`: 남의 폴더·다른 호스트·`../`·하위 경로·공백 거부). `my_profile`·`highroll_author_names`·`admin_suggestions`(의견 `author_avatar_url`)·`admin_suggestion_comment_add` 응답·새 `member_avatars()`에 사진을 포함한다.
+2. **Storage** — 버킷 `avatars`(public read, 5MB, jpeg/png/webp) + 정책 4개: 읽기는 공개, 쓰기/수정/삭제는 `(storage.foldername(name))[1] = auth.uid()::text` 인 **자기 폴더만**.
+3. **화면** — 헤더 계정 버튼(사진, 560px 이하에서는 사진만+`aria-label`) → 내 정보 모달에 76px 미리보기 · `프로필 사진 올리기`/`사진 변경` · `기본 이미지로`. 올릴 때 **가운데 정사각형 → 최대 512px → WebP(미지원 시 JPEG)** 로 캔버스 압축(검증용 900×700 PNG 5.8KB → 512×512 WebP 4.0KB). 바꾸면 옛 파일 삭제, 초기화하면 DB 비우고 파일 삭제. HighRoll 글·댓글, 건의함 운영진 의견, 회원 명단(이름으로 계정 연결된 회원)에 표시하고, 사진이 없거나 로드 실패면 이름 첫 글자로 폴백.
+4. **`sw.js`** — `VERSION` `higher-v21-2026-11-29`.
+
+### 검증 (2026-11-29)
+
+- **백엔드** `db/avatar_e2e_test.py` **29/29 PASS** — 임시 계정 2개로 본인 폴더 업로드·공개 읽기, 남의 폴더 업로드/삭제 차단, `update_my_avatar` 성공/거부 5종, `my_profile`·`highroll_author_names`·`member_avatars`·`admin_suggestions` 반영, 초기화 후 오브젝트 삭제까지 확인하고 계정·사진·글·건의 전부 정리.
+- **화면(미리보기 배포 `avatartest`)** — 임시 회원(사진 올리기 → 헤더·HighRoll 글·댓글에 표시) → 임시 운영진(의견 등록 즉시 사진 표시, 20초 자동 갱신 후에도 유지) → `기본 이미지로`(헤더·의견 이니셜 복귀, DB null, 파일 삭제). 390×844 iframe 3개(회원 명단·HighRoll·계정 모달)에서 가로 넘침 0px.
+- **운영** — 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json`이 로컬과 같은 바이트. 임시 계정 2개·사진 파일·QA 글·댓글·건의를 모두 지워 `profiles` 1명(admin)·`highroll_posts` 1건·`suggestions` 3건·`avatars` 0건으로 원상 복구. 미리보기 배포 `avatartest`·`avatartest2`·`avatartest390`은 삭제(현재 404).
+- **확인하지 못한 것**: 아이폰 실기기에서 사진 선택기(HEIC 원본)가 어떻게 넘어오는지는 이 자동화 브라우저로 실측하지 못했다. iOS Safari는 파일 선택 시 보통 JPEG로 변환해 주고, 변환되지 않아 열 수 없는 사진은 "JPG로 저장해 다시 올려 주세요" 안내로 막는다.
+
 
 ## v20에 들어간 변경 (2026-11-29 16:32) — 화면 직접 확대(핀치·더블탭) 차단
 

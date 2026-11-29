@@ -489,6 +489,26 @@
   .seg2{display:flex;gap:7px;margin:0 0 14px}
   .seg2 button{flex:1;min-width:0;border:1.5px solid var(--line);background:#fff;color:#4b5563;border-radius:11px;padding:10px 4px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;line-height:1.35}
   .seg2 button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+  /* ────────── 프로필 사진(아바타) ────────── */
+  .pava{position:relative;flex:none;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#33477a,#0f1e3d);color:#fff;font-weight:900;line-height:1}
+  .pava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .pava .ini{font-style:normal;display:block;text-align:center}
+  .pava.hr{width:34px;height:34px;font-size:13px}
+  .pava.cm{width:24px;height:24px;font-size:11px;margin-top:1px}
+  .pava.sug{width:24px;height:24px;font-size:11.5px;background:#eef2ff;color:#3b4f8f;margin-top:1px}
+  .pava.ros{width:26px;height:26px;font-size:11.5px}
+  .pava.acc{width:76px;height:76px;font-size:26px;box-shadow:0 4px 14px rgba(9,17,36,.18)}
+  .who-ava{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.35);background:#22335c;display:block}
+  @media(max-width:560px){
+    .ibtn.has-ava{padding:4px}
+    .ibtn.has-ava .who{display:none}
+    .who-ava{width:26px;height:26px}
+  }
+  .acc-ava-row{display:flex;align-items:center;gap:14px;margin:14px 0 6px}
+  .acc-ava-btns{display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-width:0}
+  .acc-ava-btns .hint{margin:0;font-size:11.5px;line-height:1.45}
+  .acc-ava-row .spinner{font-size:12px;color:#4b5563;font-weight:700}
+  .ros-who{display:flex;align-items:center;gap:8px;min-width:0}
 </style>
 </head>
 <body>
@@ -508,7 +528,7 @@
           <span class="bell-ic">🔔</span><span class="badge" id="bellBadge" hidden>0</span>
         </button>
         <button class="ibtn mode" id="modeBtn" style="display:none" onclick="toggleViewMode()"><span class="full" id="modeLabel">회원 뷰</span><span class="mini" id="modeLabelMini">회원</span></button>
-        <button class="ibtn" id="userBtn" onclick="onUserClick()"><span class="who" id="userLabel">로그인</span></button>
+        <button class="ibtn" id="userBtn" onclick="onUserClick()"><img id="userAva" class="who-ava" alt="" hidden onerror="this.hidden=true"><span class="who" id="userLabel">로그인</span></button>
       </div>
     </div>
     <nav class="tabs" id="nav"></nav>
@@ -1051,8 +1071,8 @@ async function afterAuth(){
   setTimeout(() => { hrResumePending(); }, 1200); // 신규 회원 명단 등록이 남아 있으면 다시 시도
 }
 function profileOf(p){
-  if(!p || !p.role) return { id: "", username: "", role: "member", member_name: "" };
-  return { id: p.id || "", username: p.username || "", role: p.role, member_name: p.member_name || "" };
+  if(!p || !p.role) return { id: "", username: "", role: "member", member_name: "", avatar_url: "" };
+  return { id: p.id || "", username: p.username || "", role: p.role, member_name: p.member_name || "", avatar_url: p.avatar_url || "" };
 }
 
 async function logout(){
@@ -1066,12 +1086,192 @@ function onUserClick(){
     go("login"); return;
   }
   const p = S.profile || {};
+  const name = p.member_name || p.username || "회원";
   openModal(
-    '<h3>' + esc(p.member_name || p.username || "회원") + '</h3>' +
+    '<h3>' + esc(name) + '</h3>' +
     '<p>' + (p.member_name ? esc(p.username) + ' · ' : '') + (p.role === "admin" ? "운영진 계정" : "일반 회원 계정") + '</p>' +
+    '<div class="acc-ava-row">' +
+      '<div id="accAvaBox">' + avaBlock(name, p.avatar_url || "", "pava acc") + '</div>' +
+      '<div class="acc-ava-btns">' +
+        '<button class="ghost sm" type="button" id="avaPick" onclick="pickAvatar()">' + (p.avatar_url ? "사진 변경" : "프로필 사진 올리기") + '</button>' +
+        (p.avatar_url ? '<button class="ghost sm danger" type="button" id="avaClear" onclick="clearAvatar()">기본 이미지로</button>' : '') +
+        '<p class="hint">정사각형으로 잘라 512px 이하로 줄여 저장합니다.</p>' +
+      '</div>' +
+    '</div>' +
+    '<input type="file" id="avaFile" accept="image/*" style="display:none" onchange="onAvatarPick(this)">' +
+    '<p class="err" id="avaErr"></p>' +
     '<button class="primary" onclick="closeModal()">닫기</button>' +
     '<button class="ghost" style="width:100%;margin-top:8px;color:#dc2626;border-color:#f3d3d3" onclick="logout()">로그아웃</button>'
   );
+}
+
+/* ────────── 프로필 사진 ──────────
+ *  - 로그인한 계정이 자기 사진을 올리고(캔버스로 512px 정사각형 WebP/JPEG 압축)
+ *    Supabase Storage(avatars/<uid>/…)에 올린 뒤 profiles.avatar_url 에 저장한다.
+ *  - '기본 이미지로'는 DB를 비우고 파일을 지워 이니셜 아바타로 돌아간다.
+ *  - 사진이 없거나 로드에 실패하면 항상 이름 첫 글자 아바타로 폴백한다.
+ */
+const AVA_PREFIX = SUPABASE_URL + "/storage/v1/object/public/avatars/";
+function avaIni(name){ return esc(String(name || "?").trim().charAt(0) || "?"); }
+function avaBlock(name, url, cls){
+  return '<span class="' + (cls || "pava hr") + '">' +
+    (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+    '<i class="ini">' + avaIni(name) + '</i></span>';
+}
+function myAvatarUrl(){ return (S.profile && S.profile.avatar_url) || ""; }
+function pickAvatar(){
+  const el = $("avaFile");
+  if(el) el.click();
+}
+/* 원본 사진 → 가운데 정사각형 → 최대 512px, WebP(미지원 시 JPEG) */
+async function avatarBlob(file){
+  let src = null;
+  if(window.createImageBitmap){
+    try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch(e){ src = null; }
+  }
+  if(!src){
+    src = await new Promise((resolve, reject) => {
+      const img = new Image();
+      const u = URL.createObjectURL(file);
+      img.onload = () => { try { URL.revokeObjectURL(u); } catch(e){} resolve(img); };
+      img.onerror = () => { try { URL.revokeObjectURL(u); } catch(e){} reject(new Error("READ_FAIL")); };
+      img.src = u;
+    });
+  }
+  const w = src.width || src.naturalWidth || 0, h = src.height || src.naturalHeight || 0;
+  if(!w || !h) throw new Error("READ_FAIL");
+  const side = Math.min(w, h);
+  const out = Math.max(1, Math.min(512, side));
+  const sx = Math.floor((w - side) / 2), sy = Math.floor((h - side) / 2);
+  const c = document.createElement("canvas");
+  c.width = out; c.height = out;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(src, sx, sy, side, side, 0, 0, out, out);
+  if(src.close){ try { src.close(); } catch(e){} }
+  let blob = await new Promise(r => { try { c.toBlob(r, "image/webp", 0.86); } catch(e){ r(null); } });
+  if(!blob || blob.type !== "image/webp"){
+    const c2 = document.createElement("canvas");
+    c2.width = out; c2.height = out;
+    const x2 = c2.getContext("2d");
+    x2.fillStyle = "#ffffff"; x2.fillRect(0, 0, out, out);
+    x2.drawImage(c, 0, 0);
+    blob = await new Promise(r => { try { c2.toBlob(r, "image/jpeg", 0.88); } catch(e){ r(null); } });
+  }
+  if(!blob) throw new Error("ENCODE_FAIL");
+  return blob;
+}
+async function uploadAvatar(blob){
+  if(!S.session || !S.profile || !S.profile.id) throw sessionExpiredError();
+  await ensureFresh();
+  if(!S.session) throw sessionExpiredError();
+  const ext = blob.type === "image/webp" ? "webp" : "jpg";
+  const path = S.profile.id + "/avatar-" + Date.now() + "." + ext;
+  const enc = path.split("/").map(encodeURIComponent).join("/");
+  const res = await fetch(SUPABASE_URL + "/storage/v1/object/avatars/" + enc, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + S.session.access_token,
+      "Content-Type": blob.type,
+      "Cache-Control": "max-age=3600"
+    },
+    body: blob
+  });
+  if(!res.ok){
+    let t = ""; try { t = await res.text(); } catch(e){}
+    throw new Error("사진 업로드에 실패했습니다. " + String(t).slice(0, 120));
+  }
+  const url = AVA_PREFIX + enc;
+  await rpc("update_my_avatar", { p_avatar_url: url });
+  return url;
+}
+async function deleteAvatarFile(url){
+  if(!url || !S.session || !S.profile) return;
+  if(url.indexOf(AVA_PREFIX) !== 0) return;
+  const path = url.slice(AVA_PREFIX.length);
+  if(!path || decodeURIComponent(path).split("/")[0] !== S.profile.id) return;
+  try {
+    await fetch(SUPABASE_URL + "/storage/v1/object/avatars/" + path, {
+      method: "DELETE",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token }
+    });
+  } catch(e){ /* 옛 사진 정리는 실패해도 무시 */ }
+}
+/* 화면 곳곳의 내 사진을 즉시 갱신한다(헤더 · HighRoll · 운영진 의견 · 회원 명단) */
+function applyMyAvatar(url){
+  const next = url || "";
+  if(!S.profile) return;
+  S.profile.avatar_url = next;
+  renderHeader();
+  const uname = S.profile.username || "";
+  if(uname){
+    if(!S.data.hrAvas) S.data.hrAvas = {};
+    S.data.hrAvas[uname] = next;
+  }
+  if(S.data.adminSuggest && Array.isArray(S.data.adminSuggest.items)){
+    S.data.adminSuggest.items.forEach(i => {
+      (i.comments || []).forEach(c => { if(c.author_id === S.profile.id) c.author_avatar_url = next || null; });
+    });
+    cacheSet("adminSuggest", { items: S.data.adminSuggest.items });
+  }
+  if(S.data.hrPosts) cacheSet("highroll", { posts: S.data.hrPosts, names: S.data.hrNames || {}, avatars: S.data.hrAvas || {} });
+  const nm = S.profile.member_name || "";
+  if(nm && S.data.memberAvas) S.data.memberAvas[nm] = next;
+  if(S.view === "highroll") hrRender();
+  else if(S.view === "admin-suggest" && S.data.adminSuggest) renderAdminSuggest();
+  else if(S.view === "roster" && S.data.roster) renderRoster();
+}
+async function onAvatarPick(input){
+  const file = input && input.files && input.files[0];
+  const err = $("avaErr");
+  if(!file){ return; }
+  if(err) err.textContent = "";
+  if(!/^image\//i.test(file.type || "")){
+    if(err) err.textContent = "이미지 파일만 올릴 수 있습니다.";
+    input.value = "";
+    return;
+  }
+  if(file.size > 15 * 1024 * 1024){
+    if(err) err.textContent = "15MB 이하 사진을 골라 주세요.";
+    input.value = "";
+    return;
+  }
+  const btn = $("avaPick");
+  const label = btn ? btn.textContent : "";
+  if(btn){ btn.disabled = true; btn.textContent = "올리는 중…"; }
+  let old = myAvatarUrl();
+  try {
+    const blob = await avatarBlob(file);
+    const url = await uploadAvatar(blob);
+    applyMyAvatar(url);
+    if(old && old !== url) deleteAvatarFile(old);
+    onUserClick();          // 모달 미리보기·버튼 상태 갱신
+    toast("프로필 사진을 바꿨습니다", "앱 곳곳에 바로 반영됩니다", "ok");
+  } catch(e){
+    const msg = String((e && e.message) || "");
+    if(err) err.textContent = /READ_FAIL/.test(msg) ? "이 사진은 열 수 없습니다. JPG 사진으로 저장해 다시 올려 주세요."
+      : (/ENCODE_FAIL/.test(msg) ? "사진을 변환하지 못했습니다. 다른 사진으로 시도해 주세요." : (msg || "사진을 올리지 못했습니다."));
+    if(btn){ btn.disabled = false; btn.textContent = label; }
+  } finally {
+    input.value = "";
+  }
+}
+async function clearAvatar(){
+  const old = myAvatarUrl();
+  if(!old) return;
+  if(!confirm("프로필 사진을 지우고 기본 이미지(이름 첫 글자)로 돌아갈까요?")) return;
+  const btn = $("avaClear");
+  if(btn){ btn.disabled = true; btn.textContent = "되돌리는 중…"; }
+  try {
+    await rpc("update_my_avatar", { p_avatar_url: null });
+    applyMyAvatar("");
+    deleteAvatarFile(old);
+    onUserClick();
+    toast("기본 이미지로 되돌렸습니다");
+  } catch(e){
+    toast("되돌리지 못했습니다", e.message || "", "bad");
+    if(btn){ btn.disabled = false; btn.textContent = "기본 이미지로"; }
+  }
 }
 
 /* ────────── 헤더 / 네비 ────────── */
@@ -1082,6 +1282,14 @@ function renderHeader(){
   const r = role();
   const label = S.session ? ((S.profile && (S.profile.member_name || S.profile.username)) || "내 계정") : "로그인";
   $("userLabel").textContent = label;
+  const ava = S.session ? myAvatarUrl() : "";
+  const avaImg = $("userAva");
+  if(avaImg){
+    if(ava){ if(avaImg.getAttribute("src") !== ava) avaImg.src = ava; avaImg.hidden = false; }
+    else { avaImg.removeAttribute("src"); avaImg.hidden = true; }
+  }
+  $("userBtn").classList.toggle("has-ava", !!ava);
+  try { $("userBtn").setAttribute("aria-label", S.session ? (label + " 계정") : "로그인"); } catch(e){}
   $("userBtn").classList.toggle("primary", !S.session);
   const bell = $("bellBtn");
   if(bell) bell.style.display = S.session ? "" : "none";
@@ -1372,6 +1580,21 @@ function hrResumePending(){
 }
 
 /* ────────── 3. 회원 명단 ────────── */
+/* 회원 명단에 보여 줄 계정 사진(이름 → 사진). 계정이 연결된 회원만 있다. */
+async function loadMemberAvatars(){
+  if(S.data.memberAvas) return S.data.memberAvas;
+  try {
+    const rows = await rpc("member_avatars", {});
+    const m = {};
+    (Array.isArray(rows) ? rows : []).forEach(r => { if(r && r.name && r.avatar_url) m[r.name] = r.avatar_url; });
+    S.data.memberAvas = m;
+  } catch(e){ S.data.memberAvas = S.data.memberAvas || {}; }
+  return S.data.memberAvas;
+}
+function rosterRow(m){
+  const url = (S.data.memberAvas || {})[m.name] || "";
+  return '<tr><td><span class="ros-who">' + avaBlock(m.name, url, "pava ros") + '<b>' + esc(m.name) + '</b></span></td><td>' + esc(m.position || "-") + '</td></tr>';
+}
 function renderRoster(){
   const d = S.data.roster || { members: [], total: 0, active: 0 };
   const q = (S.data.rosterQuery || "").trim();
@@ -1383,13 +1606,14 @@ function renderRoster(){
       '<div class="stats"><div class="stat"><b>' + d.total + '</b><span>총 회원</span></div></div>' +
       '<div class="field"><input type="text" id="rosterQ" value="' + esc(q) + '" placeholder="이름 검색" oninput="rosterFilter(this.value)"></div>' +
       '<div class="table-wrap"><table><thead><tr><th>이름</th><th>직책</th></tr></thead><tbody id="rosterBody">' +
-      list.map(m => '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position || "-") + '</td></tr>').join("") +
+      list.map(rosterRow).join("") +
       (list.length ? "" : '<tr><td colspan="2" class="empty">해당하는 회원이 없습니다.</td></tr>') +
       '</tbody></table></div>' +
     '</div>'
   );
 }
 async function vRoster(){
+  loadMemberAvatars().then(() => { if(S.view === "roster" && S.data.roster) renderRoster(); }).catch(() => {});
   await live("roster", d => { S.data.roster = d; }, renderRoster, () => api("roster"));
 }
 function rosterFilter(v){
@@ -1397,7 +1621,7 @@ function rosterFilter(v){
   const d = S.data.roster; if(!d) return;
   const q = v.trim();
   const list = d.members.filter(m => !q || m.name.includes(q) || m.position.includes(q));
-  $("rosterBody").innerHTML = list.length ? list.map(m => '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position || "-") + '</td></tr>').join("") : '<tr><td colspan="2" class="empty">해당하는 회원이 없습니다.</td></tr>';
+  $("rosterBody").innerHTML = list.length ? list.map(rosterRow).join("") : '<tr><td colspan="2" class="empty">해당하는 회원이 없습니다.</td></tr>';
   if($("rosterCount")) $("rosterCount").textContent = list.length;
 }
 
@@ -1549,7 +1773,7 @@ function suggestCommentHTML(sid, cm){
   const mine = !!sugMyId() && cm.author_id === sugMyId();
   const name = String(cm.author_name || "운영진");
   return '<div class="sugcmt-row">' +
-    '<div class="sugcmt-av">' + esc(name.slice(0, 1)) + '</div>' +
+    avaBlock(name, cm.author_avatar_url || "", "pava sug") +
     '<div class="sugcmt-main">' +
       '<div class="sugcmt-meta"><b>' + esc(name) + '</b>' +
         '<span class="sugcmt-when">' + kst(cm.created_at) + '</span>' +
@@ -2555,6 +2779,10 @@ function hrName(username){
   const map = (S.data && S.data.hrNames) || {};
   return map[username] || username || "";
 }
+function hrAva(username){
+  const map = (S.data && S.data.hrAvas) || {};
+  return (username && map[username]) || "";
+}
 
 /* Supabase REST/Storage 공통 호출 */
 async function sbFetch(path, opts){
@@ -2588,10 +2816,14 @@ async function hrFetchFeed(){
 async function hrFetchNames(){
   try {
     const rows = await rpc("highroll_author_names", {});
-    const map = {};
-    (Array.isArray(rows) ? rows : []).forEach(r => { if(r && r.username) map[r.username] = r.member_name || ""; });
-    return map;
-  } catch(e){ return {}; }
+    const names = {}, avatars = {};
+    (Array.isArray(rows) ? rows : []).forEach(r => {
+      if(!r || !r.username) return;
+      if(r.member_name) names[r.username] = r.member_name;
+      if(r.avatar_url) avatars[r.username] = r.avatar_url;
+    });
+    return { names: names, avatars: avatars };
+  } catch(e){ return { names: {}, avatars: {} }; }
 }
 
 async function vHighRoll(){
@@ -2602,6 +2834,7 @@ async function vHighRoll(){
   if(hit && Array.isArray(hit.posts)){
     S.data.hrPosts = hit.posts;
     S.data.hrNames = hit.names || {};
+    S.data.hrAvas = hit.avatars || {};
     if(S.view === myView) hrRender();
     shown = true;
   }
@@ -2609,10 +2842,11 @@ async function vHighRoll(){
   syncStart();
   try {
     const both = await Promise.all([hrFetchFeed(), hrFetchNames(), hrEnsureRoster().catch(() => null)]);
-    const next = { posts: both[0], names: both[1] };
+    const next = { posts: both[0], names: both[1].names || {}, avatars: both[1].avatars || {} };
     const changed = !sameData(next, hit);
     S.data.hrPosts = both[0];
-    S.data.hrNames = both[1];
+    S.data.hrNames = next.names;
+    S.data.hrAvas = next.avatars;
     cacheSet("highroll", next);
     if(S.view === myView && (!shown || changed)) hrRender();
   } catch(e){
@@ -2620,7 +2854,7 @@ async function vHighRoll(){
     toast("새 글을 받지 못했습니다", e.message || "", "bad");
   } finally { syncStop(); }
 }
-function hrCacheSave(){ cacheSet("highroll", { posts: S.data.hrPosts || [], names: S.data.hrNames || {} }); }
+function hrCacheSave(){ cacheSet("highroll", { posts: S.data.hrPosts || [], names: S.data.hrNames || {}, avatars: S.data.hrAvas || {} }); }
 
 /* ── 그리기 ── */
 function hrWhen(created, updated){
@@ -2782,7 +3016,7 @@ function hrPostHTML(p){
   const initial = String(name || "?").trim().charAt(0) || "?";
   return '<article class="hr-post" id="hrp-' + p.id + '">' +
     '<div class="hr-head">' +
-      '<div class="hr-ava">' + esc(initial) + '</div>' +
+      avaBlock(name, hrAva(p.author_username), "pava hr") +
       '<div class="hr-who"><b>' + esc(name) + '</b><span>' + esc(hrWhen(p.created_at, p.updated_at)) + '</span></div>' +
       ((mine || admin)
         ? '<div class="hr-menu">' +
@@ -2821,8 +3055,10 @@ function hrPostHTML(p){
 function hrCommentHTML(c, pid){
   const my = hrMe();
   const can = (!!my && c.user_id === my) || hrIsAdmin();
+  const who = hrName(c.author_username);
   return '<div class="hr-cmt">' +
-    '<div class="cw"><b>' + esc(hrName(c.author_username)) + '</b>' + hrRich(c.content) + '</div>' +
+    avaBlock(who, hrAva(c.author_username), "pava cm") +
+    '<div class="cw"><b>' + esc(who) + '</b>' + hrRich(c.content) + '</div>' +
     (can ? '<button type="button" class="cx" onclick="hrDelComment(\'' + pid + '\',\'' + c.id + '\')" aria-label="댓글 삭제">×</button>' : "") +
   '</div>';
 }

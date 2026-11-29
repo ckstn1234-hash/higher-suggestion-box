@@ -66,6 +66,16 @@
 - 20초 자동 갱신이 화면을 다시 그려도 **작성 중인 의견과 커서는 유지**된다.
 - DB: `db/schema_v4_suggestion_comments.sql` (테이블·RLS·트리거·RPC).
 
+## 프로필 사진 (v21)
+
+로그인한 계정은 자기 프로필 사진을 올리고 바꿀 수 있다. 헤더 오른쪽 **계정 버튼**(이름/사진)을 누르면 열리는 내 정보에서 `프로필 사진 올리기`(사진이 있으면 `사진 변경`)와 `기본 이미지로`를 쓴다.
+
+- **자동 압축**: 고른 사진을 가운데 기준 **정사각형**으로 잘라 **최대 512px**, WebP(브라우저가 WebP 저장을 지원하지 않으면 JPEG)로 줄여 올린다. 휴대폰 원본이 수 MB여도 보통 수십 KB다.
+- **저장**: Supabase Storage `avatars` 버킷의 `avatars/<내 uid>/avatar-<시각>.webp` + `profiles.avatar_url`. 바꾸면 **옛 사진 파일은 지운다**. `기본 이미지로`는 DB 값을 비우고 파일도 지워 이름 첫 글자 아바타로 돌아간다.
+- **권한**: 버킷은 공개 읽기(사진 표시용)지만, 쓰기·수정·삭제는 **자기 uid 폴더만** 가능하다(Storage RLS). `update_my_avatar()` RPC도 우리 버킷·본인 폴더 URL만 받는다(`BAD_AVATAR_URL`).
+- **보이는 곳**: 헤더 계정 버튼(휴대폰 560px 이하에서는 사진만), HighRoll 글·댓글 작성자, 건의함 운영진 의견, 회원 명단. 사진이 없거나 로드에 실패하면 이름 첫 글자 아바타로 자동 대체된다.
+- **DB**: `db/schema_v5_avatars.sql` (컬럼·버킷/RLS·RPC·`my_profile`·`highroll_author_names`·`member_avatars`·`admin_suggestions`).
+
 ## 새 익명 건의 → 운영진 폰 알림
 
 - **발송**: 비로그인 회원이 건의를 보내면 `submit_suggestion` RPC 응답의 건의 id로 `POST /functions/v1/send-highroll-push`(`{ kind: "new_suggestion", suggestion_id }`)를 anon 키로 바로 호출한다. 실패해도 접수는 성공으로 둔다.
