@@ -23,7 +23,8 @@ iframe{border:0;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.18)}
   var y = Number(p.get("y") || 0);
   document.getElementById("bar").innerHTML = 'view: <b>' + v + '</b> · scrollY: ' + y +
     ' · <a href="?v=suggest">익명 건의</a><a href="?v=accounting">회계장부</a><a href="?v=dues">미납회비</a>' +
-    '<a href="?v=dues&y=320">미납회비 스크롤</a><a href="?v=accounting&y=260">회계장부 스크롤</a>';
+    '<a href="?v=tiers">티어</a><a href="?v=members">회원관리</a>' +
+    '<a href="?v=dues&y=320">미납회비 스크롤</a><a href="?v=accounting&y=260">회계장부 스크롤</a><a href="?v=tiers&y=300">티어 스크롤</a>';
   ["f390","f360"].forEach(function(id){
     var f = document.getElementById(id);
     f.src = "./index.html#" + v;

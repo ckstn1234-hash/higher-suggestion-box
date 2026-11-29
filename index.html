@@ -112,6 +112,35 @@
   .table-wrap table{border:0}
   tr:last-child td{border-bottom:0}
 
+  /* 티어 관리 · 회원관리: 좁은 화면에서는 표 대신 카드(2~3줄)로 그려 입력칸·버튼이 잘리지 않게 한다 */
+  .tcards,.mcards{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .tcard,.mcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .tcard .tc-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .tcard .tc-head b{font-size:14.5px}
+  .tcard .tc-meta{font-size:11.5px;color:var(--muted)}
+  .tcard .tc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,1.1fr) auto;gap:8px;align-items:end;margin-top:10px}
+  .tcard .tc-row label{display:block;font-size:11px;font-weight:800;color:#4b5563;margin:0 0 4px}
+  .tcard .tc-row input,.tcard .tc-row select{width:100%;min-width:0;padding:9px 10px;font-size:14px;border-radius:9px}
+  .tcard .tc-row select{min-width:100px;text-align:left}
+  .tcard .tc-row .tc-save{white-space:nowrap;padding:10px 14px;font-size:12.5px}
+  .mcard .mc-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .mcard .mc-top b{font-size:14.5px}
+  .mcard .mc-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.55;word-break:keep-all}
+  .mcard .mc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .mcard .mc-fig{font-size:11.5px;color:#4b5563}
+  @media(max-width:400px){
+    .tcard .tc-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .tcard .tc-row .tc-save{grid-column:1 / -1}
+  }
+  /* 좁은 화면에서는 표를 촘촘하게 그려 가로 스크롤 없이 들어오게 한다 */
+  @media(max-width:640px){
+    table{font-size:12.2px}
+    th{font-size:11px}
+    th,td{padding:8px 5px}
+    .tag{font-size:10px;padding:2px 6px}
+    .badge-role{font-size:10px}
+  }
+
   .tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#eef2ff;color:#3b4f8f;flex:none;display:inline-block}
   .tag.income{background:#e9f8f1;color:#0b7a52}
   .tag.expense{background:#fdecec;color:#b91c1c}
@@ -520,6 +549,8 @@ function renderNav(){
   }).join("");
   syncHeaderHeight();
 }
+/* 좁은 화면(휴대폰)인지: 표 대신 카드 레이아웃을 고를 때 쓴다 */
+function isNarrow(){ try { return window.matchMedia("(max-width:640px)").matches; } catch(e){ return window.innerWidth <= 640; } }
 /* fixed 헤더의 실제 높이를 측정해 main 위 여백(--hdr)으로 넘긴다 → 어떤 기기·글자 크기에서도 헤더가 본문을 가리지 않는다 */
 function syncHeaderHeight(){
   const h = document.querySelector("header.top");
@@ -833,12 +864,20 @@ function renderMembers(){
       '<div class="row spread"><h2 class="sec">회원관리</h2><button class="ghost sm accent" onclick="editMember(\'new\')">+ 회원 추가</button></div>' +
       '<p class="sub">총 ' + d.total + '명 · 활성 ' + d.active + '명. 시트 <b>회원관리</b>에 바로 반영됩니다.</p>' +
       (ed ? memberForm(ed) : "") +
-      '<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>이름</th><th>직책</th><th>성별</th><th>생년월일</th><th>전화번호</th><th>가입일</th><th>활성</th><th class="num">참석</th><th class="num">평균</th><th class="num">누적회비</th><th></th></tr></thead><tbody>' +
-      d.items.map(m =>
-        '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position) + '</td><td>' + esc(m.gender) + '</td><td>' + esc(m.birth) + '</td><td>' + esc(m.phone) + '</td><td>' + esc(m.joined) + '</td><td>' + (m.active ? "예" : "아니오") + '</td><td class="num">' + (m.attendance === null ? "-" : m.attendance) + '</td><td class="num">' + r2(m.avg) + '</td><td class="num">' + nfmt(m.dues) + '</td>' +
-        '<td><button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button></td></tr>'
-      ).join("") +
-      '</tbody></table></div>' +
+      (isNarrow()
+        ? '<div class="mcards">' + d.items.map(m =>
+            '<div class="mcard">' +
+              '<div class="mc-top"><b>' + esc(m.name) + '</b><span class="tag">' + esc(m.position) + '</span>' + (m.active ? "" : '<span class="tag off">비활성</span>') + '</div>' +
+              '<div class="mc-sub">' + [m.birth ? "생년월일 " + esc(m.birth) : "", m.phone ? esc(m.phone) : "", m.joined ? "가입 " + esc(m.joined) : ""].filter(Boolean).join(" · ") + '</div>' +
+              '<div class="mc-foot"><span class="mc-fig">참석 ' + (m.attendance === null ? "-" : m.attendance) + ' · 평균 ' + r2(m.avg) + ' · 누적회비 ' + nfmt(m.dues) + '</span>' +
+                '<button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button></div>' +
+            '</div>').join("") + '</div>'
+        : '<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>이름</th><th>직책</th><th>성별</th><th>생년월일</th><th>전화번호</th><th>가입일</th><th>활성</th><th class="num">참석</th><th class="num">평균</th><th class="num">누적회비</th><th></th></tr></thead><tbody>' +
+          d.items.map(m =>
+            '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position) + '</td><td>' + esc(m.gender) + '</td><td>' + esc(m.birth) + '</td><td>' + esc(m.phone) + '</td><td>' + esc(m.joined) + '</td><td>' + (m.active ? "예" : "아니오") + '</td><td class="num">' + (m.attendance === null ? "-" : m.attendance) + '</td><td class="num">' + r2(m.avg) + '</td><td class="num">' + nfmt(m.dues) + '</td>' +
+            '<td><button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button></td></tr>'
+          ).join("") +
+          '</tbody></table></div>') +
       '<h3 style="font-size:14.5px;margin:22px 0 6px">웹앱 계정 역할</h3>' +
       '<p class="sub">가입한 계정의 역할을 일반 회원 ↔ 운영진으로 바꿉니다. (본인 계정은 바꿀 수 없습니다)</p>' +
       '<div class="table-wrap"><table><thead><tr><th>아이디</th><th>역할</th><th>최근 로그인</th><th></th></tr></thead><tbody>' +
@@ -1093,6 +1132,32 @@ async function vTiersAdmin(){
   S.data.tiers = d;
   const items = d.items.slice().sort((a, b) => (a.tier || 9) - (b.tier || 9) || (b.avg || 0) - (a.avg || 0));
   const ths = (d.thresholds || []).slice().sort((a, b) => (a.tier || 0) - (b.tier || 0));
+  const tierOpts = t => [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (Number(t.tier) === n ? " selected" : "") + '>' + n + '티어</option>').join("");
+  const gamesInput = t => '<input type="number" id="tg-' + t.row + '" value="' + (t.games === null ? "" : t.games) + '" inputmode="numeric">';
+  const tierSelect = t => '<select id="tt-' + t.row + '">' + tierOpts(t) + '</select>';
+  const saveBtn = t => '<button class="ghost sm tc-save" onclick="saveTier(\'' + esc(t.name) + '\',' + t.row + ')">저장</button>';
+  const tierList = isNarrow()
+    ? '<div class="tcards">' + items.map(t =>
+        '<div class="tcard">' +
+          '<div class="tc-head"><b>' + esc(t.name) + '</b>' +
+            '<span class="tag">' + (Number(t.tier) ? t.tier + '티어' : "미정") + '</span>' +
+            '<span class="tc-meta">평균 ' + r2(t.avg) + ' · 하이 ' + (t.high || "-") + ' · 승급까지 ' + (t.toNext === null || t.toNext === undefined ? "-" : r2(t.toNext)) + ' · 진행률 ' + pct(t.progress) + '%</span></div>' +
+          '<div class="tc-row">' +
+            '<div><label>게임수</label>' + gamesInput(t) + '</div>' +
+            '<div><label>티어</label>' + tierSelect(t) + '</div>' +
+            saveBtn(t) +
+          '</div>' +
+        '</div>').join("") + '</div>'
+    : '<div class="table-wrap" style="margin-top:16px;max-height:560px;overflow:auto"><table><thead><tr><th>회원</th><th class="num">평균</th><th class="num">하이</th><th class="num">게임수</th><th>티어</th><th class="num">승급까지</th><th>진행률</th><th></th></tr></thead><tbody>' +
+      items.map(t =>
+        '<tr><td><b>' + esc(t.name) + '</b></td><td class="num">' + r2(t.avg) + '</td><td class="num">' + (t.high || "-") + '</td>' +
+        '<td class="num" style="width:78px">' + gamesInput(t).replace('<input ', '<input style="padding:6px 8px;font-size:13px;text-align:right" ') + '</td>' +
+        '<td style="width:104px">' + tierSelect(t).replace('<select ', '<select style="min-width:96px;padding:6px 8px;font-size:13px" ') + '</td>' +
+        '<td class="num">' + (t.toNext === null || t.toNext === undefined ? "-" : r2(t.toNext)) + '</td>' +
+        '<td>' + pct(t.progress) + '%</td>' +
+        '<td>' + saveBtn(t) + '</td></tr>'
+      ).join("") +
+      '</tbody></table></div>';
   $("app").innerHTML =
     '<div class="card pad">' +
       '<h2 class="sec">티어 관리</h2>' +
@@ -1102,16 +1167,7 @@ async function vTiersAdmin(){
         '<div><label class="f">' + tierName(t.tier) + ' 최소 평균</label><input type="number" id="th' + i + '" value="' + (t.minAvg === null ? "" : t.minAvg) + '" inputmode="numeric"></div>'
       ).join("") + '</div>' +
       '<div class="row"><button class="ghost sm" onclick="saveThresholds()">기준 점수 저장</button><button class="ghost sm" onclick="recalcTiers()">티어 재계산</button></div>' +
-      '<div class="table-wrap" style="margin-top:16px;max-height:560px;overflow:auto"><table><thead><tr><th>회원</th><th class="num">평균</th><th class="num">하이</th><th class="num">게임수</th><th>티어</th><th class="num">승급까지</th><th>진행률</th><th></th></tr></thead><tbody>' +
-      items.map(t =>
-        '<tr><td><b>' + esc(t.name) + '</b></td><td class="num">' + r2(t.avg) + '</td><td class="num">' + (t.high || "-") + '</td>' +
-        '<td class="num" style="width:72px"><input type="number" id="tg-' + t.row + '" value="' + (t.games === null ? "" : t.games) + '" style="padding:6px 8px;font-size:13px;text-align:right"></td>' +
-        '<td style="width:90px"><select id="tt-' + t.row + '" style="padding:6px 8px;font-size:13px">' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (Number(t.tier) === n ? " selected" : "") + '>' + n + '티어</option>').join("") + '</select></td>' +
-        '<td class="num">' + (t.toNext === null || t.toNext === undefined ? "-" : r2(t.toNext)) + '</td>' +
-        '<td>' + pct(t.progress) + '%</td>' +
-        '<td><button class="ghost sm" onclick="saveTier(\'' + esc(t.name) + '\',' + t.row + ')">저장</button></td></tr>'
-      ).join("") +
-      '</tbody></table></div>' +
+      tierList +
     '</div>';
 }
 async function saveTier(name, row){
@@ -1225,6 +1281,12 @@ function showInstallHelp(){
   window.addEventListener("resize", syncHeaderHeight);
   window.addEventListener("orientationchange", () => setTimeout(syncHeaderHeight, 120));
   if(window.ResizeObserver){ try { new ResizeObserver(syncHeaderHeight).observe(document.querySelector("header.top")); } catch(e){} }
+  try {
+    window.matchMedia("(max-width:640px)").addEventListener("change", () => {
+      if(S.view === "tiers") vTiersAdmin().catch(()=>{});
+      else if(S.view === "members" && S.data.members) renderMembers();
+    });
+  } catch(e){ }
   S.session = loadSession();
   renderHeader();
   syncHeaderHeight();
