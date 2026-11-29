@@ -163,7 +163,8 @@
   .mcard .mc-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .mcard .mc-top b{font-size:14.5px}
   .mcard .mc-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.55;word-break:keep-all}
-  .mcard .mc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .mcard .mc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .mcard .mc-acts{display:flex;gap:6px;flex:none;margin-left:auto}
   .acc-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
   .mcard .mc-fig{font-size:11.5px;color:#4b5563}
   @media(max-width:352px){
@@ -334,6 +335,8 @@
   /* 회계장부 목록 선택 삭제 */
   .acc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
   .acc-actions .sel{font-size:12.5px;color:#4b5563;font-weight:800}
+  .acc-actions .pickall{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#4b5563;cursor:pointer}
+  .acc-actions .pickall input{width:18px;height:18px;min-width:0;margin:0;padding:0;accent-color:var(--red);flex:none}
   .acc-actions .spacer{flex:1 1 auto}
   button.delsel{border:1.5px solid #f3d3d3;background:#fff;color:var(--red);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
   button.delsel:disabled{color:#9ca3af;border-color:var(--line);background:#f9fafb;cursor:default}
@@ -1935,6 +1938,19 @@ async function vMembers(){
     toast("최신 자료를 받지 못했습니다", e.message || "", "bad");
   } finally { syncStop(); }
 }
+/* 삭제 뒤 회원관리 화면을 로딩 화면으로 되돌리지 않고 바로 새 자료로 다시 그린다 */
+async function refreshMembersLive(){
+  try {
+    const [d, acc] = await Promise.all([api("members_full"), rpc("admin_list_accounts", {})]);
+    S.data.members = d;
+    S.data.accounts = (acc && acc.items) || [];
+    cacheSet("members", d);
+    cacheSet("accounts", { items: S.data.accounts });
+    if(S.view === "members") renderMembers();
+  } catch(e){
+    toast("최신 자료를 받지 못했습니다", e.message || "", "bad");
+  }
+}
 /* 회원관리: 전화번호 터치 → 확인창 → tel: 발신 */
 function telDigits(phone){
   const raw = String(phone === null || phone === undefined ? "" : phone).trim();
@@ -1971,12 +1987,15 @@ function renderMembers(){
               '<div class="mc-top"><b>' + esc(m.name) + '</b><span class="tag">' + esc(m.position) + '</span>' + (m.active ? "" : '<span class="tag off">비활성</span>') + '</div>' +
               '<div class="mc-sub">' + [m.birth ? "생년월일 " + esc(m.birth) : "", phoneCell(m), m.joined ? "가입 " + esc(m.joined) : ""].filter(Boolean).join(" · ") + '</div>' +
               '<div class="mc-foot"><span class="mc-fig">참석 ' + (m.attendance === null ? "-" : m.attendance) + ' · 평균 ' + r2(m.avg) + ' · 누적회비 ' + nfmt(m.dues) + '</span>' +
-                '<button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button></div>' +
+                '<div class="mc-acts">' +
+                  '<button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button>' +
+                  '<button class="ghost sm danger" onclick="deleteMember(' + m.row + ')">삭제</button>' +
+                '</div></div>' +
             '</div>').join("") + '</div>'
         : '<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>이름</th><th>직책</th><th>성별</th><th>생년월일</th><th>전화번호</th><th>가입일</th><th>활성</th><th class="num">참석</th><th class="num">평균</th><th class="num">누적회비</th><th></th></tr></thead><tbody>' +
           d.items.map(m =>
             '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position) + '</td><td>' + esc(m.gender) + '</td><td>' + esc(m.birth) + '</td><td>' + phoneCell(m) + '</td><td>' + esc(m.joined) + '</td><td>' + (m.active ? "예" : "아니오") + '</td><td class="num">' + (m.attendance === null ? "-" : m.attendance) + '</td><td class="num">' + r2(m.avg) + '</td><td class="num">' + nfmt(m.dues) + '</td>' +
-            '<td><button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button></td></tr>'
+            '<td><div class="acc-btns" style="justify-content:flex-start"><button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button><button class="ghost sm danger" onclick="deleteMember(' + m.row + ')">삭제</button></div></td></tr>'
           ).join("") +
           '</tbody></table></div>') +
       '<h3 style="font-size:14.5px;margin:22px 0 6px">웹앱 계정 역할</h3>' +
@@ -2029,6 +2048,81 @@ function editMember(row){
   const m = S.data.members.items.find(x => x.row === Number(row));
   S.editingMember = m || null; renderMembers();
 }
+/* 웹앱 계정 오류 코드 → 한국어 안내 */
+function accountErrText(e){
+  const code = String((e && e.message) || "").trim().toUpperCase();
+  return ({
+    CANNOT_DELETE_SELF: "본인 계정은 탈퇴시킬 수 없습니다.",
+    LAST_ADMIN: "마지막 운영진 계정은 탈퇴시킬 수 없습니다.",
+    NOT_FOUND: "이미 삭제된 계정입니다.",
+    FORBIDDEN: "운영진만 할 수 있습니다.",
+    UNAUTHORIZED: "다시 로그인해 주세요.",
+    STALE_ROW: "내용이 바뀌었습니다. 새로고침 후 다시 시도해 주세요."
+  }[code]) || ((e && e.message) || "알 수 없는 오류");
+}
+/* 이름으로 연결된 웹앱 계정 */
+function linkedAccounts(name){
+  const key = String(name || "").trim();
+  if(!key) return [];
+  return (S.data.accounts || []).filter(a => String(a.member_name || "").trim() === key);
+}
+function adminAccountCount(){ return (S.data.accounts || []).filter(a => a.role === "admin").length; }
+
+/* 회원관리 행 삭제 — 연동된 웹앱 계정도 함께 삭제 (#운영진)
+ * 본인 계정·마지막 운영진 계정이 연결된 회원은 계정 보호 규칙 때문에 지우지 않는다.
+ * 시트 행을 먼저 지우고(서버가 행 번호+이름 재검증), 연동 계정을 admin_delete_account 로 지운다.
+ */
+async function deleteMember(row){
+  const m = ((S.data.members && S.data.members.items) || []).find(x => x.row === Number(row));
+  if(!m) return;
+  if(!Array.isArray(S.data.accounts)){
+    try { const acc = await rpc("admin_list_accounts", {}); S.data.accounts = (acc && acc.items) || []; }
+    catch(e){ toast("계정 정보를 확인하지 못했습니다", accountErrText(e), "bad"); return; }
+  }
+  const linked = linkedAccounts(m.name);
+  const selfId = (S.profile && S.profile.id) || "";
+  if(linked.some(a => a.id === selfId)){
+    toast("삭제하지 못했습니다", "내 계정이 연결된 회원입니다. 본인 계정은 탈퇴시킬 수 없어 회원도 지울 수 없습니다.", "bad");
+    return;
+  }
+  if(linked.some(a => a.role === "admin") && adminAccountCount() <= 1){
+    toast("삭제하지 못했습니다", "마지막 운영진 계정이 연결된 회원이라 지울 수 없습니다.", "bad");
+    return;
+  }
+  const sameName = ((S.data.members && S.data.members.items) || []).filter(x => x.name === m.name).length;
+  const accTxt = linked.length
+    ? linked.map(a => "@" + esc(a.username) + (a.role === "admin" ? " (운영진)" : "")).join(", ")
+    : "없음";
+  const html = '<div class="sc-sum" style="margin-top:10px">' +
+      '<div><span>회원</span><b>' + esc(m.name) + ' · ' + esc(m.position || "회원") + '</b></div>' +
+      '<div><span>연락처</span><b>' + esc(m.phone || "-") + '</b></div>' +
+      '<div><span>연동 웹앱 계정</span><b>' + accTxt + '</b></div>' +
+      (sameName > 1 ? '<div><span>같은 이름</span><b>' + sameName + '명 · 이 중 ' + m.row + '행만 삭제</b></div>' : '') +
+    '</div>';
+  const note = "회원관리 시트에서 이 행이 삭제됩니다." +
+    (linked.length ? " 연동된 웹앱 계정(" + linked.map(a => "@" + a.username).join(", ") + ")도 함께 삭제됩니다." : "") +
+    " 점수·회계 기록은 그대로 남으며, 되돌릴 수 없습니다.";
+  const ok = await accConfirm(html, m.name + " 회원을 회원관리 시트에서 정말 삭제할까요?",
+    linked.length ? "회원·계정 삭제" : "회원 삭제", note);
+  if(!ok) return;
+  try {
+    await api("member_delete", { row: m.row, name: m.name });
+  } catch(e){
+    toast("회원을 삭제하지 못했습니다", accountErrText(e), "bad");
+    invalidate("members", "accounts");
+    await refreshMembersLive();
+    return;
+  }
+  const fails = [];
+  for(const a of linked){
+    try { await rpc("admin_delete_account", { target_user_id: a.id }); }
+    catch(e){ fails.push("@" + a.username + " · " + accountErrText(e)); }
+  }
+  invalidate("members", "accounts", "roster", "dues", "stats");
+  await refreshMembersLive();
+  if(fails.length) toast("회원은 삭제했지만 일부 계정을 지우지 못했습니다", fails.join(" / "), "bad");
+  else toast("삭제했습니다", m.name + (linked.length ? " · 웹앱 계정 " + linked.length + "개 함께 삭제" : " · 회원관리에서 삭제"));
+}
 async function saveMember(row){
   const err = $("mErr");
   const body = {
@@ -2047,30 +2141,55 @@ async function saveMember(row){
     const r = await api("member_save", body);
     S.editingMember = null;
     invalidate("members", "roster", "dues", "stats");
-    await vMembers();
+    await refreshMembersLive();
     toast("저장했습니다", r.name + " (" + (row ? "수정" : "추가") + ")");
   } catch(e){ err.textContent = e.message; }
 }
 async function deleteAccount(id, username){
   if(!id || !username) return;
-  if(!confirm("정말 " + username + " 계정을 탈퇴시킬까요?\n삭제하면 복구할 수 없습니다.")) return;
+  const a = ((S.data.accounts || []).find(x => x.id === id)) || { id: id, username: username, role: "member", member_name: "" };
+  if(a.role === "admin" && adminAccountCount() <= 1){
+    toast("탈퇴시키지 못했습니다", accountErrText({ message: "LAST_ADMIN" }), "bad");
+    return;
+  }
+  const mname = String(a.member_name || "").trim();
+  const same = mname ? ((S.data.members && S.data.members.items) || []).filter(x => x.name === mname) : [];
+  const html = '<div class="sc-sum" style="margin-top:10px">' +
+      '<div><span>계정</span><b>@' + esc(username) + ' · ' + (a.role === "admin" ? "운영진" : "일반 회원") + '</b></div>' +
+      '<div><span>연동 회원</span><b>' + (mname
+        ? esc(mname) + (same.length === 1 ? " (" + same[0].row + "행)" : same.length > 1 ? " (동명이인 " + same.length + "명)" : " (시트에 없음)")
+        : "없음") + '</b></div>' +
+    '</div>';
+  const note = "계정을 삭제하면 복구할 수 없습니다." +
+    (mname && same.length === 1 ? " 연동된 회원관리 시트의 '" + mname + "' 회원도 함께 삭제됩니다." : "") +
+    (mname && same.length > 1 ? " 같은 이름의 회원이 " + same.length + "명이라 시트 행은 함께 지우지 않습니다." : "") +
+    (mname && !same.length ? " 회원관리 시트에는 이미 해당 회원이 없습니다." : "");
+  const ok = await accConfirm(html, "@" + username + " 계정을 정말 탈퇴(삭제)할까요?",
+    (mname && same.length === 1) ? "계정·회원 삭제" : "계정 삭제", note);
+  if(!ok) return;
   try {
     await rpc("admin_delete_account", { target_user_id: id });
-    S.data.accounts = (S.data.accounts || []).filter(x => x.id !== id);
-    invalidate("members", "accounts");
-    renderMembers();
-    toast("계정을 탈퇴시켰습니다", username + " · 삭제 완료");
   } catch(e){
-    const code = String(e.message || "").trim().toUpperCase();
-    const map = {
-      CANNOT_DELETE_SELF: "본인 계정은 탈퇴시킬 수 없습니다.",
-      LAST_ADMIN: "마지막 운영진 계정은 탈퇴시킬 수 없습니다.",
-      NOT_FOUND: "이미 삭제된 계정입니다.",
-      FORBIDDEN: "운영진만 할 수 있습니다.",
-      UNAUTHORIZED: "다시 로그인해 주세요."
-    };
-    toast("탈퇴시키지 못했습니다", map[code] || e.message, "bad");
+    toast("탈퇴시키지 못했습니다", accountErrText(e), "bad");
+    return;
   }
+  let extra = "";
+  if(mname && same.length === 1){
+    try {
+      await api("member_delete", { row: same[0].row, name: same[0].name });
+      extra = " · 회원 '" + mname + "'도 함께 삭제";
+    } catch(e){
+      extra = " · 회원관리 행은 지우지 못했습니다(" + accountErrText(e) + ")";
+    }
+  } else if(mname && same.length > 1){
+    extra = " · 같은 이름 " + same.length + "명이라 회원관리 행은 그대로";
+  } else if(mname){
+    extra = " · 회원관리에는 이미 없음";
+  }
+  S.data.accounts = (S.data.accounts || []).filter(x => x.id !== id);
+  invalidate("members", "accounts", "roster", "dues", "stats");
+  await refreshMembersLive();
+  toast("계정을 탈퇴시켰습니다", username + extra);
 }
 async function toggleRole(id, current){
   const next = current === "admin" ? "member" : "admin";
@@ -2632,6 +2751,17 @@ async function applyDuesConfig(){
 }
 
 /* ────────── 10. 점수 (운영진) ────────── */
+/* 삭제 뒤 점수 화면을 로딩 화면으로 되돌리지 않고 바로 새 자료로 다시 그린다 */
+async function refreshScoresLive(){
+  try {
+    const d = await fetchParts(["scores", "roster"]);
+    if(d.scores){ S.data.scores = d.scores; cacheSet("scores", d.scores); }
+    if(d.roster){ S.data.roster = d.roster; cacheSet("roster", d.roster); }
+    if(S.view === "scores-admin") renderScoresAdmin();
+  } catch(e){
+    toast("최신 자료를 받지 못했습니다", e.message || "", "bad");
+  }
+}
 async function vScoresAdmin(){
   const myView = S.view;
   const hitS = cacheGet("scores"), hitR = cacheGet("roster");
@@ -2655,16 +2785,148 @@ async function vScoresAdmin(){
     toast("최신 자료를 받지 못했습니다", e.message || "", "bad");
   } finally { syncStop(); }
 }
+function scorePageItems(){
+  const d = S.data.scores || { items: [] };
+  const q = (S.data.scoreQuery || "").trim();
+  return (d.items || []).filter(i => !q || i.name.includes(q)).slice(0, 300);
+}
+function scoreSelSet(){ if(!S.data.scoreSel) S.data.scoreSel = {}; return S.data.scoreSel; }
+/* 점수 기록 목록: 데스크톱 표 + 모바일 카드 (체크박스로 선택) */
+function scoreListHTML(items){
+  if(!items.length) return '<div class="card pad empty">기록이 없습니다.</div>';
+  const sel = S.data.scoreSel || {};
+  const rows = items.map(i => {
+    const on = !!sel[i.row];
+    return '<tr' + (on ? ' class="on"' : '') + '>' +
+      '<td class="acc-chk"><input type="checkbox" class="sc-pick" data-row="' + i.row + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(i.date + " " + i.name) + ' 선택" onchange="toggleScorePick(this)"></td>' +
+      '<td>' + esc(i.date) + '</td><td>' + esc(i.event) + '</td><td><b>' + esc(i.name) + '</b></td>' +
+      '<td class="num">' + esc(i.games.join("·")) + '</td><td class="num">' + (i.total === null ? "-" : i.total) + '</td>' +
+      '<td class="num">' + (i.avg === null ? "-" : i.avg) + '</td><td class="num">' + (i.high === null ? "-" : i.high) + '</td></tr>';
+  }).join("");
+  const cards = items.map(i => {
+    const on = !!sel[i.row];
+    return '<label class="acc-card' + (on ? ' on' : '') + '">' +
+      '<input type="checkbox" class="sc-pick" data-row="' + i.row + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(i.date + " " + i.name) + ' 선택" onchange="toggleScorePick(this)">' +
+      '<div class="acc-cbody">' +
+        '<div class="acc-ctop"><b>' + esc(i.name) + '</b><span class="acc-camt in">' + (i.total === null ? "-" : i.total) + '점</span></div>' +
+        '<div class="acc-cmeta"><span>' + esc(i.date) + '</span><span>· ' + esc(i.event) + '</span>' +
+          '<span>· ' + esc(i.games.join("·")) + '</span><span>· 평균 ' + (i.avg === null ? "-" : i.avg) + '</span><span>· 최고 ' + (i.high === null ? "-" : i.high) + '</span></div>' +
+      '</div></label>';
+  }).join("");
+  return '<div class="table-wrap acc-table" style="max-height:520px;overflow:auto"><table>' +
+      '<thead><tr><th class="acc-chk"><input type="checkbox" class="sc-all" aria-label="전체 선택" onchange="toggleScoreAll(this)"></th>' +
+      '<th>날짜</th><th>행사</th><th>회원</th><th class="num">게임</th><th class="num">총점</th><th class="num">평균</th><th class="num">최고</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>' +
+    '<div class="acc-cards">' + cards + '</div>';
+}
+function toggleScorePick(el){
+  const row = el.getAttribute("data-row");
+  const set = scoreSelSet();
+  if(el.checked) set[row] = true; else delete set[row];
+  syncScorePickUI();
+}
+function toggleScoreAll(el){
+  const set = scoreSelSet();
+  if(el.checked) scorePageItems().forEach(i => { set[i.row] = true; });
+  else Object.keys(set).forEach(k => { delete set[k]; });
+  syncScorePickUI();
+}
+function syncScorePickUI(){
+  const set = scoreSelSet();
+  const total = scorePageItems().length;
+  Array.prototype.forEach.call(document.querySelectorAll(".sc-pick"), el => {
+    const on = !!set[el.getAttribute("data-row")];
+    el.checked = on;
+    const host = el.closest("tr") || el.closest(".acc-card");
+    if(host) host.classList.toggle("on", on);
+  });
+  const n = Object.keys(set).length;
+  Array.prototype.forEach.call(document.querySelectorAll(".sc-all"), a => {
+    a.checked = n > 0 && n === total;
+    a.indeterminate = n > 0 && n < total;
+  });
+  const cnt = $("scoreSelCount"); if(cnt) cnt.textContent = n ? "선택 " + n + "건" : "선택 없음";
+  const btn = $("scoreDelBtn");
+  if(btn){ btn.disabled = n === 0; btn.textContent = "선택 삭제 (" + n + "건)"; }
+}
+/* 운영진 점수 검색: 목록만 다시 그린다(입력 포커스 유지, 선택은 초기화) */
+function scoreFilterAdmin(v){
+  S.data.scoreQuery = v;
+  S.data.scoreSel = {};
+  const box = $("scoreList");
+  if(!box) return;
+  box.innerHTML = scoreListHTML(scorePageItems());
+  syncScorePickUI();
+}
+async function deleteSelectedScores(){
+  const set = scoreSelSet();
+  const picks = scorePageItems().filter(i => set[i.row]);
+  if(!picks.length) return;
+  if(picks.length > 200){ toast("한 번에 최대 200건까지 삭제할 수 있습니다", "나눠서 선택해 주세요.", "bad"); return; }
+  // 지우기 전에 최신 기록을 다시 읽어 행 번호·날짜·이름·총점이 그대로인지 확인한다
+  let fresh = null;
+  try { fresh = await api("scores"); }
+  catch(e){ toast("점수 기록을 확인하지 못했습니다", e.message, "bad"); return; }
+  const byRow = {};
+  (fresh.items || []).forEach(i => { byRow[i.row] = i; });
+  const stale = picks.filter(p => {
+    const f = byRow[p.row];
+    if(!f) return true;
+    return String(f.date) !== String(p.date) || String(f.name) !== String(p.name) ||
+      (p.total === null ? f.total !== null : Number(f.total) !== Number(p.total));
+  });
+  if(stale.length){
+    S.data.scoreSel = {};
+    S.data.scores = fresh;
+    cacheSet("scores", fresh);
+    renderScoresAdmin();
+    toast("점수 기록이 바뀌었습니다", "새로고침했으니 삭제할 항목을 다시 선택해 주세요.", "bad");
+    return;
+  }
+  const dates = Array.from(new Set(picks.map(p => p.date).filter(Boolean))).sort();
+  const names = Array.from(new Set(picks.map(p => p.name)));
+  const list = picks.slice(0, 40).map((p, idx) =>
+    '<div class="m-item"><div class="m-no">' + (idx + 1) + '</div><div class="m-main">' +
+      '<div class="m-top"><b class="m-who">' + esc(p.name) + '</b><b class="m-amt">' + (p.total === null ? "-" : p.total) + '점</b></div>' +
+      '<div class="m-desc">' + esc(p.games.join("·") || "-") + ' · 평균 ' + (p.avg === null ? "-" : p.avg) + ' · 최고 ' + (p.high === null ? "-" : p.high) + '</div>' +
+      '<div class="m-date">' + esc(p.date) + ' · ' + esc(p.event) + '</div>' +
+    '</div></div>').join("");
+  const more = picks.length > 40 ? '<p class="hint" style="margin-top:8px">외 ' + (picks.length - 40) + '건</p>' : "";
+  const html = '<div class="m-sum">' +
+      '<div><span>선택</span><b>' + picks.length + '건</b></div>' +
+      '<div><span>회원</span><b>' + esc(names.slice(0, 3).join(", ")) + (names.length > 3 ? " 외 " + (names.length - 3) + "명" : "") + '</b></div>' +
+      '<div><span>기간</span><b>' + esc(dates.length ? dates[0] + (dates.length > 1 ? " ~ " + dates[dates.length - 1] : "") : "-") + '</b></div>' +
+    '</div><div class="modal-list m-list">' + list + '</div>' + more;
+  const ok = await accConfirm(html, "정말 선택한 " + picks.length + "건의 점수 기록을 삭제할까요?",
+    picks.length + "건 삭제", "시트 '점수관리'에서도 바로 삭제되며 되돌릴 수 없습니다.");
+  if(!ok) return;
+  const btn = $("scoreDelBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "삭제 중…"; }
+  try {
+    const r = await api("score_delete", { rows: picks.map(p => ({ row: p.row, date: p.date, name: p.name, total: p.total })) });
+    S.data.scoreSel = {};
+    delete S.data.tiers; delete S.data.roster; delete S.data.members; delete S.data.stats;
+    invalidate("scores", "tiers", "roster", "members", "stats");
+    await refreshScoresLive();
+    toast((r && r.deleted ? r.deleted : picks.length) + "건을 삭제했습니다", "점수관리 · 티어 · 회원 평균에 반영됩니다.");
+  } catch(e){
+    S.data.scoreSel = {};
+    invalidate("scores", "tiers", "roster", "members", "stats");
+    await refreshScoresLive();
+    toast("삭제하지 못했습니다", accountErrText(e), "bad");
+  }
+}
 function renderScoresAdmin(){
   const d = S.data.scores || { items: [], count: 0 };
   const roster = S.data.roster || { members: [] };
   const names = (roster.members || []).map(m => m.name);
   const q = (S.data.scoreQuery || "").trim();
-  const items = (d.items || []).filter(i => !q || i.name.includes(q));
+  S.data.scoreSel = {};   // 화면을 다시 그리면 이전 선택(행 번호)은 버린다
+  const filteredCount = (d.items || []).filter(i => !q || i.name.includes(q)).length;
   setApp(
     '<div class="card pad">' +
       '<h2 class="sec">점수관리</h2>' +
-      '<p class="sub">점수를 입력하면 시트 <b>점수관리</b>에 행이 추가되고 총점·평균·최고점이 자동 계산됩니다.</p>' +
+      '<p class="sub">점수를 입력하면 시트 <b>점수관리</b>에 행이 추가되고 총점·평균·최고점이 자동 계산됩니다. 아래 목록에서 체크해 기록을 지울 수 있습니다.</p>' +
       '<div class="card pad" style="background:#fbfcff;border-color:#cdd9f4">' +
         '<div class="grid2">' +
           '<div class="field"><label class="f">날짜</label><input type="date" id="sDate" value="' + todayISO() + '"></div>' +
@@ -2677,11 +2939,17 @@ function renderScoresAdmin(){
         '<p class="err" id="sErr"></p>' +
         '<button class="primary" style="margin-top:12px" onclick="submitScore()">점수 기록</button>' +
       '</div>' +
-      '<div class="field" style="margin-top:16px"><input type="text" id="scoreQ" value="' + esc(q) + '" placeholder="이름 검색" oninput="scoreFilter(this.value)"></div>' +
-      '<div class="table-wrap" style="max-height:480px;overflow:auto"><table><thead><tr><th>날짜</th><th>행사</th><th>회원</th><th class="num">게임</th><th class="num">총점</th><th class="num">평균</th><th class="num">최고</th></tr></thead><tbody>' +
-      (items.length ? items.slice(0, 300).map(i => '<tr><td>' + esc(i.date) + '</td><td>' + esc(i.event) + '</td><td><b>' + esc(i.name) + '</b></td><td class="num">' + esc(i.games.join("·")) + '</td><td class="num">' + (i.total === null ? "-" : i.total) + '</td><td class="num">' + (i.avg === null ? "-" : i.avg) + '</td><td class="num">' + (i.high === null ? "-" : i.high) + '</td></tr>').join("") : '<tr><td colspan="7" class="empty">기록이 없습니다.</td></tr>') +
-      '</tbody></table></div>' +
+      '<div class="field" style="margin-top:16px"><input type="text" id="scoreQ" value="' + esc(q) + '" placeholder="이름 검색" oninput="scoreFilterAdmin(this.value)"></div>' +
+      '<div class="acc-actions">' +
+        '<label class="pickall"><input type="checkbox" class="sc-all" aria-label="전체 선택" onchange="toggleScoreAll(this)">전체 선택</label>' +
+        '<span class="sel" id="scoreSelCount">선택 없음</span>' +
+        '<span class="spacer"></span>' +
+        '<button class="delsel" id="scoreDelBtn" type="button" disabled onclick="deleteSelectedScores()">선택 삭제 (0건)</button>' +
+      '</div>' +
+      '<div id="scoreList">' + scoreListHTML(scorePageItems()) + '</div>' +
+      (filteredCount > 300 ? '<p class="hint" style="margin-top:8px">검색 결과 ' + filteredCount + '건 중 최근 300건만 표시합니다.</p>' : '') +
     '</div>');
+  syncScorePickUI();
 }
 async function submitScore(){
   const err = $("sErr");
@@ -3475,7 +3743,7 @@ async function hrComment(pid){
   }
 }
 async function hrDelComment(pid, cid){
-  if(!confirm("이 댓글을 삭제할까요?")) return;
+  if(!confirm("이 댓글을 정말 삭제할까요? 되돌릴 수 없습니다.")) return;
   try {
     const rows = await sbFetch("/rest/v1/highroll_comments?id=eq." + encodeURIComponent(cid), { method: "DELETE", headers: { "Prefer": "return=representation" } });
     if(!Array.isArray(rows) || !rows.length) throw new Error("삭제 권한이 없거나 이미 삭제된 댓글입니다.");
@@ -3530,7 +3798,7 @@ function hrStoragePath(url){
   return String(url).slice(i + marker.length);
 }
 async function hrDelPost(pid){
-  if(!confirm("정말 이 게시글을 삭제할까요?")) return;
+  if(!confirm("정말 이 게시글을 삭제할까요? 되돌릴 수 없습니다.")) return;
   const p = hrVisiblePosts().find(x => x.id === pid);
   if(!p) return;
   const imgs = hrImages(p);
