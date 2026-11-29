@@ -607,11 +607,11 @@ async function vRoster(){
     '<div class="card pad">' +
       '<h2 class="sec">회원 명단</h2>' +
       '<p class="sub">이름과 직책만 표시됩니다. (<span id="rosterCount">' + list.length + '</span>명)</p>' +
-      '<div class="stats"><div class="stat"><b>' + d.total + '</b><span>총 회원</span></div><div class="stat"><b>' + d.active + '</b><span>활성 회원</span></div></div>' +
+      '<div class="stats"><div class="stat"><b>' + d.total + '</b><span>총 회원</span></div></div>' +
       '<div class="field"><input type="text" id="rosterQ" value="' + esc(q) + '" placeholder="이름 검색" oninput="rosterFilter(this.value)"></div>' +
-      '<div class="table-wrap"><table><thead><tr><th>이름</th><th>직책</th><th>상태</th></tr></thead><tbody id="rosterBody">' +
-      list.map(m => '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position || "-") + '</td><td>' + (m.active ? '<span class="tag income">활동</span>' : '<span class="tag off">비활성</span>') + '</td></tr>').join("") +
-      (list.length ? "" : '<tr><td colspan="3" class="empty">해당하는 회원이 없습니다.</td></tr>') +
+      '<div class="table-wrap"><table><thead><tr><th>이름</th><th>직책</th></tr></thead><tbody id="rosterBody">' +
+      list.map(m => '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position || "-") + '</td></tr>').join("") +
+      (list.length ? "" : '<tr><td colspan="2" class="empty">해당하는 회원이 없습니다.</td></tr>') +
       '</tbody></table></div>' +
     '</div>';
 }
@@ -620,7 +620,7 @@ function rosterFilter(v){
   const d = S.data.roster; if(!d) return;
   const q = v.trim();
   const list = d.members.filter(m => !q || m.name.includes(q) || m.position.includes(q));
-  $("rosterBody").innerHTML = list.length ? list.map(m => '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position || "-") + '</td><td>' + (m.active ? '<span class="tag income">활동</span>' : '<span class="tag off">비활성</span>') + '</td></tr>').join("") : '<tr><td colspan="3" class="empty">해당하는 회원이 없습니다.</td></tr>';
+  $("rosterBody").innerHTML = list.length ? list.map(m => '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position || "-") + '</td></tr>').join("") : '<tr><td colspan="2" class="empty">해당하는 회원이 없습니다.</td></tr>';
   if($("rosterCount")) $("rosterCount").textContent = list.length;
 }
 
