@@ -26,6 +26,7 @@
 | Supabase `public.my_profile` / `admin_list_accounts` / `admin_set_role` | 역할 확인·계정 목록·역할 변경 RPC |
 | Supabase `public.submit_suggestion` | 익명 건의 제출 + 실시간 텔레그램 알림 |
 | Supabase `public.admin_suggestions` / `admin_suggestion_update` | 운영진 건의함 관리 RPC |
+| Supabase `public.suggestion_comments` (+ `admin_suggestion_comment_add` / `admin_suggestion_comment_delete`) | 건의 1건마다 **운영진이 각자 남기는 의견(댓글)**. RLS·권한으로 일반 회원·비로그인은 접근 불가, 작성자 표시명은 저장 시점 `profiles.member_name`(없으면 `username`, 그것도 없으면 `운영진`)으로 서버가 확정 |
 | Supabase `highroll_posts` · `highroll_comments` · `highroll_likes` | HighRoll 게시판(사진·캡션·좋아요·댓글·@태그) |
 | Supabase `push_subscriptions` · `highroll_notifications` · `suggestion_push_log` + Edge Function `send-highroll-push` | @태그·새 익명 건의 폰 알림(웹 푸시)과 인앱 🔔 알림함 (규격: `work/higher-suggestion-webapp/db/push_API.md`) |
 | Google Apps Script 웹앱 (`HIGHER 장부 웹앱 API`) | 스프레드시트 읽기/쓰기. 요청마다 Supabase 토큰 검증 후 역할 확인 |
@@ -55,6 +56,15 @@
 - **폰 푸시**: 알림함 위 `이 기기에서 알림 받기`를 누르면(사용자 터치 안에서) 브라우저 권한 요청 → `pushManager.subscribe(VAPID)` → `push_subscriptions` 저장. 끄기는 구독 해지 + 행 삭제. iOS는 **홈 화면에 추가한 앱**에서만 동작하므로 안내 문구를 따로 보여 준다.
 - **발송**: 글·댓글·글 수정이 저장되면 본문에서 `@이름`(명단 기준)을 뽑아 `POST /functions/v1/send-highroll-push`를 호출한다. 알림 호출이 실패해도 글·댓글 등록은 성공으로 둔다.
 - **알림 클릭**: 서비스 워커(`sw.js` v16)가 `notificationclick`에서 `?hrpost=<글 id>#highroll`로 열어 해당 글로 바로 이동한다.
+
+## 건의함 관리 · 운영진 의견(댓글)
+
+- `건의함 관리`의 각 건의 카드 아래에 **운영진 의견** 영역이 있다. 운영진은 각자 자기 이름으로 의견을 남기고, 다른 운영진이 남긴 의견도 같은 자리에서 이름·시각과 함께 본다(오래된 순).
+- 입력창은 `Enter` 또는 `등록` 버튼으로 올라가고 `Shift+Enter`는 줄바꿈이다. **본인 의견만** `삭제`(확인창)할 수 있다.
+- 의견은 **운영진에게만** 보인다(일반 회원 화면에는 영역 자체가 없고, API·DB 직접 호출도 RLS로 막힌다).
+- 기존 `suggestions.admin_note`(단일 메모)는 지우지 않고, 값이 있는 건은 의견 영역 아래 `이전 메모(읽기 전용)`로 함께 보여 준다.
+- 20초 자동 갱신이 화면을 다시 그려도 **작성 중인 의견과 커서는 유지**된다.
+- DB: `db/schema_v4_suggestion_comments.sql` (테이블·RLS·트리거·RPC).
 
 ## 새 익명 건의 → 운영진 폰 알림
 

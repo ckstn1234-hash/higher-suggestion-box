@@ -196,6 +196,35 @@
   .statusbar button.s-done.on{background:#e9f8f1;border-color:var(--green);color:#0b7a52}
   .memobox{display:flex;gap:7px;align-items:flex-start}
   .memobox input{font-size:13px;padding:9px 11px;border-radius:9px}
+  .item-del{border:0;background:none;color:#c0392b;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;padding:2px 3px;white-space:nowrap}
+
+  /* 운영진 의견(댓글) — 건의 카드 하단 */
+  .sugcmt{margin-top:10px;border-top:1px dashed #e7eaf1;padding-top:10px}
+  .sugcmt-hd{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#3b4f8f}
+  .sugcmt-hd .n{background:#eef2ff;color:#3b4f8f;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}
+  .sugcmt-empty{font-size:12px;color:var(--muted);padding:7px 0 1px;word-break:keep-all}
+  .sugcmt-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0}
+  .sugcmt-row + .sugcmt-row{border-top:1px solid #f3f5fa}
+  .sugcmt-av{flex:none;width:24px;height:24px;border-radius:50%;background:#eef2ff;color:#3b4f8f;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:1px;overflow:hidden}
+  .sugcmt-main{flex:1;min-width:0}
+  .sugcmt-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .sugcmt-meta b{font-size:12.5px;font-weight:800;color:#111827;word-break:break-all;line-height:1.4}
+  .sugcmt-when{font-size:11px;color:var(--muted);white-space:nowrap}
+  .sugcmt-del{margin-left:auto;flex:none;border:0;background:none;color:#b6bdc9;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;padding:1px 2px}
+  .sugcmt-del:hover{color:var(--red)}
+  .sugcmt-body{font-size:13.5px;line-height:1.6;color:#374151;white-space:pre-wrap;word-break:break-word;margin-top:2px}
+  .sugcmt-old{background:#f8f9fc;border:1px solid #eef1f6;border-radius:9px;padding:7px 9px;font-size:12.5px;color:#4b5563;margin-top:7px;line-height:1.55}
+  .sugcmt-old b{display:block;font-size:10.5px;color:var(--muted);font-weight:800;margin-bottom:2px;letter-spacing:.01em}
+  .sugcmt-old .tx{white-space:pre-wrap;word-break:break-word}
+  .sugcmt-new{display:flex;gap:6px;align-items:flex-end;margin-top:9px}
+  .sugcmt-new textarea{flex:1;min-width:0;min-height:42px;max-height:132px;resize:vertical;font-family:inherit;font-size:13px;line-height:1.5;padding:9px 11px;border:1.5px solid var(--line);border-radius:9px;background:#fbfbfd;color:var(--ink);outline:none}
+  .sugcmt-new textarea:focus{border-color:var(--navy);background:#fff}
+  .sugcmt-send{flex:none;background:var(--navy);color:#fff;border:0;border-radius:9px;padding:10px 13px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .sugcmt-send:disabled{opacity:.55;cursor:default}
+  @media(max-width:400px){
+    .sugcmt-send{padding:10px 11px;font-size:12px}
+    .sugcmt-meta b{font-size:12px}
+  }
 
   .empty{text-align:center;padding:38px 18px;color:var(--muted);font-size:13.5px}
   .empty div{font-size:30px;margin-bottom:8px}
@@ -1467,28 +1496,72 @@ function renderAdminSuggest(){
   const c = { all: items.length, received: 0, reviewing: 0, done: 0 };
   items.forEach(i => { c[i.status] = (c[i.status] || 0) + 1; });
   const list = items.filter(i => st.filter === "all" || i.status === st.filter);
+  /* 자동 갱신으로 화면을 다시 그려도 작성 중인 의견·커서가 사라지지 않게 한다 */
+  const act = document.activeElement;
+  const focusId = act && act.id && act.id.indexOf("scm-") === 0 ? act.id : "";
+  const selStart = focusId ? act.selectionStart : null, selEnd = focusId ? act.selectionEnd : null;
   $("app").innerHTML =
     '<div class="card pad">' +
       '<div class="row spread"><h2 class="sec">건의함 관리</h2><span class="tag">익명</span></div>' +
-      '<p class="sub">20초마다 자동 갱신됩니다. 새 건의는 운영진 폰 알림(🔔에서 켜기)과 텔레그램으로도 갑니다.</p>' +
+      '<p class="sub">20초마다 자동 갱신됩니다. 운영진 의견은 운영진에게만 보이고, 회원에게는 보이지 않습니다.</p>' +
       '<div class="stats">' +
         ['all', 'received', 'reviewing', 'done'].map((k, i) => '<div class="stat' + (st.filter === k ? " on" : "") + '" style="cursor:pointer" onclick="setSuggestFilter(\'' + k + '\')"><b>' + c[k] + '</b><span>' + ["전체", "접수", "검토 중", "완료"][i] + '</span></div>').join("") +
       '</div>' +
       (list.length ? list.map(i => suggestItem(i)).join("") : '<div class="card pad empty"><div>📭</div>건의가 없습니다.</div>') +
     '</div>';
+  if(focusId){
+    const el = $(focusId);
+    if(el){
+      el.focus();
+      try { el.setSelectionRange(selStart, selEnd); } catch(e){}
+    }
+  }
   renderNav();
+}
+function sugMyId(){ return (S.profile && S.profile.id) || ""; }
+function sugDraft(id){
+  const d = (S.data.sugDraft && S.data.sugDraft[id]) || "";
+  return d;
+}
+function sugDraftSet(id, v){
+  if(!S.data.sugDraft) S.data.sugDraft = {};
+  S.data.sugDraft[id] = v;
+}
+function suggestCommentHTML(sid, cm){
+  const mine = !!sugMyId() && cm.author_id === sugMyId();
+  const name = String(cm.author_name || "운영진");
+  return '<div class="sugcmt-row">' +
+    '<div class="sugcmt-av">' + esc(name.slice(0, 1)) + '</div>' +
+    '<div class="sugcmt-main">' +
+      '<div class="sugcmt-meta"><b>' + esc(name) + '</b>' +
+        '<span class="sugcmt-when">' + kst(cm.created_at) + '</span>' +
+        (mine ? '<button type="button" class="sugcmt-del" onclick="deleteSuggestionComment(\'' + sid + '\',\'' + cm.id + '\')">삭제</button>' : '') +
+      '</div>' +
+      '<div class="sugcmt-body">' + esc(cm.content) + '</div>' +
+    '</div>' +
+  '</div>';
 }
 function suggestItem(i){
   const st = { received: "접수", reviewing: "검토 중", done: "완료" };
+  const cmts = Array.isArray(i.comments) ? i.comments : [];
   return '<div class="item">' +
-    '<div class="item-head"><span class="tag">' + esc(i.category) + '</span><span class="when">' + kst(i.created_at) + '</span></div>' +
+    '<div class="item-head"><span class="tag">' + esc(i.category) + '</span><span class="when">' + kst(i.created_at) + '</span>' +
+      '<button type="button" class="item-del" onclick="deleteSuggestion(\'' + i.id + '\')">삭제</button>' +
+    '</div>' +
     '<div class="content">' + esc(i.content) + '</div>' +
     '<div class="statusbar">' +
       ['received', 'reviewing', 'done'].map(s => '<button class="s-' + s + (i.status === s ? " on" : "") + '" onclick="setSuggestionStatus(\'' + i.id + '\',\'' + s + '\')">' + st[s] + '</button>').join("") +
     '</div>' +
-    '<div class="memobox"><input type="text" id="note-' + i.id + '" placeholder="운영진 메모 (회원에게 보이지 않음)" value="' + esc(i.admin_note || "") + '">' +
-      '<button class="ghost sm" onclick="saveSuggestionNote(\'' + i.id + '\')">저장</button>' +
-      '<button class="ghost sm danger" onclick="deleteSuggestion(\'' + i.id + '\')">삭제</button>' +
+    '<div class="sugcmt">' +
+      '<div class="sugcmt-hd">💬 운영진 의견 <span class="n">' + cmts.length + '</span></div>' +
+      (cmts.length ? cmts.map(cm => suggestCommentHTML(i.id, cm)).join("") : '<div class="sugcmt-empty">아직 의견이 없습니다. 각자 생각을 남겨 주세요.</div>') +
+      (i.admin_note ? '<div class="sugcmt-old"><b>이전 메모(읽기 전용)</b><div class="tx">' + esc(i.admin_note) + '</div></div>' : '') +
+      '<div class="sugcmt-new">' +
+        '<textarea id="scm-' + i.id + '" rows="1" maxlength="1000" placeholder="운영진 의견을 남겨 주세요"' +
+          ' oninput="sugDraftSet(\'' + i.id + '\', this.value)"' +
+          ' onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();addSuggestionComment(\'' + i.id + '\');}">' + esc(sugDraft(i.id)) + '</textarea>' +
+        '<button type="button" class="sugcmt-send" id="scsb-' + i.id + '" onclick="addSuggestionComment(\'' + i.id + '\')">등록</button>' +
+      '</div>' +
     '</div>' +
   '</div>';
 }
@@ -1502,15 +1575,38 @@ async function setSuggestionStatus(id, status){
     renderAdminSuggest();
   } catch(e){ toast("변경하지 못했습니다", e.message, "bad"); }
 }
-async function saveSuggestionNote(id){
-  const el = $("note-" + id); if(!el) return;
+/* 운영진 의견(댓글) 등록·삭제 */
+async function addSuggestionComment(id){
+  const el = $("scm-" + id); if(!el) return;
+  const txt = String(el.value || "").trim();
+  if(!txt){ toast("의견을 입력해 주세요"); el.focus(); return; }
+  const btn = $("scsb-" + id); if(btn) btn.disabled = true;
   try {
-    const r = await rpc("admin_suggestion_update", { p_id: id, p_status: null, p_note: el.value, p_delete: false });
+    const r = await rpc("admin_suggestion_comment_add", { p_suggestion_id: id, p_content: txt });
     const it = S.data.adminSuggest.items.find(x => x.id === id);
-    if(it && r && r.item) Object.assign(it, r.item);
+    if(it){
+      it.comments = (Array.isArray(it.comments) ? it.comments : []).concat(r && r.comment ? [r.comment] : []);
+    }
+    if(S.data.sugDraft && S.data.sugDraft[id] !== undefined) delete S.data.sugDraft[id];
     cacheSet("adminSuggest", { items: S.data.adminSuggest.items });
-    toast("메모를 저장했습니다");
-  } catch(e){ toast("저장하지 못했습니다", e.message, "bad"); }
+    renderAdminSuggest();
+    toast("의견을 등록했습니다");
+    const again = $("scm-" + id); if(again) again.focus();
+  } catch(e){
+    toast("등록하지 못했습니다", e.message || "", "bad");
+    if(btn) btn.disabled = false;
+  }
+}
+async function deleteSuggestionComment(sid, cid){
+  if(!confirm("이 의견을 삭제할까요? 되돌릴 수 없습니다.")) return;
+  try {
+    await rpc("admin_suggestion_comment_delete", { p_comment_id: cid });
+    const it = S.data.adminSuggest.items.find(x => x.id === sid);
+    if(it) it.comments = (Array.isArray(it.comments) ? it.comments : []).filter(c => c.id !== cid);
+    cacheSet("adminSuggest", { items: S.data.adminSuggest.items });
+    renderAdminSuggest();
+    toast("의견을 삭제했습니다");
+  } catch(e){ toast("삭제하지 못했습니다", e.message || "", "bad"); }
 }
 async function deleteSuggestion(id){
   if(!confirm("이 건의를 완전히 삭제할까요? 되돌릴 수 없습니다.")) return;
@@ -1538,10 +1634,11 @@ function startPolling(){
       const items = d.items || [];
       const known = new Set(S.data.adminSuggest.items.map(i => i.id));
       const fresh = items.filter(i => !known.has(i.id));
+      const changed = !sameData(items, S.data.adminSuggest.items);
       S.data.adminSuggest.items = items;
       cacheSet("adminSuggest", { items: items });
       if(fresh.length){ toast("새 건의 " + fresh.length + "건", "[" + fresh[0].category + "] " + String(fresh[0].content).slice(0, 60), "ok"); notifyBrowser(fresh); }
-      renderAdminSuggest();
+      if(fresh.length || changed) renderAdminSuggest();
     } catch(e){}
   }, 20000);
 }
