@@ -765,42 +765,41 @@ function applySession(j){
 let refreshPromise = null;
 function refreshSession(){
   if(refreshPromise) return refreshPromise;
-  const p = (async () => {
-    try {
-      if(!S.session || !S.session.refresh_token) throw new Error("NO_SESSION");
-      /* 다른 탭/창이 이미 새 토큰을 받아 두었으면 새로 갱신하지 않고 그것을 쓴다 */
-      const stored = loadSession();
-      if(stored && stored.access_token !== S.session.access_token && stored.expires_at && stored.expires_at > Date.now()){
-        S.session = stored;
-        return;
-      }
-      let r;
-      try {
-        r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
-          method: "POST",
-          headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ refresh_token: S.session.refresh_token })
-        });
-      } catch(netErr){
-        /* 네트워크 단절(지하철·엘리베이터·비행기 모드): 세션을 지우지 않는다 */
-        const e = new Error("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
-        e.network = true;
-        throw e;
-      }
-      if(!r.ok){
-        const e = new Error("REFRESH_FAILED");
-        e.status = r.status;
-        /* 400/401/403 = 토큰 자체가 무효·만료. 5xx·429 등은 서버/네트워크 일시 오류로 보고 세션을 유지한다. */
-        if(r.status === 400 || r.status === 401 || r.status === 403) e.invalidToken = true;
-        throw e;
-      }
-      applySession(await r.json());
-    } finally {
-      if(refreshPromise === p) refreshPromise = null;
-    }
-  })();
+  const p = doRefresh();
   refreshPromise = p;
+  const release = () => { if(refreshPromise === p) refreshPromise = null; };
+  p.then(release, release);
   return p;
+}
+async function doRefresh(){
+  if(!S.session || !S.session.refresh_token) throw new Error("NO_SESSION");
+  /* 다른 탭/창이 이미 새 토큰을 받아 두었으면 새로 갱신하지 않고 그것을 쓴다 */
+  const stored = loadSession();
+  if(stored && stored.access_token !== S.session.access_token && stored.expires_at && stored.expires_at > Date.now()){
+    S.session = stored;
+    return;
+  }
+  let r;
+  try {
+    r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: S.session.refresh_token })
+    });
+  } catch(netErr){
+    /* 네트워크 단절(지하철·엘리베이터·비행기 모드): 세션을 지우지 않는다 */
+    const e = new Error("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    e.network = true;
+    throw e;
+  }
+  if(!r.ok){
+    const e = new Error("REFRESH_FAILED");
+    e.status = r.status;
+    /* 400/401/403 = 토큰 자체가 무효·만료. 5xx·429 등은 서버/네트워크 일시 오류로 보고 세션을 유지한다. */
+    if(r.status === 400 || r.status === 401 || r.status === 403) e.invalidToken = true;
+    throw e;
+  }
+  applySession(await r.json());
 }
 function sessionExpiredError(){
   const e = new Error("로그인이 만료되었습니다. 다시 로그인해 주세요.");
