@@ -4,14 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1e3d">
-<title>HIGHER 익명 건의함</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎳</text></svg>">
+<title>HIGHER 볼링클럽</title>
+<link rel="icon" href="./logo.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HIGHER">
 <style>
   :root{
     --navy:#0f1e3d; --navy-soft:#1b2f57; --ink:#111827; --muted:#6b7280;
     --line:#e5e7eb; --bg:#f4f5f9; --card:#ffffff;
     --amber:#f0a020; --amber-soft:#fdf3e2;
-    --blue:#2f6fed; --green:#0f9d6b; --red:#dc2626;
+    --blue:#2f6fed; --green:#0f9d6b; --red:#dc2626; --violet:#7c5cff;
     --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -19,623 +25,1187 @@
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
     background:var(--bg); color:var(--ink); line-height:1.55;
-    min-height:100vh; display:flex; flex-direction:column;
+    min-height:100vh; display:flex; flex-direction:column; -webkit-text-size-adjust:100%;
   }
   a{color:inherit}
-  .wrap{width:100%;max-width:720px;margin:0 auto;padding:0 18px}
-
-  /* header */
-  header.top{background:linear-gradient(160deg,#12224a 0%,#0f1e3d 60%,#0b1730 100%);color:#fff;padding:22px 0 18px}
-  .brand{display:flex;align-items:center;gap:12px}
-  .logo{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:22px;flex:none}
-  .brand h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:700}
-  .brand p{margin:2px 0 0;font-size:12.5px;color:#a8b6d4}
-  nav.tabs{display:flex;gap:6px;margin-top:16px;background:rgba(255,255,255,.08);padding:4px;border-radius:12px}
+  .wrap{width:100%;max-width:860px;margin:0 auto;padding:0 16px}
+  header.top{background:linear-gradient(160deg,#12224a 0%,#0f1e3d 60%,#0b1730 100%);color:#fff;padding:16px 0 0;position:sticky;top:0;z-index:30;box-shadow:0 6px 20px rgba(9,17,36,.18)}
+  .brand{display:flex;align-items:center;gap:11px}
+  .logo-tile{width:44px;height:44px;border-radius:12px;overflow:hidden;flex:none;background:#080808;border:1px solid rgba(255,255,255,.14);box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center}
+  .logo-tile img{width:100%;height:100%;object-fit:cover;display:block}
+  .brand h1{font-size:16.5px;margin:0;letter-spacing:-.2px;font-weight:800}
+  .brand p{margin:1px 0 0;font-size:11.5px;color:#9fb0d2;letter-spacing:.02em}
+  .brand .txt{min-width:0;flex:1}
+  .hbtns{display:flex;align-items:center;gap:6px;flex:none}
+  .ibtn{
+    display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.09);
+    color:#e8eefb;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;
+  }
+  .ibtn:hover{background:rgba(255,255,255,.16)}
+  .ibtn .tiny{font-size:13px;line-height:1}
+  .ibtn.primary{background:#f0a020;border-color:#f0a020;color:#241703}
+  .ibtn .who{max-width:104px;overflow:hidden;text-overflow:ellipsis}
+  nav.tabs{display:flex;gap:6px;margin:14px 0 0;padding:0 0 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav.tabs::-webkit-scrollbar{display:none}
   nav.tabs button{
-    flex:1;border:0;background:transparent;color:#c3cee6;font-size:13.5px;font-weight:600;
-    padding:9px 8px;border-radius:9px;cursor:pointer;font-family:inherit;transition:.15s;
+    flex:none;border:0;background:rgba(255,255,255,.08);color:#c3cee6;font-size:13px;font-weight:700;
+    padding:9px 13px;border-radius:10px;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;
   }
   nav.tabs button.on{background:#fff;color:var(--navy)}
-  nav.tabs button .dot{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px}
+  nav.tabs button .dot{display:inline-block;min-width:17px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:17px;text-align:center}
 
-  main{flex:1;padding:22px 0 40px}
+  main{flex:1;padding:18px 0 44px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-  .pad{padding:20px}
+  .pad{padding:18px}
+  h2.sec{font-size:18px;margin:0 0 4px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  p.sub{margin:0 0 16px;color:var(--muted);font-size:13px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .spread{justify-content:space-between}
+  .grow{flex:1;min-width:0}
 
-  h2.sec{font-size:19px;margin:0 0 6px;letter-spacing:-.3px}
-  p.sub{margin:0 0 18px;color:var(--muted);font-size:13.5px}
-
-  /* category chips */
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-  .chip{
-    border:1.5px solid var(--line);background:#fff;color:#374151;border-radius:999px;
-    padding:9px 14px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;
-  }
-  .chip:hover{border-color:#c7cbd4}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{border:1.5px solid var(--line);background:#fff;color:#374151;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
   .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 
-  label.f{display:block;font-size:13px;font-weight:700;color:#374151;margin:0 0 8px}
-  textarea,input[type=password],input[type=text]{
-    width:100%;border:1.5px solid var(--line);border-radius:12px;padding:14px;font-size:15px;
-    font-family:inherit;color:var(--ink);background:#fbfbfd;resize:vertical;outline:none;transition:.15s;
+  label.f{display:block;font-size:12.5px;font-weight:800;color:#374151;margin:0 0 6px}
+  input[type=text],input[type=password],input[type=number],input[type=date],input[type=month],select,textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;font-size:15px;
+    font-family:inherit;color:var(--ink);background:#fbfbfd;outline:none;transition:.15s;
   }
-  textarea:focus,input:focus{border-color:var(--navy);background:#fff}
-  textarea{min-height:150px;line-height:1.6}
-  .count{text-align:right;font-size:12px;color:var(--muted);margin-top:6px}
-  .count.over{color:var(--red)}
+  input:focus,select:focus,textarea:focus{border-color:var(--navy);background:#fff}
+  textarea{min-height:140px;line-height:1.6;resize:vertical}
+  .field{margin-bottom:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 
-  button.primary{
-    width:100%;border:0;border-radius:12px;background:var(--navy);color:#fff;font-size:15.5px;font-weight:700;
-    padding:15px;cursor:pointer;font-family:inherit;transition:.15s;margin-top:8px;
-  }
+  button.primary{width:100%;border:0;border-radius:12px;background:var(--navy);color:#fff;font-size:15px;font-weight:800;padding:14px;cursor:pointer;font-family:inherit;transition:.15s}
   button.primary:hover{background:var(--navy-soft)}
   button.primary:disabled{opacity:.55;cursor:default}
-  button.ghost{
-    border:1.5px solid var(--line);background:#fff;color:#374151;border-radius:10px;padding:9px 13px;
-    font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
-  }
+  button.ghost{border:1.5px solid var(--line);background:#fff;color:#374151;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
   button.ghost:hover{border-color:#c7cbd4}
+  button.sm{padding:6px 10px;font-size:12px;border-radius:8px}
   button.danger{color:var(--red);border-color:#f3d3d3}
-  button.danger:hover{background:#fff5f5}
+  button.accent{background:var(--amber);border-color:var(--amber);color:#241703}
 
-  .note{
-    display:flex;gap:10px;background:var(--amber-soft);border:1px solid #f5e2c3;border-radius:12px;
-    padding:12px 14px;font-size:12.8px;color:#8a5a12;line-height:1.5;margin-top:16px;
-  }
+  .note{display:flex;gap:9px;background:var(--amber-soft);border:1px solid #f5e2c3;border-radius:12px;padding:11px 13px;font-size:12.5px;color:#8a5a12;line-height:1.5;margin-top:14px}
   .note b{color:#7a4d0b}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .err{color:var(--red);font-size:13px;margin:8px 0 0;min-height:16px}
 
-  /* success */
-  .done-box{text-align:center;padding:34px 20px}
-  .done-icon{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#e8f8f1;color:var(--green);display:grid;place-items:center;font-size:30px}
-  .done-box h3{margin:0 0 8px;font-size:20px}
-  .done-box p{margin:0 0 22px;color:var(--muted);font-size:14px}
-
-  /* admin */
-  .gate h2{margin:0 0 6px;font-size:20px}
-  .gate p{margin:0 0 20px;color:var(--muted);font-size:13.5px}
-  .err{color:var(--red);font-size:13px;margin:10px 0 0;min-height:18px}
-
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
-  .stat b{display:block;font-size:19px;letter-spacing:-.5px}
-  .stat span{font-size:11.5px;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 6px;text-align:center}
+  .stat b{display:block;font-size:18px;letter-spacing:-.5px}
+  .stat span{font-size:11px;color:var(--muted)}
   .stat.on{outline:2px solid var(--navy);outline-offset:-2px}
 
-  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;flex-wrap:wrap}
-  .live{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
-  .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(15,157,107,.5);animation:pulse 2s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,157,107,.45)}70%{box-shadow:0 0 0 7px rgba(15,157,107,0)}100%{box-shadow:0 0 0 0 rgba(15,157,107,0)}}
-  .tools{display:flex;gap:6px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #eef0f4;white-space:nowrap}
+  th{font-size:11.5px;color:var(--muted);font-weight:800;background:#fafbfd;position:sticky;top:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .table-wrap table{border:0}
+  tr:last-child td{border-bottom:0}
 
-  .item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
-  .item.fresh{border-color:#a9c6ff;box-shadow:0 0 0 3px rgba(47,111,237,.1)}
-  .item-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
-  .tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#eef2ff;color:#3b4f8f;flex:none}
-  .when{font-size:12px;color:var(--muted);margin-left:auto;flex:none}
-  .content{white-space:pre-wrap;word-break:break-word;font-size:14.5px;margin:2px 0 14px;color:#1f2937}
-  .statusbar{display:flex;gap:6px;margin-bottom:12px}
-  .statusbar button{
-    flex:1;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 4px;
-    font-size:12.5px;font-weight:600;color:#4b5563;cursor:pointer;font-family:inherit;transition:.12s;
-  }
+  .tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#eef2ff;color:#3b4f8f;flex:none;display:inline-block}
+  .tag.income{background:#e9f8f1;color:#0b7a52}
+  .tag.expense{background:#fdecec;color:#b91c1c}
+  .tag.off{background:#f3f4f6;color:#6b7280}
+  .badge-role{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px}
+  .badge-role.admin{background:#fdf3e2;color:#96650f}
+  .badge-role.member{background:#eef2ff;color:#3b4f8f}
+
+  .tier{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;font-weight:900;font-size:13px;color:#fff}
+  .tier.t1{background:linear-gradient(145deg,#f7b733,#e08a00)}
+  .tier.t2{background:linear-gradient(145deg,#5b8def,#2f5fd0)}
+  .tier.t3{background:linear-gradient(145deg,#3fbf8f,#0f9d6b)}
+  .tier.t4{background:linear-gradient(145deg,#9aa3b2,#6b7280)}
+
+  .member-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;gap:11px;align-items:center}
+  .member-card .mc-body{flex:1;min-width:0}
+  .member-card .mc-name{font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:7px}
+  .member-card .mc-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .bar{height:6px;border-radius:99px;background:#eef0f4;overflow:hidden;margin-top:7px}
+  .bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3fbf8f,#0f9d6b)}
+  .cards{display:grid;grid-template-columns:1fr;gap:9px}
+  @media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+
+  .item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:9px}
+  .item .content{white-space:pre-wrap;word-break:break-word;font-size:14px;margin:6px 0 10px;color:#1f2937}
+  .item-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .when{font-size:11.5px;color:var(--muted);margin-left:auto}
+  .statusbar{display:flex;gap:6px;margin-bottom:9px}
+  .statusbar button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 4px;font-size:12px;font-weight:700;color:#4b5563;cursor:pointer;font-family:inherit}
   .statusbar button.s-received.on{background:#fff7e8;border-color:var(--amber);color:#96650f}
   .statusbar button.s-reviewing.on{background:#eef4ff;border-color:var(--blue);color:#1d4ed8}
   .statusbar button.s-done.on{background:#e9f8f1;border-color:var(--green);color:#0b7a52}
-  .memobox{display:flex;gap:8px;align-items:flex-start}
-  .memobox textarea{min-height:52px;font-size:13.5px;padding:10px 12px;border-radius:10px}
-  .memobox button{flex:none;margin-top:2px}
-  .item-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}
-  .saved{font-size:11.5px;color:var(--green)}
+  .memobox{display:flex;gap:7px;align-items:flex-start}
+  .memobox input{font-size:13px;padding:9px 11px;border-radius:9px}
 
-  .empty{text-align:center;padding:44px 20px;color:var(--muted);font-size:14px}
-  .empty div{font-size:34px;margin-bottom:10px}
+  .empty{text-align:center;padding:38px 18px;color:var(--muted);font-size:13.5px}
+  .empty div{font-size:30px;margin-bottom:8px}
+  .loading{padding:34px;text-align:center;color:var(--muted);font-size:13.5px}
+  .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#eef0f4,#f7f8fb,#eef0f4);background-size:200% 100%;animation:shimmer 1.2s infinite}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
-  /* toast */
-  #toasts{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;width:calc(100% - 28px);max-width:420px;pointer-events:none}
-  .toast{
-    background:var(--navy);color:#fff;border-radius:13px;padding:13px 15px;box-shadow:0 10px 30px rgba(15,30,61,.3);
-    font-size:13.5px;display:flex;gap:10px;align-items:flex-start;animation:slidein .28s ease;
+  #toasts{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;width:calc(100% - 26px);max-width:420px;pointer-events:none}
+  .toast{background:var(--navy);color:#fff;border-radius:13px;padding:12px 14px;box-shadow:0 10px 30px rgba(15,30,61,.3);font-size:13px;animation:slidein .25s ease}
+  .toast.ok{background:#0d7a55}
+  .toast.bad{background:#b91c1c}
+  .toast b{display:block;font-size:13px;margin-bottom:2px}
+  @keyframes slidein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  #modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(9,17,36,.55)}
+  #modal.on{display:flex}
+  .sheet{background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .sheet h3{margin:0 0 6px;font-size:17px}
+  .sheet p{margin:0 0 12px;font-size:13.5px;color:#4b5563}
+  .steps{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;font-size:13px;line-height:1.55}
+  .steps b{display:block;font-size:12.5px;color:var(--navy);margin-bottom:4px}
+  .steps.on{border-color:var(--amber);background:var(--amber-soft)}
+  .steps kbd{background:#fff;border:1px solid #d9dde6;border-radius:5px;padding:0 4px;font-size:12px;font-family:inherit}
+  .sheet .close{margin-top:6px}
+
+  .login-card{max-width:400px;margin:0 auto;padding:24px 20px;text-align:center}
+  .login-card .full-logo{width:132px;height:132px;border-radius:22px;margin:0 auto 14px;overflow:hidden;background:#080808;box-shadow:0 10px 26px rgba(9,17,36,.22)}
+  .login-card .full-logo img{width:100%;height:100%;display:block;object-fit:cover}
+  .login-card h2{font-size:19px;margin:0 0 3px}
+  .login-card .sub{margin:0 0 18px}
+  .login-card .field{text-align:left}
+  .switch{font-size:13px;color:var(--muted);margin-top:14px}
+  .switch a{color:var(--blue);font-weight:700;cursor:pointer;text-decoration:none}
+
+  .cmdbar{display:flex;gap:8px}
+  .cmdbar input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+  .cmdbar button{flex:none;border-radius:11px;padding:0 16px;font-weight:800;font-size:13.5px;border:0;background:var(--navy);color:#fff;cursor:pointer;font-family:inherit}
+  .kbd{display:inline-block;font-family:ui-monospace,Menlo,monospace;background:#eef2ff;color:#3b4f8f;border-radius:6px;padding:1px 6px;font-size:12px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#4b5563}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+
+  footer.foot{padding:18px 0 30px;text-align:center;color:#9aa3b2;font-size:11.5px}
+  footer.foot img{width:74px;opacity:.5;display:block;margin:0 auto 8px;border-radius:10px}
+
+  @media(max-width:560px){
+    .grid4{grid-template-columns:repeat(2,1fr)}
+    .brand h1{font-size:15.5px}
+    .ibtn .label{display:none}
+    .ibtn{padding:8px}
   }
-  .toast .t-body{flex:1;min-width:0}
-  .toast b{display:block;font-size:13.5px;margin-bottom:2px}
-  .toast span{color:#c3cee6;font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @keyframes slidein{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-
-  /* modal */
-  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:70;display:none;align-items:center;justify-content:center;padding:18px}
-  .modal-bg.on{display:flex}
-  .modal{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:400px}
-  .modal h3{margin:0 0 6px;font-size:17px}
-  .modal p{margin:0 0 16px;color:var(--muted);font-size:13px}
-  .modal .row{display:flex;gap:8px;margin-top:16px}
-  .modal .row button{flex:1;border-radius:10px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;border:1.5px solid var(--line);background:#fff}
-  .modal .row button.go{background:var(--navy);color:#fff;border-color:var(--navy)}
-
-  footer{color:#9aa3b2;font-size:11.5px;text-align:center;padding:0 0 24px}
-  .hide{display:none!important}
-  @media (max-width:420px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  @media(min-width:561px){
+    .ibtn .label{display:inline}
+  }
 </style>
 </head>
 <body>
-
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <div class="logo">🎳</div>
-      <div>
+      <div class="logo-tile"><img src="./logo-mark.png" alt="HIGHER 볼링클럽 로고"></div>
+      <div class="txt">
         <h1>HIGHER 볼링클럽</h1>
-        <p>익명 건의함 · 운영진 대시보드</p>
+        <p id="brandSub">우리 클럽 통합 관리</p>
+      </div>
+      <div class="hbtns">
+        <button class="ibtn" id="installBtn" onclick="installApp()" title="홈 화면에 추가">
+          <span class="tiny">⤓</span><span class="label">홈 화면 추가</span>
+        </button>
+        <button class="ibtn" id="userBtn" onclick="onUserClick()"><span class="who" id="userLabel">로그인</span></button>
       </div>
     </div>
-    <nav class="tabs">
-      <button id="tab-member" class="on" onclick="go('member')">회원 건의함</button>
-      <button id="tab-admin" onclick="go('admin')">운영진 관리<span id="navDot" class="dot hide">0</span></button>
-    </nav>
+    <nav class="tabs" id="nav"></nav>
   </div>
 </header>
-
-<main>
-  <div class="wrap">
-
-    <!-- ───── 회원 작성 화면 ───── -->
-    <section id="view-member">
-      <div class="card pad" id="memberForm">
-        <h2 class="sec">익명으로 의견 남기기</h2>
-        <p class="sub">이름·연락처는 받지 않습니다. 누가 썼는지 알 수 없도록 익명으로 운영진에게 전달돼요.</p>
-
-        <label class="f">구분</label>
-        <div class="chips" id="chips"></div>
-
-        <label class="f" for="content">건의 내용</label>
-        <textarea id="content" maxlength="2000" placeholder="예) 정기전 시작 시간이 자주 늦어져서 다음 일정에 영향을 줍니다. 시간 약속을 조금 더 지켜 주시면 좋겠습니다."></textarea>
-        <div class="count"><span id="len">0</span> / 2,000자</div>
-
-        <button class="primary" id="submitBtn" onclick="submitSuggestion()">익명으로 제출하기</button>
-        <div class="err" id="formErr"></div>
-
-        <div class="note">
-          <span>🔒</span>
-          <div><b>완전 익명</b> · 작성자 정보(이름·계정·IP)는 저장되지 않습니다. 접수되면 운영진에게 텔레그램 알림이 바로 갑니다.</div>
-        </div>
-      </div>
-
-      <div class="card done-box hide" id="memberDone">
-        <div class="done-icon">✓</div>
-        <h3>건의가 접수되었습니다</h3>
-        <p>운영진에게 알림이 전송됐어요.<br>소중한 의견 감사합니다.</p>
-        <button class="ghost" onclick="resetForm()">한 건 더 남기기</button>
-      </div>
-    </section>
-
-    <!-- ───── 운영진 로그인 ───── -->
-    <section id="view-gate" class="hide">
-      <div class="card pad gate">
-        <h2>운영진 관리</h2>
-        <p>운영진 비밀번호를 입력하면 건의 목록과 실시간 알림을 볼 수 있습니다.</p>
-        <form onsubmit="event.preventDefault();unlock();">
-          <input type="password" id="pw" placeholder="운영진 비밀번호" autocomplete="current-password" inputmode="text">
-          <button class="primary" type="submit" id="pwBtn">들어가기</button>
-        </form>
-        <div class="err" id="pwErr"></div>
-      </div>
-    </section>
-
-    <!-- ───── 운영진 대시보드 ───── -->
-    <section id="view-admin" class="hide">
-      <div class="stats" id="stats"></div>
-
-      <div class="toolbar">
-        <div class="live"><span class="pulse"></span><span id="liveText">실시간 확인 중</span></div>
-        <div class="tools">
-          <button class="ghost" id="notifBtn" onclick="enableNotifications()">🔔 알림 켜기</button>
-          <button class="ghost" onclick="toggleSound()" id="soundBtn">🔊 소리 켜짐</button>
-          <button class="ghost" onclick="openPwModal()">비밀번호</button>
-          <button class="ghost" onclick="logout()">나가기</button>
-        </div>
-      </div>
-
-      <div id="list"></div>
-    </section>
-
-  </div>
-</main>
-
-<footer>HIGHER 볼링클럽 · 익명 건의함</footer>
+<main><div class="wrap" id="app"></div></main>
+<footer class="foot">
+  <img src="./logo.png" alt="HIGHER BOWLING CLUB">
+  HIGHER 볼링클럽 · 회원·운영진 통합 웹앱
+</footer>
+<div id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
 <div id="toasts"></div>
 
-<!-- 비밀번호 변경 모달 -->
-<div class="modal-bg" id="pwModal">
-  <div class="modal">
-    <h3>운영진 비밀번호 변경</h3>
-    <p>새 비밀번호는 6자 이상으로 정해 주세요. 바꾸면 이 기기에서 바로 적용됩니다.</p>
-    <input type="password" id="pwNew" placeholder="새 비밀번호" autocomplete="new-password">
-    <div class="err" id="pwModalErr"></div>
-    <div class="row">
-      <button onclick="closePwModal()">취소</button>
-      <button class="go" onclick="changePassword()">변경하기</button>
-    </div>
-  </div>
-</div>
-
 <script>
-/* ── 설정 ────────────────────────────────────────── */
+/* ────────── 설정 ────────── */
 const SUPABASE_URL = "https://knsvyoofwzivcfpmcpet.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtuc3Z5b29md3ppdmNmcG1jcGV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4ODQ1MzEsImV4cCI6MjExMTQ2MDUzMX0.CLUMkIv6WNHJJ2qfOGVhL2jtnRNV2R7rk4kWJMNtPq8";
+const API_URL = "https://script.google.com/macros/s/AKfycbxr-soNsODXgXPX1u4LBcjJuWLxw140ZqrbJt9L8Ahw17L2NmHXg5ItPTHmCbkA-la6OA/exec";
+const SKEY = "higher.session.v3";
+const DOMAIN = "@higher.club";
 
-const CATS = ["정기전 · 정기벙","회비 · 운영","회원 · 분위기","시설 · 기타"];
-const STATUS = { received:{label:"접수",cls:"s-received"}, reviewing:{label:"검토 중",cls:"s-reviewing"}, done:{label:"완료",cls:"s-done"} };
-const FILTERS = [["all","전체"],["received","접수"],["reviewing","검토 중"],["done","완료"]];
-
-let state = {
-  pw: sessionStorage.getItem("higher_pw") || "",
-  items: [],
-  filter: "all",
-  known: null,        // Set of ids seen so far (null until first load)
-  timer: null,
-  fresh: new Set(),
-  drafts: {},        // 아직 저장하지 않은 운영진 메모 (자동 갱신에 지워지지 않도록)
-  sig: null,
-  sound: localStorage.getItem("higher_sound") !== "off",
-  busy: false
+/* ────────── 상태 ────────── */
+const S = {
+  session: null,
+  profile: null,          // {username, role}
+  view: "",
+  data: {},               // view-key -> data
+  busy: {},
+  prev: {},               // admin suggest polling
+  installPrompt: null,
+  loginMode: "login",
+  editingMember: null
 };
 
-/* ── helpers ─────────────────────────────────────── */
+const NAV = {
+  guest: [
+    { k: "suggest", t: "익명 건의" },
+    { k: "login", t: "로그인" }
+  ],
+  member: [
+    { k: "suggest", t: "익명 건의" },
+    { k: "roster", t: "회원 명단" },
+    { k: "scores", t: "점수" },
+    { k: "tiers", t: "티어" }
+  ],
+  admin: [
+    { k: "admin-suggest", t: "건의함 관리" },
+    { k: "members", t: "회원관리" },
+    { k: "accounting", t: "회계장부" },
+    { k: "dues", t: "미납회비" },
+    { k: "scores-admin", t: "점수" },
+    { k: "tiers-admin", t: "티어" },
+    { k: "stats", t: "통계요약" },
+    { k: "suggest", t: "익명 건의" }
+  ]
+};
+
+/* ────────── 유틸 ────────── */
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-async function rpc(fn, body){
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-    method: "POST",
-    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  let data = {};
-  try { data = await res.json(); } catch(e){}
-  if (!res.ok) {
-    const err = new Error(data.message || "요청을 처리하지 못했습니다.");
-    err.code = data.code; err.status = res.status;
-    throw err;
-  }
-  return data;
-}
-
-function kst(iso){
-  const d = new Date(iso);
-  const p = n => String(n).padStart(2,"0");
-  return `${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-}
+function esc(v){ return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function nfmt(v){ if(v === null || v === undefined || v === "") return "-"; const n = Number(v); if(isNaN(n)) return esc(v); return n.toLocaleString("ko-KR"); }
+function won(v){ if(v === null || v === undefined || v === "") return "-"; return nfmt(v) + "원"; }
+function tierCls(t){ const n = Number(t); return (n>=1&&n<=4) ? "t"+n : "t4"; }
+function tierName(t){ const n = Number(t); return n>=1&&n<=4 ? ("T"+n) : "-"; }
+function pct(v){ const n = Number(v); if(isNaN(n)) return 0; return Math.max(0, Math.min(100, Math.round(n*1000)/10)); }
 function ago(iso){
-  const diff = (Date.now() - new Date(iso).getTime())/1000;
-  if (diff < 60) return "방금 전";
-  if (diff < 3600) return Math.floor(diff/60)+"분 전";
-  if (diff < 86400) return Math.floor(diff/3600)+"시간 전";
-  if (diff < 86400*7) return Math.floor(diff/86400)+"일 전";
-  return kst(iso).slice(0,10);
+  if(!iso) return "";
+  const d = new Date(iso); if(isNaN(d.getTime())) return esc(iso);
+  const diff = (Date.now() - d.getTime())/1000;
+  if(diff < 60) return "방금";
+  if(diff < 3600) return Math.floor(diff/60)+"분 전";
+  if(diff < 86400) return Math.floor(diff/3600)+"시간 전";
+  if(diff < 86400*7) return Math.floor(diff/86400)+"일 전";
+  const p = n => String(n).padStart(2,"0");
+  return d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate());
 }
+function kst(iso){
+  if(!iso) return "";
+  const d = new Date(iso); if(isNaN(d.getTime())) return esc(iso);
+  const p = n => String(n).padStart(2,"0");
+  return d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function todayISO(){ const d = new Date(); const p = n => String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function thisMonth(){ return todayISO().slice(0,7); }
 
-/* ── 라우팅 ───────────────────────────────────────── */
-function go(view){
-  // view: member | gate | admin
-  if (view === "admin" && !state.pw) view = "gate";
-  ["member","gate","admin"].forEach(v => $("view-"+v).classList.add("hide"));
-  $("view-"+(view==="member"?"member":view)).classList.remove("hide");
-  $("tab-member").classList.toggle("on", view === "member");
-  $("tab-admin").classList.toggle("on", view !== "member");
-  if (location.hash !== (view === "admin" ? "#admin" : "")) {
-    history.replaceState(null, "", view === "member" ? location.pathname + location.search : "#admin");
+function toast(title, body, kind){
+  const el = document.createElement("div");
+  el.className = "toast " + (kind || (body ? "ok" : ""));
+  el.innerHTML = "<b>"+esc(title)+"</b>" + (body ? esc(body) : "");
+  $("toasts").appendChild(el);
+  setTimeout(()=>{ el.style.transition="opacity .3s"; el.style.opacity="0"; setTimeout(()=>el.remove(), 320); }, 3800);
+}
+function openModal(html){ $("sheet").innerHTML = html; $("modal").classList.add("on"); }
+function closeModal(){ $("modal").classList.remove("on"); $("sheet").innerHTML=""; }
+
+/* ────────── 인증 ────────── */
+function loadSession(){
+  try { const s = JSON.parse(localStorage.getItem(SKEY) || "null"); return (s && s.access_token) ? s : null; } catch(e){ return null; }
+}
+function saveSession(s){ if(s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); }
+function clearSession(){ localStorage.removeItem(SKEY); S.session = null; S.profile = null; }
+function applySession(j){
+  S.session = {
+    access_token: j.access_token,
+    refresh_token: j.refresh_token || (S.session && S.session.refresh_token) || null,
+    expires_at: Date.now() + Math.max(60, ((j.expires_in || 3600) - 90)) * 1000
+  };
+  saveSession(S.session);
+}
+async function refreshSession(){
+  if(!S.session || !S.session.refresh_token) throw new Error("NO_SESSION");
+  const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: S.session.refresh_token })
+  });
+  if(!r.ok) throw new Error("REFRESH_FAILED");
+  applySession(await r.json());
+}
+async function ensureFresh(){
+  if(!S.session) return false;
+  if(S.session.expires_at && Date.now() > S.session.expires_at - 30000){
+    try { await refreshSession(); } catch(e){ clearSession(); return false; }
   }
-  stopPolling();
-  if (view === "admin") startPolling();
-  window.scrollTo({top:0});
+  return true;
 }
-window.addEventListener("hashchange", () => go(location.hash === "#admin" ? "admin" : "member"));
+async function rpc(fn, body, useSession){
+  const auth = useSession === false ? false : !!S.session;
+  if(auth) await ensureFresh();
+  const token = auth ? S.session.access_token : SUPABASE_KEY;
+  const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify(body || {})
+  });
+  const txt = await res.text();
+  let j = null; try { j = txt ? JSON.parse(txt) : null; } catch(e){}
+  if(!res.ok){
+    const e = new Error((j && (j.message || j.msg || j.error_description)) || txt || ("HTTP " + res.status));
+    e.code = j && j.code; e.status = res.status; throw e;
+  }
+  return j;
+}
+async function api(action, payload){
+  if(!S.session) throw new Error("로그인이 필요합니다.");
+  await ensureFresh();
+  let j = null, lastErr = null;
+  for(let attempt = 0; attempt < 2; attempt++){
+    let res;
+    try {
+      res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ token: S.session.access_token, action: action, payload: payload || {} })
+      });
+    } catch(netErr){ lastErr = new Error("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."); break; }
+    const txt = await res.text();
+    try { j = JSON.parse(txt); } catch(e){ lastErr = new Error("서버 응답을 읽지 못했습니다."); break; }
+    if(j && j.ok) return j.data;
+    if(j && j.error === "UNAUTHORIZED" && attempt === 0){
+      try { await refreshSession(); continue; } catch(e){ clearSession(); }
+    }
+    break;
+  }
+  const err = lastErr || new Error((j && j.message) || "요청을 처리하지 못했습니다.");
+  err.code = j && j.error;
+  throw err;
+}
 
-/* ── 회원 화면 ────────────────────────────────────── */
-let selectedCat = "";
-function renderChips(){
-  $("chips").innerHTML = CATS.map(c =>
-    `<button type="button" class="chip${c===selectedCat?" on":""}" onclick="pickCat('${c.replace(/'/g,"\\'")}')">${esc(c)}</button>`
+const emailOf = id => {
+  const v = String(id || "").trim();
+  if(v.includes("@")) return v.toLowerCase();
+  return v.toLowerCase() + DOMAIN;
+};
+
+async function doLogin(){
+  const id = ($("loginId") || {}).value || "";
+  const pw = ($("loginPw") || {}).value || "";
+  const err = $("loginErr"); const btn = $("loginBtn");
+  if(err) err.textContent = "";
+  if(!id.trim() || !pw){ if(err) err.textContent = "아이디와 비밀번호를 입력해 주세요."; return; }
+  if(btn){ btn.disabled = true; btn.textContent = "로그인 중…"; }
+  try {
+    const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: emailOf(id), password: pw })
+    });
+    const j = await r.json().catch(()=>null);
+    if(!r.ok) throw new Error(r.status === 400 ? "아이디 또는 비밀번호가 올바르지 않습니다." : ((j && (j.msg || j.message)) || "로그인하지 못했습니다."));
+    applySession(j);
+    await afterAuth();
+    toast("로그인되었습니다", S.profile ? (S.profile.username + " 님 환영합니다") : "", "ok");
+  } catch(e){
+    if(err) err.textContent = e.message;
+    if(btn){ btn.disabled = false; btn.textContent = "로그인"; }
+  }
+}
+
+async function doSignup(){
+  const id = ($("loginId") || {}).value || "";
+  const pw = ($("loginPw") || {}).value || "";
+  const pw2 = ($("loginPw2") || {}).value || "";
+  const err = $("loginErr"); const btn = $("loginBtn");
+  if(err) err.textContent = "";
+  const norm = id.trim().toLowerCase();
+  if(!/^[a-z0-9_\-]{3,20}$/.test(norm)){ if(err) err.textContent = "아이디는 영문 소문자·숫자·_·- 3~20자로 정해 주세요. (예: chansu)"; return; }
+  if(pw.length < 6){ if(err) err.textContent = "비밀번호는 6자 이상이어야 합니다."; return; }
+  if(pw !== pw2){ if(err) err.textContent = "비밀번호 확인이 일치하지 않습니다."; return; }
+  if(btn){ btn.disabled = true; btn.textContent = "가입 중…"; }
+  try {
+    const r = await fetch(SUPABASE_URL + "/auth/v1/signup", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: norm + DOMAIN, password: pw, data: { username: norm } })
+    });
+    const j = await r.json().catch(()=>null);
+    if(!r.ok) throw new Error(r.status === 422 ? "이미 사용 중인 아이디입니다." : ((j && (j.msg || j.message)) || "가입하지 못했습니다."));
+    if(!j || !j.access_token){
+      const r2 = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+        method: "POST", headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: norm + DOMAIN, password: pw })
+      });
+      const j2 = await r2.json();
+      if(!r2.ok) throw new Error("가입은 되었지만 로그인에 실패했습니다. 다시 로그인해 주세요.");
+      applySession(j2);
+    } else {
+      applySession(j);
+    }
+    await afterAuth();
+    toast("가입 완료", "일반 회원으로 시작합니다. 운영진은 회원관리에서 역할을 바꿀 수 있습니다.", "ok");
+  } catch(e){
+    if(err) err.textContent = e.message;
+    if(btn){ btn.disabled = false; btn.textContent = S.loginMode === "signup" ? "가입하기" : "로그인"; }
+  }
+}
+
+async function afterAuth(){
+  try {
+    const p = await rpc("my_profile", {});
+    S.profile = (p && p.role) ? { username: p.username, role: p.role } : { username: "", role: "member" };
+  } catch(e){ S.profile = { username: "", role: "member" }; }
+  S.data = {};
+  go(S.profile && S.profile.role === "admin" ? "admin-suggest" : "roster");
+  renderHeader();
+}
+
+async function logout(){
+  closeModal();
+  try { if(S.session) await fetch(SUPABASE_URL + "/auth/v1/logout", { method:"POST", headers:{ "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token } }); } catch(e){}
+  clearSession(); S.data = {}; stopPolling(); go("suggest"); renderHeader(); toast("로그아웃되었습니다");
+}
+
+function onUserClick(){
+  if(!S.session){
+    go("login"); return;
+  }
+  const p = S.profile || {};
+  openModal(
+    '<h3>' + esc(p.username || "회원") + '</h3>' +
+    '<p>' + (p.role === "admin" ? "운영진 계정" : "일반 회원 계정") + '</p>' +
+    '<button class="primary" onclick="closeModal()">닫기</button>' +
+    '<button class="ghost" style="width:100%;margin-top:8px;color:#dc2626;border-color:#f3d3d3" onclick="logout()">로그아웃</button>'
+  );
+}
+
+/* ────────── 헤더 / 네비 ────────── */
+function role(){ return S.profile ? S.profile.role : "guest"; }
+function renderHeader(){
+  const r = role();
+  const label = S.session ? ((S.profile && S.profile.username) || "내 계정") : "로그인";
+  $("userLabel").textContent = label;
+  $("userBtn").classList.toggle("primary", !S.session);
+  $("brandSub").textContent = r === "admin" ? "운영진 모드" : (r === "member" ? "회원 모드" : "우리 클럽 통합 관리");
+  renderNav();
+}
+function renderNav(){
+  const list = NAV[role()] || NAV.guest;
+  $("nav").innerHTML = list.map(n => {
+    let dot = "";
+    if(n.k === "admin-suggest" && S.data.adminSuggest && S.data.adminSuggest.items){
+      const c = S.data.adminSuggest.items.filter(i => i.status === "received").length;
+      if(c) dot = '<span class="dot">' + c + '</span>';
+    }
+    return '<button class="' + (S.view === n.k ? "on" : "") + '" onclick="go(\'' + n.k + '\')">' + esc(n.t) + dot + '</button>';
+  }).join("");
+}
+
+/* ────────── 라우팅 ────────── */
+function defaultView(){
+  const r = role();
+  if(r === "admin") return "admin-suggest";
+  if(r === "member") return "roster";
+  return "suggest";
+}
+function go(view){
+  const list = (NAV[role()] || NAV.guest).map(n => n.k);
+  if(view !== "suggest" && list.indexOf(view) < 0) view = defaultView();
+  S.view = view;
+  try { if(location.hash !== "#" + view) history.replaceState(null, "", "#" + view); } catch(e){}
+  stopPolling();
+  closeModal();
+  renderNav();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const app = $("app");
+  app.innerHTML = '<div class="card pad"><div class="loading">불러오는 중…</div></div>';
+  const render = {
+    "suggest": vSuggest,
+    "login": vLogin,
+    "roster": vRoster,
+    "scores": vScores,
+    "tiers": vTiers,
+    "admin-suggest": vAdminSuggest,
+    "members": vMembers,
+    "accounting": vAccounting,
+    "dues": vDues,
+    "scores-admin": vScoresAdmin,
+    "tiers-admin": vTiersAdmin,
+    "stats": vStats
+  }[view];
+  Promise.resolve(render ? render() : "").catch(err => {
+    app.innerHTML = '<div class="card pad"><h2 class="sec">문제가 생겼습니다</h2><p class="sub">' + esc(err.message || "알 수 없는 오류") + '</p>' +
+      '<button class="ghost" onclick="go(\'' + S.view + '\')">다시 시도</button></div>';
+  });
+}
+
+/* ────────── 1. 익명 건의 ────────── */
+let suggestCat = "";
+const CATS = ["정기전 · 정기벙", "회비 · 운영", "회원 · 분위기", "시설 · 기타"];
+function vSuggest(){
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<h2 class="sec">익명 건의함 🎳</h2>' +
+      '<p class="sub">로그인 없이도 쓸 수 있고, 이름·계정은 어디에도 저장되지 않습니다.</p>' +
+      '<div class="chips" id="chips">' + CATS.map(c => '<button class="chip' + (suggestCat === c ? " on" : "") + '" onclick="pickCat(\'' + esc(c) + '\')">' + esc(c) + '</button>').join("") + '</div>' +
+      '<label class="f">건의 내용</label>' +
+      '<textarea id="sgContent" maxlength="2000" placeholder="하고 싶은 말을 편하게 남겨 주세요. (정기전·회비·분위기·시설 등)"></textarea>' +
+      '<p class="err" id="sgErr"></p>' +
+      '<button class="primary" id="sgBtn" onclick="submitSuggestion()">익명으로 보내기</button>' +
+      '<div class="note"><span>🔒</span><div><b>완전 익명</b> — 작성자 정보는 저장하지 않습니다. 운영진에게는 텔레그램 <b>@HIGHERsexybot</b> 알림으로도 바로 전달됩니다.</div></div>' +
+    '</div>';
+}
+function pickCat(c){ suggestCat = (suggestCat === c ? "" : c); vSuggest(); }
+async function submitSuggestion(){
+  const box = $("sgContent"), err = $("sgErr"), btn = $("sgBtn");
+  const content = box.value.trim();
+  err.textContent = "";
+  if(!suggestCat){ err.textContent = "구분을 선택해 주세요."; return; }
+  if(!content){ err.textContent = "건의 내용을 입력해 주세요."; return; }
+  btn.disabled = true; btn.textContent = "보내는 중…";
+  try {
+    await rpc("submit_suggestion", { p_category: suggestCat, p_content: content }, false);
+    $("app").innerHTML =
+      '<div class="card pad" style="text-align:center;padding:38px 20px">' +
+        '<div style="width:62px;height:62px;margin:0 auto 16px;border-radius:50%;background:#e8f8f1;color:#0f9d6b;display:grid;place-items:center;font-size:28px">✓</div>' +
+        '<h2 class="sec" style="justify-content:center">건의가 접수되었습니다</h2>' +
+        '<p class="sub">소중한 의견 감사합니다. 운영진이 확인 후 처리합니다.</p>' +
+        '<button class="primary" onclick="suggestCat=\'\';go(\'suggest\')">한 건 더 쓰기</button>' +
+      '</div>';
+  } catch(e){
+    err.textContent = e.message || "전송하지 못했습니다.";
+    btn.disabled = false; btn.textContent = "익명으로 보내기";
+  }
+}
+
+/* ────────── 2. 로그인 ────────── */
+function vLogin(){
+  const signup = S.loginMode === "signup";
+  $("app").innerHTML =
+    '<div class="card login-card">' +
+      '<div class="full-logo"><img src="./logo.png" alt="HIGHER BOWLING CLUB"></div>' +
+      '<h2>HIGHER 볼링클럽</h2>' +
+      '<p class="sub">' + (signup ? "회원 가입 후 클럽 명단·점수·티어를 볼 수 있습니다." : "아이디와 비밀번호로 로그인해 주세요.") + '</p>' +
+      '<div class="field"><label class="f">아이디</label><input type="text" id="loginId" autocomplete="username" placeholder="예: chansu" onkeydown="if(event.key===\'Enter\')document.getElementById(\'loginPw\').focus()"></div>' +
+      '<div class="field"><label class="f">비밀번호</label><input type="password" id="loginPw" autocomplete="current-password" placeholder="6자 이상" onkeydown="if(event.key===\'Enter\')' + (signup ? 'doSignup()' : 'doLogin()') + '"></div>' +
+      (signup ? '<div class="field"><label class="f">비밀번호 확인</label><input type="password" id="loginPw2" autocomplete="new-password" onkeydown="if(event.key===\'Enter\')doSignup()"></div>' : '') +
+      '<p class="err" id="loginErr"></p>' +
+      '<button class="primary" id="loginBtn" onclick="' + (signup ? "doSignup()" : "doLogin()") + '">' + (signup ? "가입하기" : "로그인") + '</button>' +
+      '<div class="switch">' + (signup
+        ? '이미 계정이 있나요? <a onclick="S.loginMode=\'login\';go(\'login\')">로그인</a>'
+        : '처음이신가요? <a onclick="S.loginMode=\'signup\';go(\'login\')">회원가입</a>') + '</div>' +
+      '<div class="note" style="text-align:left"><span>ℹ️</span><div>가입하면 기본 <b>일반 회원</b>입니다. 운영진은 <b>회원관리 → 계정 역할</b>에서 운영진으로 바꿀 수 있습니다. 아이디는 영문 소문자·숫자 3~20자(예: <span class="kbd">chansu</span>)이며, 직접 입력한 아이디로 로그인합니다.</div></div>' +
+    '</div>';
+}
+
+/* ────────── 3. 회원 명단 ────────── */
+async function vRoster(){
+  const d = await api("roster");
+  S.data.roster = d;
+  const q = (S.data.rosterQuery || "").trim();
+  const list = d.members.filter(m => !q || m.name.includes(q) || m.position.includes(q));
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<h2 class="sec">회원 명단</h2>' +
+      '<p class="sub">이름과 직책만 표시됩니다. (<span id="rosterCount">' + list.length + '</span>명)</p>' +
+      '<div class="stats"><div class="stat"><b>' + d.total + '</b><span>총 회원</span></div><div class="stat"><b>' + d.active + '</b><span>활성 회원</span></div></div>' +
+      '<div class="field"><input type="text" id="rosterQ" value="' + esc(q) + '" placeholder="이름 검색" oninput="rosterFilter(this.value)"></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>이름</th><th>직책</th><th>상태</th></tr></thead><tbody id="rosterBody">' +
+      list.map(m => '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position || "-") + '</td><td>' + (m.active ? '<span class="tag income">활동</span>' : '<span class="tag off">비활성</span>') + '</td></tr>').join("") +
+      (list.length ? "" : '<tr><td colspan="3" class="empty">해당하는 회원이 없습니다.</td></tr>') +
+      '</tbody></table></div>' +
+    '</div>';
+}
+function rosterFilter(v){
+  S.data.rosterQuery = v;
+  const d = S.data.roster; if(!d) return;
+  const q = v.trim();
+  const list = d.members.filter(m => !q || m.name.includes(q) || m.position.includes(q));
+  $("rosterBody").innerHTML = list.length ? list.map(m => '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position || "-") + '</td><td>' + (m.active ? '<span class="tag income">활동</span>' : '<span class="tag off">비활성</span>') + '</td></tr>').join("") : '<tr><td colspan="3" class="empty">해당하는 회원이 없습니다.</td></tr>';
+  if($("rosterCount")) $("rosterCount").textContent = list.length;
+}
+
+/* ────────── 4. 점수 (읽기) ────────── */
+async function vScores(){
+  const d = await api("scores");
+  S.data.scores = d;
+  const q = (S.data.scoreQuery || "").trim();
+  const items = d.items.filter(i => !q || i.name.includes(q));
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<h2 class="sec">점수 기록 <span class="tag">읽기 전용</span></h2>' +
+      '<p class="sub">최근 경기 기록과 회원별 에버리지입니다. (총 ' + d.count + '건)</p>' +
+      '<div class="field"><input type="text" id="scoreQ" value="' + esc(q) + '" placeholder="이름 검색 (예: 김찬수)" oninput="scoreFilter(this.value)"></div>' +
+      '<h3 style="font-size:14px;margin:14px 0 8px">회원별 에버리지</h3>' +
+      '<div class="table-wrap"><table><thead><tr><th>회원</th><th class="num">평균</th><th class="num">하이게임</th><th class="num">게임수</th><th>최근</th></tr></thead><tbody>' +
+      d.summary.filter(s => !q || s.name.includes(q)).map(s => '<tr><td><b>' + esc(s.name) + '</b></td><td class="num">' + (s.avg === null ? "-" : s.avg) + '</td><td class="num">' + (s.high || "-") + '</td><td class="num">' + (s.games || 0) + '</td><td>' + esc(s.last || "-") + '</td></tr>').join("") +
+      '</tbody></table></div>' +
+      '<h3 style="font-size:14px;margin:18px 0 8px">최근 기록</h3>' +
+      '<div class="table-wrap" style="max-height:460px;overflow:auto"><table><thead><tr><th>날짜</th><th>행사</th><th>회원</th><th class="num">게임</th><th class="num">평균</th></tr></thead><tbody id="scoreBody">' +
+      scoreRows(items) +
+      '</tbody></table></div>' +
+    '</div>';
+}
+function scoreRows(items){
+  if(!items.length) return '<tr><td colspan="5" class="empty">기록이 없습니다.</td></tr>';
+  return items.slice(0, 300).map(i =>
+    '<tr><td>' + esc(i.date) + '</td><td>' + esc(i.event) + '</td><td><b>' + esc(i.name) + '</b></td><td class="num">' + (i.games.length ? esc(i.games.join("·")) : "-") + '</td><td class="num">' + (i.avg === null ? "-" : i.avg) + '</td></tr>'
   ).join("");
 }
-function pickCat(c){ selectedCat = (selectedCat === c ? "" : c); renderChips(); }
-
-$("content").addEventListener("input", e => {
-  const n = e.target.value.length;
-  $("len").textContent = n.toLocaleString();
-  $("len").parentElement.classList.toggle("over", n >= 2000);
-});
-
-async function submitSuggestion(){
-  const btn = $("submitBtn"), err = $("formErr"), content = $("content").value.trim();
-  err.textContent = "";
-  if (!selectedCat) { err.textContent = "구분을 선택해 주세요."; return; }
-  if (!content) { err.textContent = "건의 내용을 입력해 주세요."; return; }
-  btn.disabled = true; btn.textContent = "보내는 중…";
-  try{
-    await rpc("submit_suggestion", { p_category: selectedCat, p_content: content });
-    $("memberForm").classList.add("hide");
-    $("memberDone").classList.remove("hide");
-  }catch(e){
-    err.textContent = e.message || "제출에 실패했습니다. 잠시 후 다시 시도해 주세요.";
-  }finally{
-    btn.disabled = false; btn.textContent = "익명으로 제출하기";
+function scoreFilter(v){
+  S.data.scoreQuery = v;
+  const d = S.data.scores; if(!d) return;
+  const q = v.trim();
+  const items = d.items.filter(i => !q || i.name.includes(q));
+  const rows = scoreRows(items);
+  const tables = document.querySelectorAll("#app table");
+  if(tables.length >= 2){ tables[1].querySelector("tbody").innerHTML = rows; }
+  const first = tables[0].querySelector("tbody");
+  if(first){
+    first.innerHTML = d.summary.filter(s => !q || s.name.includes(q)).map(s => '<tr><td><b>' + esc(s.name) + '</b></td><td class="num">' + (s.avg === null ? "-" : s.avg) + '</td><td class="num">' + (s.high || "-") + '</td><td class="num">' + (s.games || 0) + '</td><td>' + esc(s.last || "-") + '</td></tr>').join("");
   }
 }
 
-function resetForm(){
-  $("memberForm").classList.remove("hide");
-  $("memberDone").classList.add("hide");
-  $("content").value = ""; $("len").textContent = "0";
-  selectedCat = ""; renderChips(); $("formErr").textContent = "";
-  $("content").focus();
+/* ────────── 5. 티어 (읽기) ────────── */
+async function vTiers(){
+  const d = await api("tiers");
+  S.data.tiers = d;
+  const ths = (d.thresholds || []).filter(t => t.minAvg !== null).sort((a, b) => b.minAvg - a.minAvg);
+  const items = d.items.slice().sort((a, b) => (a.tier || 9) - (b.tier || 9) || (b.avg || 0) - (a.avg || 0));
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<h2 class="sec">티어 현황 <span class="tag">읽기 전용</span></h2>' +
+      '<p class="sub">평균 점수 기준 티어와 승급까지 남은 점수입니다.</p>' +
+      '<div class="legend" style="margin-bottom:14px">' + ths.map(t => '<span><span class="tier ' + tierCls(t.tier) + '">' + tierName(t.tier) + '</span> 평균 ' + t.minAvg + ' 이상</span>').join("") + '</div>' +
+      '<div class="cards">' + items.map(t =>
+        '<div class="member-card">' +
+          '<div class="tier ' + tierCls(t.tier) + '">' + (t.tier ? tierName(t.tier).replace("T","") : "-") + '</div>' +
+          '<div class="mc-body">' +
+            '<div class="mc-name">' + esc(t.name) + '</div>' +
+            '<div class="mc-sub">평균 <b>' + (t.avg === null ? "-" : t.avg) + '</b> · 하이 ' + (t.high || "-") + ' · ' + (t.games || 0) + '게임</div>' +
+            '<div class="bar"><i style="width:' + pct(t.progress) + '%"></i></div>' +
+            '<div class="mc-sub">' + (t.toNext === null || t.toNext === undefined ? "최고 티어" : "승급까지 " + t.toNext + "점") + '</div>' +
+          '</div>' +
+        '</div>'
+      ).join("") + '</div>' +
+    '</div>';
 }
 
-/* ── 로그인 ───────────────────────────────────────── */
-async function unlock(){
-  const pw = $("pw").value.trim(), err = $("pwErr"), btn = $("pwBtn");
-  err.textContent = "";
-  if (!pw) { err.textContent = "비밀번호를 입력해 주세요."; return; }
-  btn.disabled = true; btn.textContent = "확인 중…";
-  try{
-    await rpc("admin_api", { p_password: pw, p_action: "check" });
-    state.pw = pw;
-    sessionStorage.setItem("higher_pw", pw);
-    $("pw").value = "";
-    state.known = null;
-    go("admin");
-  }catch(e){
-    err.textContent = e.code === "28P01" ? "비밀번호가 올바르지 않습니다." : (e.message || "확인에 실패했습니다.");
-  }finally{
-    btn.disabled = false; btn.textContent = "들어가기";
+/* ────────── 6. 건의함 관리 (운영진) ────────── */
+let pollTimer = null;
+async function vAdminSuggest(){
+  const d = await rpc("admin_suggestions", {});
+  const items = (d.items || []).map(x => ({ ...x, updated_at: x.updated_at }));
+  const wasFirst = !S.data.adminSuggest;
+  const known = S.data.adminSuggest ? new Set(S.data.adminSuggest.items.map(i => i.id)) : null;
+  if(!wasFirst && known){
+    const fresh = items.filter(i => !known.has(i.id));
+    if(fresh.length){
+      toast("새 건의 " + fresh.length + "건", "[" + fresh[0].category + "] " + String(fresh[0].content).slice(0, 60), "ok");
+      notifyBrowser(fresh);
+    }
   }
+  S.data.adminSuggest = { items: items, filter: (S.data.adminSuggest && S.data.adminSuggest.filter) || "all" };
+  renderAdminSuggest();
+  startPolling();
 }
-
-function logout(){
-  state.pw = ""; sessionStorage.removeItem("higher_pw");
-  state.items = []; state.known = null; state.fresh.clear(); state.drafts = {}; state.sig = null;
-  stopPolling(); go("gate");
+function renderAdminSuggest(){
+  const st = S.data.adminSuggest; if(!st) return;
+  const items = st.items;
+  const c = { all: items.length, received: 0, reviewing: 0, done: 0 };
+  items.forEach(i => { c[i.status] = (c[i.status] || 0) + 1; });
+  const list = items.filter(i => st.filter === "all" || i.status === st.filter);
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<div class="row spread"><h2 class="sec">건의함 관리</h2><span class="tag">익명</span></div>' +
+      '<p class="sub">20초마다 자동 갱신됩니다. 새 건의는 텔레그램으로도 알림이 갑니다.</p>' +
+      '<div class="stats">' +
+        ['all', 'received', 'reviewing', 'done'].map((k, i) => '<div class="stat' + (st.filter === k ? " on" : "") + '" style="cursor:pointer" onclick="setSuggestFilter(\'' + k + '\')"><b>' + c[k] + '</b><span>' + ["전체", "접수", "검토 중", "완료"][i] + '</span></div>').join("") +
+      '</div>' +
+      (list.length ? list.map(i => suggestItem(i)).join("") : '<div class="card pad empty"><div>📭</div>건의가 없습니다.</div>') +
+    '</div>';
+  renderNav();
 }
-
-/* ── 실시간 폴링 ──────────────────────────────────── */
+function suggestItem(i){
+  const st = { received: "접수", reviewing: "검토 중", done: "완료" };
+  return '<div class="item">' +
+    '<div class="item-head"><span class="tag">' + esc(i.category) + '</span><span class="when">' + kst(i.created_at) + '</span></div>' +
+    '<div class="content">' + esc(i.content) + '</div>' +
+    '<div class="statusbar">' +
+      ['received', 'reviewing', 'done'].map(s => '<button class="s-' + s + (i.status === s ? " on" : "") + '" onclick="setSuggestionStatus(\'' + i.id + '\',\'' + s + '\')">' + st[s] + '</button>').join("") +
+    '</div>' +
+    '<div class="memobox"><input type="text" id="note-' + i.id + '" placeholder="운영진 메모 (회원에게 보이지 않음)" value="' + esc(i.admin_note || "") + '">' +
+      '<button class="ghost sm" onclick="saveSuggestionNote(\'' + i.id + '\')">저장</button>' +
+      '<button class="ghost sm danger" onclick="deleteSuggestion(\'' + i.id + '\')">삭제</button>' +
+    '</div>' +
+  '</div>';
+}
+function setSuggestFilter(f){ if(S.data.adminSuggest){ S.data.adminSuggest.filter = f; renderAdminSuggest(); } }
+async function setSuggestionStatus(id, status){
+  try {
+    const r = await rpc("admin_suggestion_update", { p_id: id, p_status: status, p_note: null, p_delete: false });
+    const it = S.data.adminSuggest.items.find(x => x.id === id);
+    if(it && r && r.item) Object.assign(it, r.item);
+    renderAdminSuggest();
+  } catch(e){ toast("변경하지 못했습니다", e.message, "bad"); }
+}
+async function saveSuggestionNote(id){
+  const el = $("note-" + id); if(!el) return;
+  try {
+    const r = await rpc("admin_suggestion_update", { p_id: id, p_status: null, p_note: el.value, p_delete: false });
+    const it = S.data.adminSuggest.items.find(x => x.id === id);
+    if(it && r && r.item) Object.assign(it, r.item);
+    toast("메모를 저장했습니다");
+  } catch(e){ toast("저장하지 못했습니다", e.message, "bad"); }
+}
+async function deleteSuggestion(id){
+  if(!confirm("이 건의를 완전히 삭제할까요? 되돌릴 수 없습니다.")) return;
+  try {
+    await rpc("admin_suggestion_update", { p_id: id, p_status: null, p_note: null, p_delete: true });
+    S.data.adminSuggest.items = S.data.adminSuggest.items.filter(x => x.id !== id);
+    renderAdminSuggest();
+    toast("삭제했습니다");
+  } catch(e){ toast("삭제하지 못했습니다", e.message, "bad"); }
+}
+function notifyBrowser(items){
+  try {
+    if(!("Notification" in window) || Notification.permission !== "granted") return;
+    const it = items[0];
+    new Notification("HIGHER 익명 건의함 · 새 건의", { body: "[" + it.category + "] " + String(it.content).slice(0, 80), tag: "higher-suggestion" });
+  } catch(e){}
+}
 function startPolling(){
   stopPolling();
-  refresh(true);
-  state.timer = setInterval(() => refresh(false), 5000);
+  pollTimer = setInterval(async () => {
+    if(S.view !== "admin-suggest" || !S.session) { stopPolling(); return; }
+    try {
+      const d = await rpc("admin_suggestions", {});
+      const items = d.items || [];
+      const known = new Set(S.data.adminSuggest.items.map(i => i.id));
+      const fresh = items.filter(i => !known.has(i.id));
+      S.data.adminSuggest.items = items;
+      if(fresh.length){ toast("새 건의 " + fresh.length + "건", "[" + fresh[0].category + "] " + String(fresh[0].content).slice(0, 60), "ok"); notifyBrowser(fresh); }
+      renderAdminSuggest();
+    } catch(e){}
+  }, 20000);
 }
-function stopPolling(){ if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+function stopPolling(){ if(pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
 
-async function refresh(first){
-  if (!state.pw) return;
-  try{
-    const data = await rpc("admin_api", { p_password: state.pw, p_action: "list" });
-    const items = data.items || [];
-    const ids = new Set(items.map(i => i.id));
-
-    if (state.known){
-      const news = items.filter(i => !state.known.has(i.id));
-      if (news.length){
-        news.forEach(n => { state.fresh.add(n.id); });
-        notifyNew(news);
-      }
-    }
-    state.known = ids;
-    state.items = items;
-
-    // 내용이 그대로면 다시 그리지 않는다 (메모 입력 중 화면이 흔들리지 않도록)
-    const sig = JSON.stringify(items.map(i => [i.id, i.status, i.admin_note, i.updated_at])) + "|" + state.fresh.size;
-    if (first || sig !== state.sig){
-      state.sig = sig;
-      render();
-    }
-    $("liveText").textContent = "실시간 확인 중 · " + new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  }catch(e){
-    if (e.code === "28P01"){
-      // 비밀번호가 바뀌었거나 세션이 만료됨
-      state.pw = ""; sessionStorage.removeItem("higher_pw");
-      stopPolling(); go("gate");
-      $("pwErr").textContent = "비밀번호가 변경되어 다시 로그인해 주세요.";
-    }else{
-      $("liveText").textContent = "연결 재시도 중…";
-    }
-  }
+/* ────────── 7. 회원관리 (운영진) ────────── */
+async function vMembers(){
+  const [d, acc] = await Promise.all([api("members_full"), rpc("admin_list_accounts", {})]);
+  S.data.members = d;
+  S.data.accounts = (acc && acc.items) || [];
+  renderMembers();
 }
-
-/* ── 렌더 ─────────────────────────────────────────── */
-function counts(){
-  const c = {all: state.items.length, received:0, reviewing:0, done:0};
-  state.items.forEach(i => { if (c[i.status] !== undefined) c[i.status]++; });
-  return c;
+function renderMembers(){
+  const d = S.data.members;
+  const ed = S.editingMember;
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<div class="row spread"><h2 class="sec">회원관리</h2><button class="ghost sm accent" onclick="editMember(\'new\')">+ 회원 추가</button></div>' +
+      '<p class="sub">총 ' + d.total + '명 · 활성 ' + d.active + '명. 시트 <b>회원관리</b>에 바로 반영됩니다.</p>' +
+      (ed ? memberForm(ed) : "") +
+      '<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>이름</th><th>직책</th><th>성별</th><th>생년월일</th><th>전화번호</th><th>가입일</th><th>활성</th><th class="num">참석</th><th class="num">평균</th><th class="num">누적회비</th><th></th></tr></thead><tbody>' +
+      d.items.map(m =>
+        '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position) + '</td><td>' + esc(m.gender) + '</td><td>' + esc(m.birth) + '</td><td>' + esc(m.phone) + '</td><td>' + esc(m.joined) + '</td><td>' + (m.active ? "예" : "아니오") + '</td><td class="num">' + (m.attendance === null ? "-" : m.attendance) + '</td><td class="num">' + (m.avg === null ? "-" : m.avg) + '</td><td class="num">' + nfmt(m.dues) + '</td>' +
+        '<td><button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button></td></tr>'
+      ).join("") +
+      '</tbody></table></div>' +
+      '<h3 style="font-size:14.5px;margin:22px 0 6px">웹앱 계정 역할</h3>' +
+      '<p class="sub">가입한 계정의 역할을 일반 회원 ↔ 운영진으로 바꿉니다. (본인 계정은 바꿀 수 없습니다)</p>' +
+      '<div class="table-wrap"><table><thead><tr><th>아이디</th><th>역할</th><th>최근 로그인</th><th></th></tr></thead><tbody>' +
+      (S.data.accounts.length ? S.data.accounts.map(a =>
+        '<tr><td><b>' + esc(a.username) + '</b></td>' +
+        '<td><span class="badge-role ' + a.role + '">' + (a.role === "admin" ? "운영진" : "일반 회원") + '</span></td>' +
+        '<td>' + (a.last_sign_in_at ? ago(a.last_sign_in_at) : "-") + '</td>' +
+        '<td><button class="ghost sm" onclick="toggleRole(\'' + a.id + '\',\'' + a.role + '\')">' + (a.role === "admin" ? "일반 회원으로" : "운영진으로") + '</button></td></tr>'
+      ).join("") : '<tr><td colspan="4" class="empty">가입한 계정이 없습니다.</td></tr>') +
+      '</tbody></table></div>' +
+    '</div>';
 }
-
-function draft(id, value){ state.drafts[id] = value; }
-
-function render(){
-  // 지금 메모를 쓰고 있던 칸의 위치를 기억해 두었다가 되돌린다
-  const active = document.activeElement;
-  const activeId = active && active.id && active.id.indexOf("note-") === 0 ? active.id : null;
-  const caret = activeId ? active.selectionStart : null;
-
-  const c = counts();
-  $("stats").innerHTML = FILTERS.map(([k,label]) =>
-    `<button class="stat${state.filter===k?" on":""}" onclick="setFilter('${k}')"><b>${c[k]}</b><span>${label}</span></button>`
-  ).join("");
-
-  const list = state.items.filter(i => state.filter === "all" || i.status === state.filter);
-  if (!list.length){
-    $("list").innerHTML = `<div class="card empty"><div>📭</div>${state.items.length ? "이 상태의 건의가 없습니다." : "아직 접수된 건의가 없습니다."}</div>`;
-  }else{
-    $("list").innerHTML = list.map(item => `
-      <article class="item${state.fresh.has(item.id)?" fresh":""}" id="item-${item.id}">
-        <div class="item-head">
-          <span class="tag">${esc(item.category)}</span>
-          <span class="when" title="${esc(kst(item.created_at))}">${esc(ago(item.created_at))}</span>
-        </div>
-        <div class="content">${esc(item.content)}</div>
-        <div class="statusbar">
-          ${Object.entries(STATUS).map(([k,v]) =>
-            `<button class="${v.cls}${item.status===k?" on":""}" onclick="setStatus('${item.id}','${k}')">${v.label}</button>`
-          ).join("")}
-        </div>
-        <div class="memobox">
-          <textarea id="note-${item.id}" oninput="draft('${item.id}', this.value)" placeholder="운영진 메모 (회원에게는 보이지 않습니다)">${esc(state.drafts[item.id] !== undefined ? state.drafts[item.id] : (item.admin_note || ""))}</textarea>
-          <button class="ghost" onclick="saveNote('${item.id}')">저장</button>
-        </div>
-        <div class="item-foot">
-          <span class="saved" id="saved-${item.id}"></span>
-          <button class="ghost danger" onclick="removeItem('${item.id}')">삭제</button>
-        </div>
-      </article>`).join("");
-  }
-
-  const badge = $("navDot"), unseen = [...state.fresh].filter(id => state.items.some(i => i.id === id)).length;
-  if (unseen) { badge.textContent = unseen; badge.classList.remove("hide"); } else badge.classList.add("hide");
-
-  if (activeId && $(activeId)){
-    const el = $(activeId);
-    el.focus();
-    try { el.setSelectionRange(caret, caret); } catch(e){}
-  }
+function memberForm(ed){
+  const m = ed === "new" ? { row: 0, name: "", position: "회원", gender: "남", birth: "", phone: "", joined: todayISO(), active: true, note: "" } : ed;
+  return '<div class="card pad" style="background:#fbfcff;border-color:#cdd9f4;margin-top:12px">' +
+    '<h3 style="font-size:15px;margin:0 0 10px">' + (m.row ? esc(m.name) + " 정보 수정" : "새 회원 추가") + '</h3>' +
+    '<div class="grid2">' +
+      '<div class="field"><label class="f">이름 *</label><input type="text" id="mName" value="' + esc(m.name) + '"></div>' +
+      '<div class="field"><label class="f">직책</label><input type="text" id="mPosition" value="' + esc(m.position) + '" placeholder="회원 / 운영진 / 모임장"></div>' +
+      '<div class="field"><label class="f">성별</label><select id="mGender"><option' + (m.gender === "남" ? " selected" : "") + '>남</option><option' + (m.gender === "여" ? " selected" : "") + '>여</option></select></div>' +
+      '<div class="field"><label class="f">생년월일</label><input type="date" id="mBirth" value="' + esc(m.birth) + '"></div>' +
+      '<div class="field"><label class="f">전화번호</label><input type="text" id="mPhone" value="' + esc(m.phone) + '" placeholder="010-0000-0000"></div>' +
+      '<div class="field"><label class="f">가입일</label><input type="date" id="mJoined" value="' + esc(m.joined) + '"></div>' +
+      '<div class="field"><label class="f">활성 여부</label><select id="mActive"><option value="예"' + (m.active ? " selected" : "") + '>예</option><option value="아니오"' + (!m.active ? " selected" : "") + '>아니오</option></select></div>' +
+      '<div class="field"><label class="f">비고</label><input type="text" id="mNote" value="' + esc(m.note || "") + '"></div>' +
+    '</div>' +
+    '<p class="err" id="mErr"></p>' +
+    '<div class="row"><button class="primary" style="flex:1" onclick="saveMember(' + (m.row || 0) + ')">저장</button><button class="ghost" onclick="S.editingMember=null;renderMembers()">취소</button></div>' +
+  '</div>';
 }
-
-function setFilter(f){ state.filter = f; render(); }
-
-async function setStatus(id, status){
-  const item = state.items.find(i => i.id === id);
-  if (!item || item.status === status) return;
-  const before = item.status;
-  item.status = status; render();           // 낙관적 반영
-  try{
-    const data = await rpc("admin_api", { p_password: state.pw, p_action: "set_status", p_payload: { id, status } });
-    Object.assign(item, data.item || {});
-    render();
-  }catch(e){
-    item.status = before; render();
-    toast("상태를 바꾸지 못했습니다", e.message);
-  }
+function editMember(row){
+  if(row === "new"){ S.editingMember = "new"; renderMembers(); return; }
+  const m = S.data.members.items.find(x => x.row === Number(row));
+  S.editingMember = m || null; renderMembers();
 }
-
-async function saveNote(id){
-  const note = $(`note-${id}`).value.trim();
-  try{
-    const data = await rpc("admin_api", { p_password: state.pw, p_action: "set_note", p_payload: { id, note } });
-    const item = state.items.find(i => i.id === id);
-    if (item) Object.assign(item, data.item || {});
-    delete state.drafts[id];
-    state.sig = null;
-    $(`saved-${id}`).textContent = "메모 저장됨";
-    setTimeout(() => { const el = $(`saved-${id}`); if (el) el.textContent = ""; }, 2500);
-  }catch(e){
-    toast("메모 저장 실패", e.message);
-  }
+async function saveMember(row){
+  const err = $("mErr");
+  const body = {
+    row: Number(row) || 0,
+    name: $("mName").value.trim(),
+    position: $("mPosition").value.trim(),
+    gender: $("mGender").value,
+    birth: $("mBirth").value,
+    phone: $("mPhone").value.trim(),
+    joined: $("mJoined").value,
+    active: $("mActive").value === "예",
+    note: $("mNote").value.trim()
+  };
+  if(!body.name){ err.textContent = "이름을 입력해 주세요."; return; }
+  try {
+    const r = await api("member_save", body);
+    S.editingMember = null;
+    await vMembers();
+    toast("저장했습니다", r.name + " (" + (row ? "수정" : "추가") + ")");
+  } catch(e){ err.textContent = e.message; }
 }
-
-async function removeItem(id){
-  const item = state.items.find(i => i.id === id);
-  const ok = confirm(`이 건의를 완전히 삭제할까요?\n\n[${item ? item.category : ""}]\n${item ? item.content.slice(0,80) : ""}\n\n삭제하면 되돌릴 수 없습니다.`);
-  if (!ok) return;
-  try{
-    await rpc("admin_api", { p_password: state.pw, p_action: "delete", p_payload: { id } });
-    state.items = state.items.filter(i => i.id !== id);
-    state.known.delete(id); state.fresh.delete(id); delete state.drafts[id]; state.sig = null;
-    render();
-    toast("삭제했습니다", "건의가 목록에서 제거되었습니다.");
-  }catch(e){
-    toast("삭제 실패", e.message);
-  }
-}
-
-/* ── 알림 ─────────────────────────────────────────── */
-function toast(title, body){
-  const el = document.createElement("div");
-  el.className = "toast";
-  el.innerHTML = `<span>🔔</span><div class="t-body"><b>${esc(title)}</b><span>${esc(body || "")}</span></div>`;
-  $("toasts").appendChild(el);
-  setTimeout(() => { el.style.transition = "opacity .4s"; el.style.opacity = "0"; setTimeout(() => el.remove(), 400); }, 6000);
-}
-
-function notifyNew(items){
-  const first = items[0];
-  const n = items.length;
-  toast(n === 1 ? "새 건의가 도착했습니다!" : `새 건의 ${n}건이 도착했습니다!`,
-        first ? `${first.category} · ${first.content.slice(0, 48)}${first.content.length>48?"…":""}` : "");
-  if (state.sound) beep();
-  if ("Notification" in window && Notification.permission === "granted"){
-    try{
-      const title = n === 1 ? "HIGHER 익명 건의함 · 새 건의" : `HIGHER 익명 건의함 · 새 건의 ${n}건`;
-      const body = first ? `[${first.category}] ${first.content.slice(0, 90)}` : "";
-      const note = new Notification(title, { body, icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎳</text></svg>", tag: "higher-suggestion" });
-      note.onclick = () => { window.focus(); };
-    }catch(e){}
-  }
-}
-
-function beep(){
-  try{
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!state.ctx) state.ctx = new Ctx();
-    const ctx = state.ctx;
-    if (ctx.state === "suspended") ctx.resume();
-    const play = (freq, start, dur) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, ctx.currentTime + start);
-      g.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + start + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + 0.02);
+async function toggleRole(id, current){
+  const next = current === "admin" ? "member" : "admin";
+  const label = next === "admin" ? "운영진" : "일반 회원";
+  if(!confirm("이 계정을 '" + label + "'으로 바꿀까요?")) return;
+  try {
+    await rpc("admin_set_role", { p_user_id: id, p_role: next });
+    const a = S.data.accounts.find(x => x.id === id);
+    if(a) a.role = next;
+    renderMembers();
+    toast("역할을 바꿨습니다", (a ? a.username : "") + " → " + label);
+  } catch(e){
+    const map = {
+      SELF_CHANGE_NOT_ALLOWED: "본인 계정의 역할은 바꿀 수 없습니다.",
+      LAST_ADMIN: "마지막 운영진은 일반 회원으로 바꿀 수 없습니다.",
+      FORBIDDEN: "운영진만 할 수 있습니다."
     };
-    play(880, 0, 0.16); play(1174.7, 0.18, 0.22);
-  }catch(e){}
+    toast("바꾸지 못했습니다", map[e.message] || e.message, "bad");
+  }
 }
 
-function toggleSound(){
-  state.sound = !state.sound;
-  localStorage.setItem("higher_sound", state.sound ? "on" : "off");
-  $("soundBtn").textContent = state.sound ? "🔊 소리 켜짐" : "🔇 소리 꺼짐";
-  if (state.sound) beep();
+/* ────────── 8. 회계장부 (운영진) ────────── */
+async function vAccounting(){
+  const d = await api("accounting");
+  S.data.accounting = d;
+  const form = S.data.accForm || (S.data.accForm = { open: false });
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<div class="row spread"><h2 class="sec">회계장부</h2><button class="ghost sm" onclick="loadAccounting()">새로고침</button></div>' +
+      '<p class="sub">명령어로 바로 기록하거나 아래 입력 폼을 쓰세요. 시트 <b>회계장부</b>에 즉시 반영됩니다.</p>' +
+      '<label class="f">빠른 입력</label>' +
+      '<div class="cmdbar"><input type="text" id="cmd" placeholder="/회비 김찬수 10000" onkeydown="if(event.key===\'Enter\')runQuick()"><button onclick="runQuick()">입력</button></div>' +
+      '<p class="hint"><span class="kbd">/회비 이름 금액</span> · <span class="kbd">/지출 내역 금액</span> · <span class="kbd">/수입 내역 금액</span> 예) <span class="kbd">/회비 김찬수 10000</span>, <span class="kbd">/지출 운영비 10000</span></p>' +
+      '<div class="row" style="margin:12px 0 4px"><button class="ghost sm" onclick="toggleAccForm()">' + (form.open ? "입력 폼 닫기" : "＋ 직접 입력 폼 열기") + '</button></div>' +
+      (form.open ? accForm() : "") +
+      '<div class="stats" style="margin-top:14px">' +
+        '<div class="stat"><b>' + nfmt(d.income) + '</b><span>총 수입</span></div>' +
+        '<div class="stat"><b>' + nfmt(d.expense) + '</b><span>총 지출</span></div>' +
+        '<div class="stat"><b>' + nfmt(d.balance) + '</b><span>현재 잔액</span></div>' +
+      '</div>' +
+      '<div class="table-wrap" style="max-height:520px;overflow:auto"><table><thead><tr><th>날짜</th><th>내역</th><th>회원</th><th>구분</th><th>카테고리</th><th class="num">금액</th><th class="num">잔액</th></tr></thead><tbody>' +
+      (d.items.length ? d.items.map(i =>
+        '<tr><td>' + esc(i.date) + '</td><td>' + esc(i.desc) + '</td><td>' + esc(i.member || "-") + '</td>' +
+        '<td>' + (i.type === "수입" ? '<span class="tag income">수입</span>' : i.type === "지출" ? '<span class="tag expense">지출</span>' : "-") + '</td>' +
+        '<td>' + esc(i.category || "-") + '</td><td class="num">' + nfmt(i.amount) + '</td><td class="num">' + nfmt(i.balance) + '</td></tr>'
+      ).join("") : '<tr><td colspan="7" class="empty">거래 내역이 없습니다.</td></tr>') +
+      '</tbody></table></div>' +
+    '</div>';
+}
+function accForm(){
+  const cats = ["회비", "음료", "상금(상품)", "회식", "운영비", "기타"];
+  return '<div class="card pad" style="background:#fbfcff;border-color:#cdd9f4">' +
+    '<div class="grid2">' +
+      '<div class="field"><label class="f">날짜</label><input type="date" id="aDate" value="' + todayISO() + '"></div>' +
+      '<div class="field"><label class="f">구분</label><select id="aType"><option>수입</option><option>지출</option></select></div>' +
+      '<div class="field"><label class="f">카테고리</label><select id="aCat">' + cats.map(c => '<option>' + c + '</option>').join("") + '</select></div>' +
+      '<div class="field"><label class="f">금액</label><input type="number" id="aAmount" inputmode="numeric" placeholder="10000"></div>' +
+      '<div class="field"><label class="f">회원명 (선택)</label><input type="text" id="aMember" placeholder="김찬수"></div>' +
+      '<div class="field"><label class="f">내역</label><input type="text" id="aDesc" placeholder="김찬수 회비"></div>' +
+    '</div>' +
+    '<div class="field"><label class="f">비고</label><input type="text" id="aNote"></div>' +
+    '<p class="err" id="aErr"></p>' +
+    '<button class="primary" onclick="submitAcc()">장부에 기록</button>' +
+  '</div>';
+}
+function toggleAccForm(){ S.data.accForm.open = !S.data.accForm.open; vAccounting().catch(e => toast("불러오지 못했습니다", e.message, "bad")); }
+async function loadAccounting(){ try { await vAccounting(); toast("불러왔습니다"); } catch(e){ toast("불러오지 못했습니다", e.message, "bad"); } }
+async function runQuick(){
+  const el = $("cmd"); const text = el.value.trim();
+  if(!text) return;
+  try {
+    const r = await api("quick_entry", { text: text });
+    el.value = "";
+    await vAccounting();
+    toast("장부에 기록했습니다", r.type + " · " + r.desc + " · " + nfmt(r.amount) + "원 (" + r.row + "행)");
+  } catch(e){ toast("기록하지 못했습니다", e.message, "bad"); }
+}
+async function submitAcc(){
+  const err = $("aErr");
+  const body = {
+    date: $("aDate").value,
+    type: $("aType").value,
+    category: $("aCat").value,
+    member: $("aMember").value.trim(),
+    desc: $("aDesc").value.trim(),
+    amount: Number($("aAmount").value || 0),
+    note: $("aNote").value.trim()
+  };
+  if(!body.amount){ err.textContent = "금액을 입력해 주세요."; return; }
+  try {
+    const r = await api("accounting_add", body);
+    await vAccounting();
+    toast("장부에 기록했습니다", r.type + " · " + r.desc + " · " + nfmt(r.amount) + "원 (" + r.row + "행)");
+  } catch(e){ err.textContent = e.message; }
 }
 
-async function enableNotifications(){
-  if (!("Notification" in window)){
-    toast("알림을 쓸 수 없습니다", "이 브라우저는 알림을 지원하지 않습니다. 텔레그램 알림을 이용해 주세요.");
+/* ────────── 9. 미납회비 (운영진) ────────── */
+async function vDues(){
+  const month = S.data.duesMonth || thisMonth();
+  S.data.duesMonth = month;
+  const d = await api("dues", { month: month });
+  S.data.dues = d;
+  const unpaid = d.unpaid || [];
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<div class="row spread"><h2 class="sec">미납회비 추적</h2><button class="ghost sm" onclick="loadDues()">새로고침</button></div>' +
+      '<p class="sub">선택한 달에 회비 납부 기록이 없는 <b>활성 회원</b>만 모아서 보여 줍니다.</p>' +
+      '<div class="grid2">' +
+        '<div class="field"><label class="f">기준월</label><input type="month" id="duesMonth" value="' + esc(month) + '" onchange="changeDuesMonth(this.value)"></div>' +
+        '<div class="field"><label class="f">월 회비(원)</label><input type="number" id="duesFee" value="' + (d.sheetFee || d.fee || 10000) + '" inputmode="numeric"></div>' +
+      '</div>' +
+      '<div class="row spread" style="margin-bottom:8px"><span class="hint">시트 기준월: <b>' + esc(d.sheetMonth || "-") + '</b> · 시트 월회비: <b>' + nfmt(d.sheetFee) + '원</b></span>' +
+      '<button class="ghost sm" onclick="applyDuesConfig()">시트에 기준월·회비 반영</button></div>' +
+      '<div class="stats">' +
+        '<div class="stat"><b>' + d.activeCount + '</b><span>활성 회원</span></div>' +
+        '<div class="stat"><b style="color:#0f9d6b">' + d.paidCount + '</b><span>납부 완료</span></div>' +
+        '<div class="stat"><b style="color:#dc2626">' + unpaid.length + '</b><span>미납</span></div>' +
+      '</div>' +
+      '<h3 style="font-size:14px;margin:12px 0 8px">미납자 ' + unpaid.length + '명</h3>' +
+      (unpaid.length ? '<div class="table-wrap"><table><thead><tr><th>회원</th><th>직책</th><th>마지막 납부일</th><th class="num">경과</th><th>상태</th></tr></thead><tbody>' +
+        unpaid.map(u =>
+          '<tr><td><b>' + esc(u.name) + '</b></td><td>' + esc(u.position) + '</td><td>' + esc(u.lastPaidDate || "-") + '</td>' +
+          '<td class="num">' + (u.monthsBehind === null ? "-" : u.monthsBehind + "개월") + '</td>' +
+          '<td>' + (!u.lastPaidDate ? '<span class="tag off">납부 기록 없음</span>' : '<span class="tag expense">' + (u.monthsBehind >= 2 ? "장기 미납" : "미납") + '</span>') + '</td></tr>'
+        ).join("") + '</tbody></table></div>' : '<div class="card pad empty"><div>🎉</div>미납자가 없습니다.</div>') +
+      '<details style="margin-top:16px"><summary style="cursor:pointer;font-size:13.5px;color:#4b5563">납부 완료 회원 ' + d.paidCount + '명 보기</summary>' +
+        '<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>회원</th><th>납부일</th><th class="num">금액</th></tr></thead><tbody>' +
+        (d.paid || []).map(p => '<tr><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.paidDate) + '</td><td class="num">' + nfmt(p.paidAmount) + '</td></tr>').join("") +
+        '</tbody></table></div></details>' +
+    '</div>';
+}
+function changeDuesMonth(v){ S.data.duesMonth = v; vDues().catch(e => toast("불러오지 못했습니다", e.message, "bad")); }
+async function loadDues(){ try { await vDues(); toast("불러왔습니다"); } catch(e){ toast("불러오지 못했습니다", e.message, "bad"); } }
+async function applyDuesConfig(){
+  const month = $("duesMonth").value, fee = Number($("duesFee").value || 0);
+  if(!month || !fee){ toast("기준월과 회비를 확인해 주세요", "", "bad"); return; }
+  if(!confirm(month + " · 월회비 " + nfmt(fee) + "원을 시트 '미납회비추적'에 반영할까요?")) return;
+  try {
+    const r = await api("dues_config", { month: month, fee: fee });
+    await vDues();
+    toast("시트에 반영했습니다", month + " · " + nfmt(fee) + "원");
+  } catch(e){ toast("반영하지 못했습니다", e.message, "bad"); }
+}
+
+/* ────────── 10. 점수 (운영진) ────────── */
+async function vScoresAdmin(){
+  const [d, roster] = await Promise.all([api("scores"), api("roster")]);
+  S.data.scores = d; S.data.roster = roster;
+  const names = roster.members.map(m => m.name);
+  const q = (S.data.scoreQuery || "").trim();
+  const items = d.items.filter(i => !q || i.name.includes(q));
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<h2 class="sec">점수관리</h2>' +
+      '<p class="sub">점수를 입력하면 시트 <b>점수관리</b>에 행이 추가되고 총점·평균·최고점이 자동 계산됩니다.</p>' +
+      '<div class="card pad" style="background:#fbfcff;border-color:#cdd9f4">' +
+        '<div class="grid2">' +
+          '<div class="field"><label class="f">날짜</label><input type="date" id="sDate" value="' + todayISO() + '"></div>' +
+          '<div class="field"><label class="f">행사명</label><input type="text" id="sEvent" value="정기전" placeholder="정기전 / 정기벙"></div>' +
+          '<div class="field"><label class="f">회원명</label><input type="text" id="sName" list="nameList" placeholder="이름 입력"><datalist id="nameList">' + names.map(n => '<option value="' + esc(n) + '">').join("") + '</datalist></div>' +
+          '<div class="field"><label class="f">비고</label><input type="text" id="sNote"></div>' +
+        '</div>' +
+        '<label class="f">게임 점수 (1~4)</label>' +
+        '<div class="grid4">' + [1, 2, 3, 4].map(i => '<input type="number" id="sG' + i + '" inputmode="numeric" placeholder="게임' + i + '">').join("") + '</div>' +
+        '<p class="err" id="sErr"></p>' +
+        '<button class="primary" style="margin-top:12px" onclick="submitScore()">점수 기록</button>' +
+      '</div>' +
+      '<div class="field" style="margin-top:16px"><input type="text" id="scoreQ" value="' + esc(q) + '" placeholder="이름 검색" oninput="scoreFilter(this.value)"></div>' +
+      '<div class="table-wrap" style="max-height:480px;overflow:auto"><table><thead><tr><th>날짜</th><th>행사</th><th>회원</th><th class="num">게임</th><th class="num">총점</th><th class="num">평균</th><th class="num">최고</th></tr></thead><tbody>' +
+      (items.length ? items.slice(0, 300).map(i => '<tr><td>' + esc(i.date) + '</td><td>' + esc(i.event) + '</td><td><b>' + esc(i.name) + '</b></td><td class="num">' + esc(i.games.join("·")) + '</td><td class="num">' + (i.total === null ? "-" : i.total) + '</td><td class="num">' + (i.avg === null ? "-" : i.avg) + '</td><td class="num">' + (i.high === null ? "-" : i.high) + '</td></tr>').join("") : '<tr><td colspan="7" class="empty">기록이 없습니다.</td></tr>') +
+      '</tbody></table></div>' +
+    '</div>';
+}
+async function submitScore(){
+  const err = $("sErr");
+  const body = {
+    date: $("sDate").value,
+    event: $("sEvent").value.trim(),
+    name: $("sName").value.trim(),
+    g1: $("sG1").value, g2: $("sG2").value, g3: $("sG3").value, g4: $("sG4").value,
+    note: $("sNote").value.trim()
+  };
+  if(!body.name){ err.textContent = "회원명을 입력해 주세요."; return; }
+  if(![body.g1, body.g2, body.g3, body.g4].some(v => v && Number(v) > 0)){ err.textContent = "게임 점수를 1개 이상 입력해 주세요."; return; }
+  try {
+    const r = await api("score_add", body);
+    await vScoresAdmin();
+    toast("점수를 기록했습니다", r.name + " · 총점 " + r.total + " · 평균 " + r.avg + " (" + r.row + "행)");
+  } catch(e){ err.textContent = e.message; }
+}
+
+/* ────────── 11. 티어 (운영진) ────────── */
+async function vTiersAdmin(){
+  const d = await api("tiers");
+  S.data.tiers = d;
+  const items = d.items.slice().sort((a, b) => (a.tier || 9) - (b.tier || 9) || (b.avg || 0) - (a.avg || 0));
+  const ths = (d.thresholds || []).slice().sort((a, b) => (a.tier || 0) - (b.tier || 0));
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<h2 class="sec">티어 관리</h2>' +
+      '<p class="sub">게임수·티어를 직접 고치거나, 기준 점수로 전체를 다시 계산할 수 있습니다.</p>' +
+      '<h3 style="font-size:14px;margin:4px 0 8px">티어 기준 점수 (시트 <b>코드</b> H:I)</h3>' +
+      '<div class="grid4" style="margin-bottom:8px">' + ths.map((t, i) =>
+        '<div><label class="f">' + tierName(t.tier) + ' 최소 평균</label><input type="number" id="th' + i + '" value="' + (t.minAvg === null ? "" : t.minAvg) + '" inputmode="numeric"></div>'
+      ).join("") + '</div>' +
+      '<div class="row"><button class="ghost sm" onclick="saveThresholds()">기준 점수 저장</button><button class="ghost sm" onclick="recalcTiers()">티어 재계산</button></div>' +
+      '<div class="table-wrap" style="margin-top:16px;max-height:560px;overflow:auto"><table><thead><tr><th>회원</th><th class="num">평균</th><th class="num">하이</th><th class="num">게임수</th><th>티어</th><th class="num">승급까지</th><th>진행률</th><th></th></tr></thead><tbody>' +
+      items.map(t =>
+        '<tr><td><b>' + esc(t.name) + '</b></td><td class="num">' + (t.avg === null ? "-" : t.avg) + '</td><td class="num">' + (t.high || "-") + '</td>' +
+        '<td class="num" style="width:72px"><input type="number" id="tg-' + t.row + '" value="' + (t.games === null ? "" : t.games) + '" style="padding:6px 8px;font-size:13px;text-align:right"></td>' +
+        '<td style="width:90px"><select id="tt-' + t.row + '" style="padding:6px 8px;font-size:13px">' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (Number(t.tier) === n ? " selected" : "") + '>' + n + '티어</option>').join("") + '</select></td>' +
+        '<td class="num">' + (t.toNext === null || t.toNext === undefined ? "-" : t.toNext) + '</td>' +
+        '<td>' + pct(t.progress) + '%</td>' +
+        '<td><button class="ghost sm" onclick="saveTier(\'' + esc(t.name) + '\',' + t.row + ')">저장</button></td></tr>'
+      ).join("") +
+      '</tbody></table></div>' +
+    '</div>';
+}
+async function saveTier(name, row){
+  try {
+    await api("tier_save", { name: name, games: $("tg-" + row).value, tier: $("tt-" + row).value });
+    toast("저장했습니다", name);
+    await vTiersAdmin();
+  } catch(e){ toast("저장하지 못했습니다", e.message, "bad"); }
+}
+async function saveThresholds(){
+  const list = [];
+  for(let i = 0; i < 4; i++){
+    const el = $("th" + i); if(!el) continue;
+    const tier = i + 1;
+    if(el.value === "") continue;
+    list.push({ minAvg: Number(el.value), tier: tier });
+  }
+  if(!list.length){ toast("기준 점수를 입력해 주세요", "", "bad"); return; }
+  if(!confirm("티어 기준 점수를 저장할까요? 시트 '코드' H:I 가 바뀝니다.")) return;
+  try {
+    await api("tier_config_set", { thresholds: list });
+    await vTiersAdmin();
+    toast("기준 점수를 저장했습니다");
+  } catch(e){ toast("저장하지 못했습니다", e.message, "bad"); }
+}
+async function recalcTiers(){
+  if(!confirm("기준 점수에 맞춰 모든 회원의 티어를 다시 계산할까요? (시트 '티어' E열 갱신)")) return;
+  try {
+    const r = await api("tier_recalc");
+    await vTiersAdmin();
+    toast("티어를 다시 계산했습니다", r.updated + "명 변경");
+  } catch(e){ toast("계산하지 못했습니다", e.message, "bad"); }
+}
+
+/* ────────── 12. 통계요약 (운영진) ────────── */
+async function vStats(){
+  const d = await api("stats");
+  S.data.stats = d;
+  const grid = d.grid || [];
+  const per = [];
+  for(let r = 4; r < grid.length; r++){
+    const name = grid[r] && grid[r][3], avg = grid[r] && grid[r][4];
+    if(name) per.push({ name: name, avg: avg });
+  }
+  $("app").innerHTML =
+    '<div class="card pad">' +
+      '<div class="row spread"><h2 class="sec">통계요약</h2><button class="ghost sm" onclick="vStats()">새로고침</button></div>' +
+      '<p class="sub">시트 <b>통계요약</b> 기준입니다. (' + esc(d.today || "") + ')</p>' +
+      '<div class="stats">' +
+        '<div class="stat"><b>' + (d.total === null ? "-" : d.total) + '</b><span>총 회원수</span></div>' +
+        '<div class="stat"><b>' + (d.active === null ? "-" : d.active) + '</b><span>활성 회원수</span></div>' +
+      '</div>' +
+      '<div class="table-wrap"><table><thead><tr><th>회원</th><th class="num">평균점수</th></tr></thead><tbody>' +
+      (per.length ? per.map(p => '<tr><td><b>' + esc(p.name) + '</b></td><td class="num">' + (p.avg === "" || p.avg === null ? "-" : p.avg) + '</td></tr>').join("") : '<tr><td colspan="2" class="empty">데이터가 없습니다.</td></tr>') +
+      '</tbody></table></div>' +
+    '</div>';
+}
+
+/* ────────── 홈 화면 추가 (PWA) ────────── */
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  S.installPrompt = e;
+  const b = $("installBtn"); if(b){ b.classList.add("primary"); }
+});
+window.addEventListener("appinstalled", () => {
+  S.installPrompt = null;
+  toast("앱이 설치되었습니다", "홈 화면의 HIGHER 아이콘으로 바로 열 수 있습니다");
+});
+function isStandalone(){
+  return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+}
+async function installApp(){
+  if(isStandalone()){ toast("이미 앱으로 실행 중입니다"); return; }
+  if(S.installPrompt){
+    S.installPrompt.prompt();
+    try {
+      const res = await S.installPrompt.userChoice;
+      if(res && res.outcome === "accepted") toast("홈 화면에 추가했습니다", "바탕화면의 HIGHER 로고로 바로 열 수 있습니다");
+      else toast("설치를 취소했습니다", "언제든 상단 '홈 화면 추가' 버튼으로 다시 시도할 수 있습니다");
+    } catch(e){}
+    S.installPrompt = null;
     return;
   }
-  if (Notification.permission === "granted"){
-    new Notification("HIGHER 익명 건의함", { body: "브라우저 알림이 켜져 있습니다." });
-    return;
-  }
-  const p = await Notification.requestPermission();
-  if (p === "granted"){
-    $("notifBtn").textContent = "🔔 알림 켜짐";
-    new Notification("HIGHER 익명 건의함", { body: "이제 새 건의가 오면 알려드릴게요." });
-  }else{
-    toast("알림이 차단됨", "브라우저 설정에서 알림을 허용하거나 텔레그램 알림을 이용해 주세요.");
-  }
+  showInstallHelp();
+}
+function showInstallHelp(){
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isSamsung = /SamsungBrowser/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+  const cur = isIOS ? "ios" : (isSamsung ? "samsung" : (isAndroid ? "chrome" : "chrome"));
+  const step = (key, title, body) =>
+    '<div class="steps' + (cur === key ? " on" : "") + '"><b>' + title + (cur === key ? " · 지금 쓰는 기기" : "") + '</b>' + body + '</div>';
+  openModal(
+    '<h3>홈 화면에 추가</h3>' +
+    '<p>한 번 추가해 두면 바탕화면의 <b>HIGHER 로고</b>를 눌러 앱처럼 바로 열 수 있습니다.</p>' +
+    step("ios", "iPhone · iPad (Safari)", '하단(또는 상단) <kbd>공유</kbd> 버튼 <b>[□↑]</b> → 아래 목록에서 <b>“홈 화면에 추가”</b> → <b>추가</b>를 누르세요.') +
+    step("chrome", "Android Chrome", '오른쪽 위 <kbd>⋮</kbd> → <b>“앱 설치”</b> 또는 <b>“홈 화면에 추가”</b> → <b>설치</b>를 누르세요.') +
+    step("samsung", "삼성 인터넷", '오른쪽 아래 <kbd>≡</kbd>(메뉴) → <b>“현재 페이지 추가”</b> → <b>“홈 화면”</b>을 선택하세요.') +
+    '<p style="font-size:12px;color:#6b7280">아이콘이 자동으로 뜨지 않으면 위 방법이 가장 확실합니다.</p>' +
+    '<button class="primary close" onclick="closeModal()">확인</button>'
+  );
 }
 
-/* ── 비밀번호 변경 ─────────────────────────────────── */
-function openPwModal(){ $("pwModal").classList.add("on"); $("pwNew").value = ""; $("pwModalErr").textContent = ""; $("pwNew").focus(); }
-function closePwModal(){ $("pwModal").classList.remove("on"); }
-
-async function changePassword(){
-  const pw = $("pwNew").value.trim();
-  if (pw.length < 6){ $("pwModalErr").textContent = "6자 이상 입력해 주세요."; return; }
-  try{
-    await rpc("admin_api", { p_password: state.pw, p_action: "change_password", p_payload: { new_password: pw } });
-    state.pw = pw; sessionStorage.setItem("higher_pw", pw);
-    closePwModal();
-    toast("비밀번호를 변경했습니다", "다음부터 새 비밀번호로 들어오세요.");
-  }catch(e){
-    $("pwModalErr").textContent = e.message || "변경에 실패했습니다.";
+/* ────────── 부팅 ────────── */
+(function boot(){
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(()=>{}); });
   }
-}
-
-/* ── 시작 ─────────────────────────────────────────── */
-renderChips();
-$("soundBtn").textContent = state.sound ? "🔊 소리 켜짐" : "🔇 소리 꺼짐";
-if ("Notification" in window && Notification.permission === "granted") $("notifBtn").textContent = "🔔 알림 켜짐";
-go(location.hash === "#admin" ? "admin" : "member");
+  S.session = loadSession();
+  renderHeader();
+  if(!S.session){ go("suggest"); return; }
+  (async () => {
+    try {
+      await ensureFresh();
+      const p = await rpc("my_profile", {});
+      if(!p || !p.role){ clearSession(); go("suggest"); renderHeader(); return; }
+      S.profile = { username: p.username, role: p.role };
+      renderHeader();
+      const h = (location.hash || "").replace("#", "");
+      const allowed = (NAV[role()] || NAV.guest).map(n => n.k);
+      go(h && allowed.indexOf(h) >= 0 ? h : defaultView());
+    } catch(e){
+      clearSession(); renderHeader(); go("suggest");
+    }
+  })();
+})();
 </script>
 </body>
 </html>
