@@ -1113,9 +1113,49 @@ function accForm(){
 }
 function toggleAccForm(){ S.data.accForm.open = !S.data.accForm.open; vAccounting().catch(e => toast("불러오지 못했습니다", e.message, "bad")); }
 async function loadAccounting(){ try { await vAccounting(); toast("불러왔습니다"); } catch(e){ toast("불러오지 못했습니다", e.message, "bad"); } }
+/* 빠른 입력: 서버(parseQuick_)와 같은 규칙으로 먼저 해석해 확인창에 보여 준다 */
+function parseQuickLocal(text){
+  const raw = String(text || "").trim();
+  if(!raw) return { ok: false, error: "입력 내용이 비어 있습니다." };
+  const body = raw.replace(/^\/+/, "").trim();
+  const parts = body.split(/\s+/);
+  const cmd = parts.shift() || "";
+  let amountIdx = -1;
+  for(let i = parts.length - 1; i >= 0; i--){
+    if(/^\d[\d,]*$/.test(parts[i]) || /^\d[\d,]*원$/.test(parts[i])){ amountIdx = i; break; }
+  }
+  if(amountIdx < 0) return { ok: false, error: "금액을 찾지 못했습니다. 예) /회비 홍길동 10000" };
+  const amount = Number(String(parts[amountIdx]).replace(/[^0-9]/g, ""));
+  if(!amount) return { ok: false, error: "금액이 0원입니다. 금액을 확인해 주세요." };
+  const rest = parts.slice(0, amountIdx).concat(parts.slice(amountIdx + 1));
+  const joined = rest.join(" ").trim();
+  const cats = ["회비", "음료", "상금(상품)", "회식", "운영비"];
+  if(cmd === "회비"){
+    if(!joined) return { ok: false, error: "이름을 넣어 주세요. 예) /회비 홍길동 10000" };
+    return { ok: true, type: "수입", category: "회비", member: joined, desc: joined + " 회비", amount: amount };
+  }
+  if(cmd === "지출"){
+    const cat = cats.indexOf(rest[0]) >= 0 ? rest[0] : (rest[0] === "상금" ? "상금(상품)" : "운영비");
+    return { ok: true, type: "지출", category: cat, member: "", desc: joined || cat, amount: amount };
+  }
+  if(cmd === "수입"){
+    const cat2 = cats.indexOf(rest[0]) >= 0 ? rest[0] : "운영비";
+    return { ok: true, type: "수입", category: cat2, member: "", desc: joined || cat2, amount: amount };
+  }
+  return { ok: false, error: "명령어는 /회비 · /지출 · /수입 중 하나로 시작해 주세요." };
+}
+function quickSummary(p){
+  return "구분: " + p.type + " · " + p.category + "\n" +
+    "내역: " + p.desc + "\n" +
+    (p.member ? "회원: " + p.member + "\n" : "") +
+    "금액: " + nfmt(p.amount) + "원";
+}
 async function runQuick(){
   const el = $("cmd"); const text = el.value.trim();
   if(!text) return;
+  const p = parseQuickLocal(text);
+  if(!p.ok){ toast("입력 내용을 확인해 주세요", p.error, "bad"); return; }
+  if(!confirm("정말 아래 내용으로 입력할까요?\n\n" + quickSummary(p))) return;
   try {
     const r = await api("quick_entry", { text: text });
     el.value = "";
