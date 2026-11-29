@@ -7,12 +7,34 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v22 (Production, 2026-11-29 17:42 KST, 활성 배포 `https://19c757bd.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://19c757bd.higher-club.pages.dev (v21은 `bba0b7d3`) |
-| 캐시 버전 | `higher-v22-2026-11-29` |
+| 현재 배포 | v23 (Production, 2026-11-29 18:36 KST, 활성 배포 `https://e2cbcb83.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://e2cbcb83.higher-club.pages.dev (v22는 `19c757bd`, v21은 `bba0b7d3`) |
+| 캐시 버전 | `higher-v23-2026-11-29` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
 | 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages.zip` |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `93304cac…` / `2ce40ba3…` / `aa26e284…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v22-2026-11-29` |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `4d64a014…` / `18882b85…` / `17097ef9…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v23-2026-11-29` |
+
+## v23에 들어간 변경 (2026-11-29 18:36) — 운영진 티어 탭에 '회원별 티어 현황'
+
+사용자 요청: "운영진 티어에서 회원들 티어 확인도 가능하게끔 해야겠다"
+
+1. **운영진 `티어` 탭에 두 번째 카드 `회원별 티어 현황` 추가** — `renderTiersAdmin()` 아래에 회원 목록을 그린다. 기존에는 "회원별 게임수·티어는 회원 뷰 → 티어에서 확인할 수 있습니다" 안내 문구만 있었다.
+2. **요약·필터** — 카드 위쪽 통계 6칸(`전체`·`T1`~`T4`·`미정`)은 **누르면 그 티어만** 보이는 필터다(선택된 칸은 네이비 테두리). 그 아래 **이름 검색** 칸(`회원 이름 검색`), 기준 점수 legend.
+3. **목록** — 회원명·티어 배지(`T1`~`T4` 색상, 없으면 `미정`)·게임수·평균·하이·승급까지. 정렬은 티어 → 평균 내림차순. **390px 이하 폭은 카드(`.mcards`)**, 641px 이상은 표(`.table-wrap`)로 그려 가림·겹침이 없다. 폭이 바뀌면 화면만 다시 그린다(자료 재요청 없음).
+4. **개별 수정** — 각 줄의 `수정` → 모달(현재 티어·평균·하이·게임수 요약 + 게임수 입력칸 + 티어 선택 `T1`~`T4`/`미정`) → `저장` 시 `api("tier_save")` 로 **시트 `티어` D:E열**에 기록. 기존 `saveTier(name,row)` 를 그대로 쓰되 행 번호로 이름을 찾는 `saveTierRow(row)` 를 거쳐 이름에 따옴표가 있어도 안전하다. 저장 후 캐시 무효화·재조회, 모달 자동 닫기.
+5. **자동 갱신 대응** — 20초·백그라운드 갱신이 화면을 다시 그려도 검색어와 커서를 보존한다.
+6. **문구** — "회원별 게임수·티어는 아래 **회원별 티어 현황**에서 확인하고 바로 고칠 수 있습니다."
+7. **`sw.js`** — `VERSION` `higher-v23-2026-11-29`.
+
+### 검증 (2026-11-29)
+
+- **모의 데이터 렌더(임시 QA 페이지)** — 미리보기 배포 `tierv23`에 `tierqa.html`(iframe QA 하니스, 배포본에는 미포함)을 함께 올려 19명 모의 데이터로 확인. 390×844: 통계 6칸이 3열 2행(`96px`씩), 가로 넘침 `docScrollW 375 = clientW 375`, 화면 밖으로 나간 요소 **0개**, 카드 19장 정상. 1200px: 표 7열, 넘침 0개(`table-wrap` 스크롤 폭 = 표시 폭 788).
+- **동작** — `T2` 칸 클릭 → 4명만 표시·칸 테두리 켜짐, 검색어 `나` 입력 → 1명(나예린)·입력칸 값·커서 유지. `수정` → 모달에서 게임수 46→50, 티어 T1→T2 후 `저장` → `api` 스텁으로 `tier_save {name:"강민준", games:50, tier:2}` 와 재조회 `tiers` 호출을 확인(실제 시트에는 쓰지 않았다), 모달이 닫히고 toast 표시.
+- **회원 뷰** `티어` 화면이 그대로 동작(카드 19장, 변경 없음)임을 같은 하니스에서 확인.
+- **배포** — 운영 `/`가 로컬 `index.html`과 같은 바이트(`4d64a014…`), GitHub Pages도 같은 바이트(v22 → v23 반영 확인).
+- **정리** — 미리보기 배포 2개(`0484ff7b`·`ba988f4b`, alias `tierv23`) 삭제 → `tierv23.higher-club.pages.dev` **404**. 운영진 `admin` 계정은 로그인하지 않았다(세션 삭제 방지).
+- **확인하지 못한 것** — 실제 운영진 계정으로 시트에 `tier_save` 를 써 보지는 않았다(실데이터 변경 방지). 백엔드 `actTierSave` 코드상 `name` 필수·`games`/`tier` 숫자만 반영이며, 화면은 그 규격대로 보낸다.
+- **스크린샷** — `work/higher-suggestion-webapp/screenshots/higher-v23-tier-admin-390.png`(첫 화면), `higher-v23-tier-admin-390-list.png`(목록), `higher-v23-tier-admin-390-filter.png`(T2 필터), `higher-v23-tier-admin-390-modal.png`(수정 모달), `higher-v23-tier-admin-desktop.png`(1200px 표). QA 하니스 원본: `work/higher-suggestion-webapp/qa/tier-admin-qa.html`.
 
 ## v22에 들어간 변경 (2026-11-29 17:34 · README 반영해 17:42 재배포) — 일반 회원용 회계 요약
 
