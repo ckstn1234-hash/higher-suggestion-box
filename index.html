@@ -407,7 +407,7 @@
   .hr-newc button:disabled{opacity:.55}
   .hr-empty{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   /* @회원 태그(멘션) */
-  .hr-tagbtn{border:1px solid var(--line);background:#fff;color:#2f6fed;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .hr-tagbtn{border:1px solid var(--line);background:#fff;color:#2f6fed;border-radius:8px;padding:4px 9px;font-size:11.5px;line-height:1.4;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
   .hr-tagbtn:active{background:#eef3ff}
   .hr-at{flex:none;width:34px;height:36px;border:1px solid var(--line);background:#fff;color:#2f6fed;border-radius:10px;font-weight:900;font-size:14px;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
   .hr-at:active{background:#eef3ff}
@@ -2479,7 +2479,7 @@ function hrComposerHTML(){
     (files.length ? '<div class="hr-thumbs">' + files.map((f, i) =>
       '<div class="hr-thumb"><img src="' + esc(f.url) + '" alt="선택한 사진"><button type="button" onclick="hrRemoveFile(' + i + ')" aria-label="사진 빼기">×</button></div>'
     ).join("") + '</div>' : "") +
-    '<div class="field" style="margin-top:11px"><div class="row spread" style="margin-bottom:6px"><label class="f" style="margin:0">글</label><button type="button" class="hr-tagbtn" onclick="hrMentionToggle(\'post\')">@ 태그</button></div>' +
+    '<div class="field" style="margin-top:11px"><div class="row spread" style="margin-bottom:8px"><label class="f" style="margin:0">글</label><button type="button" class="hr-tagbtn" onclick="hrMentionToggle(\'post\')">@ 태그</button></div>' +
       '<textarea class="hr-cap-input" id="hrCap" maxlength="2000" placeholder="오늘 정기전 어땠어요? (사진 없이 글만 올려도 됩니다)" oninput="hrInput(event,\'post\')">' + esc(S.data.hrCap || "") + '</textarea>' +
       '<div class="hr-ment-host" id="hrMentPost">' + ((S.data.hrMention && S.data.hrMention.field === "post") ? hrMentionPanelHTML("post", S.data.hrMention.query || "") : "") + '</div></div>' +
     '<p class="err" id="hrErr"></p>' +
