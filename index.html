@@ -231,6 +231,7 @@
   .switch{font-size:13px;color:var(--muted);margin-top:14px}
   .switch a{color:var(--blue);font-weight:700;cursor:pointer;text-decoration:none}
   .linkbtn{background:none;border:0;padding:2px 4px;color:var(--blue);font-weight:800;cursor:pointer;font-family:inherit;font-size:13px;text-decoration:underline}
+  a.tel{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
   .cmdbar{display:flex;gap:8px;min-width:0}
   .cmdbar input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;flex:1 1 auto;width:auto;min-width:0}
@@ -911,6 +912,28 @@ async function vMembers(){
   S.data.accounts = (acc && acc.items) || [];
   renderMembers();
 }
+/* 회원관리: 전화번호 터치 → 확인창 → tel: 발신 */
+function telDigits(phone){
+  const raw = String(phone === null || phone === undefined ? "" : phone).trim();
+  const d = raw.replace(/[^0-9]/g, "");
+  if(d.length < 7) return "";
+  return raw.charAt(0) === "+" ? "+" + d : d;
+}
+function phoneCell(m){
+  const d = telDigits(m && m.phone);
+  if(!d) return m && m.phone ? esc(m.phone) : "";
+  return '<a class="tel" href="tel:' + d + '" data-name="' + esc(m.name) + '" data-phone="' + esc(m.phone) + '" onclick="return askCall(event, this)" title="전화 걸기">📞 ' + esc(m.phone) + '</a>';
+}
+function askCall(ev, el){
+  const name = (el && el.getAttribute("data-name")) || "";
+  const phone = (el && el.getAttribute("data-phone")) || "";
+  const who = (name ? name + "님" : "이 번호") + (phone ? "(" + phone + ")" : "");
+  if(!confirm(who + "에게 전화를 걸까요?")){
+    if(ev && ev.preventDefault) ev.preventDefault();
+    return false;
+  }
+  return true; /* 확인 시 앵커의 tel: 이동(기본 동작)으로 전화 앱에 연결 */
+}
 function renderMembers(){
   const d = S.data.members;
   const ed = S.editingMember;
@@ -923,13 +946,13 @@ function renderMembers(){
         ? '<div class="mcards">' + d.items.map(m =>
             '<div class="mcard">' +
               '<div class="mc-top"><b>' + esc(m.name) + '</b><span class="tag">' + esc(m.position) + '</span>' + (m.active ? "" : '<span class="tag off">비활성</span>') + '</div>' +
-              '<div class="mc-sub">' + [m.birth ? "생년월일 " + esc(m.birth) : "", m.phone ? esc(m.phone) : "", m.joined ? "가입 " + esc(m.joined) : ""].filter(Boolean).join(" · ") + '</div>' +
+              '<div class="mc-sub">' + [m.birth ? "생년월일 " + esc(m.birth) : "", phoneCell(m), m.joined ? "가입 " + esc(m.joined) : ""].filter(Boolean).join(" · ") + '</div>' +
               '<div class="mc-foot"><span class="mc-fig">참석 ' + (m.attendance === null ? "-" : m.attendance) + ' · 평균 ' + r2(m.avg) + ' · 누적회비 ' + nfmt(m.dues) + '</span>' +
                 '<button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button></div>' +
             '</div>').join("") + '</div>'
         : '<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>이름</th><th>직책</th><th>성별</th><th>생년월일</th><th>전화번호</th><th>가입일</th><th>활성</th><th class="num">참석</th><th class="num">평균</th><th class="num">누적회비</th><th></th></tr></thead><tbody>' +
           d.items.map(m =>
-            '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position) + '</td><td>' + esc(m.gender) + '</td><td>' + esc(m.birth) + '</td><td>' + esc(m.phone) + '</td><td>' + esc(m.joined) + '</td><td>' + (m.active ? "예" : "아니오") + '</td><td class="num">' + (m.attendance === null ? "-" : m.attendance) + '</td><td class="num">' + r2(m.avg) + '</td><td class="num">' + nfmt(m.dues) + '</td>' +
+            '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position) + '</td><td>' + esc(m.gender) + '</td><td>' + esc(m.birth) + '</td><td>' + phoneCell(m) + '</td><td>' + esc(m.joined) + '</td><td>' + (m.active ? "예" : "아니오") + '</td><td class="num">' + (m.attendance === null ? "-" : m.attendance) + '</td><td class="num">' + r2(m.avg) + '</td><td class="num">' + nfmt(m.dues) + '</td>' +
             '<td><button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button></td></tr>'
           ).join("") +
           '</tbody></table></div>') +
