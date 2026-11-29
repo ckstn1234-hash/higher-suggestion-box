@@ -130,6 +130,7 @@
   .mcard .mc-top b{font-size:14.5px}
   .mcard .mc-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.55;word-break:keep-all}
   .mcard .mc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .acc-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
   .mcard .mc-fig{font-size:11.5px;color:#4b5563}
   @media(max-width:352px){
     .tcard .tc-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -919,17 +920,30 @@ function renderMembers(){
           ).join("") +
           '</tbody></table></div>') +
       '<h3 style="font-size:14.5px;margin:22px 0 6px">웹앱 계정 역할</h3>' +
-      '<p class="sub">가입한 계정의 역할을 일반 회원 ↔ 운영진으로 바꿉니다. (본인 계정은 바꿀 수 없습니다)</p>' +
-      '<div class="table-wrap"><table><thead><tr><th>아이디</th><th>역할</th><th>최근 로그인</th><th></th></tr></thead><tbody>' +
-      (S.data.accounts.length ? S.data.accounts.map(a =>
-        '<tr><td><b>' + esc(a.username) + '</b></td>' +
-        '<td><span class="badge-role ' + a.role + '">' + (a.role === "admin" ? "운영진" : "일반 회원") + '</span></td>' +
-        '<td>' + (a.last_sign_in_at ? ago(a.last_sign_in_at) : "-") + '</td>' +
-        '<td>' + ((S.profile && a.username === S.profile.username)
+      '<p class="sub">가입한 계정의 역할 변경·탈퇴. (본인 계정은 바꾸거나 탈퇴시킬 수 없습니다)</p>' +
+      (function(){
+        const isSelf = a => !!(S.profile && a.username === S.profile.username);
+        const btns = a => isSelf(a)
           ? '<span class="tag off">본인 계정</span>'
-          : '<button class="ghost sm" onclick="toggleRole(\'' + a.id + '\',\'' + a.role + '\')">' + (a.role === "admin" ? "일반 회원으로" : "운영진으로") + '</button>') + '</td></tr>'
-      ).join("") : '<tr><td colspan="4" class="empty">가입한 계정이 없습니다.</td></tr>') +
-      '</tbody></table></div>' +
+          : '<div class="acc-btns">' +
+              '<button class="ghost sm" onclick="toggleRole(\'' + a.id + '\',\'' + a.role + '\')">' + (a.role === "admin" ? "일반 회원으로" : "운영진으로") + '</button>' +
+              '<button class="ghost sm danger" onclick="deleteAccount(\'' + a.id + '\',\'' + esc(a.username) + '\')">탈퇴</button>' +
+            '</div>';
+        if(!S.data.accounts.length) return '<div class="card pad empty">가입한 계정이 없습니다.</div>';
+        if(isNarrow()) return '<div class="mcards">' + S.data.accounts.map(a =>
+          '<div class="mcard">' +
+            '<div class="mc-top"><b>' + esc(a.username) + '</b><span class="badge-role ' + a.role + '">' + (a.role === "admin" ? "운영진" : "일반 회원") + '</span></div>' +
+            '<div class="mc-sub">최근 로그인 ' + (a.last_sign_in_at ? ago(a.last_sign_in_at) : "-") + '</div>' +
+            '<div class="mc-foot"><span></span>' + btns(a) + '</div>' +
+          '</div>').join("") + '</div>';
+        return '<div class="table-wrap"><table><thead><tr><th>아이디</th><th>역할</th><th>최근 로그인</th><th></th></tr></thead><tbody>' +
+          S.data.accounts.map(a =>
+            '<tr><td><b>' + esc(a.username) + '</b></td>' +
+            '<td><span class="badge-role ' + a.role + '">' + (a.role === "admin" ? "운영진" : "일반 회원") + '</span></td>' +
+            '<td>' + (a.last_sign_in_at ? ago(a.last_sign_in_at) : "-") + '</td>' +
+            '<td>' + btns(a) + '</td></tr>'
+          ).join("") + '</tbody></table></div>';
+      })() +
     '</div>';
 }
 function memberForm(ed){
@@ -975,6 +989,26 @@ async function saveMember(row){
     await vMembers();
     toast("저장했습니다", r.name + " (" + (row ? "수정" : "추가") + ")");
   } catch(e){ err.textContent = e.message; }
+}
+async function deleteAccount(id, username){
+  if(!id || !username) return;
+  if(!confirm("정말 " + username + " 계정을 탈퇴시킬까요?\n삭제하면 복구할 수 없습니다.")) return;
+  try {
+    await rpc("admin_delete_account", { target_user_id: id });
+    S.data.accounts = (S.data.accounts || []).filter(x => x.id !== id);
+    renderMembers();
+    toast("계정을 탈퇴시켰습니다", username + " · 삭제 완료");
+  } catch(e){
+    const code = String(e.message || "").trim().toUpperCase();
+    const map = {
+      CANNOT_DELETE_SELF: "본인 계정은 탈퇴시킬 수 없습니다.",
+      LAST_ADMIN: "마지막 운영진 계정은 탈퇴시킬 수 없습니다.",
+      NOT_FOUND: "이미 삭제된 계정입니다.",
+      FORBIDDEN: "운영진만 할 수 있습니다.",
+      UNAUTHORIZED: "다시 로그인해 주세요."
+    };
+    toast("탈퇴시키지 못했습니다", map[code] || e.message, "bad");
+  }
 }
 async function toggleRole(id, current){
   const next = current === "admin" ? "member" : "admin";
