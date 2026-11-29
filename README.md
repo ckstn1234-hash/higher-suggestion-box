@@ -10,8 +10,8 @@
 | 역할 | 볼 수 있는 메뉴 |
 | --- | --- |
 | 비로그인 | 익명 건의 작성 (작성자 정보 저장 없음 · 실시간 알림(텔레그램)) |
-| 일반 회원 `member` | 회원 명단(이름·직책만), 점수관리(읽기), 티어(읽기), 익명 건의 |
-| 운영진 `admin` | 건의함 관리, 회원관리(전체 정보·웹앱 계정 역할), 회계장부(조회·명령어 입력), 미납회비, 점수 입력, 티어 관리·기준점수, 통계요약, 익명 건의 |
+| 일반 회원 `member` | 회원 명단(이름·직책만), 점수관리(읽기), 티어(읽기), HighRoll(글·댓글·좋아요·@태그), 익명 건의 |
+| 운영진 `admin` | 건의함 관리, 회원관리(전체 정보·웹앱 계정 역할), 회계장부(조회·명령어 입력), 미납회비, 점수 입력(기록 전 확인창), 티어 관리·기준점수, 통계요약, HighRoll, 익명 건의 |
 
 운영진 메뉴는 일반 회원 화면에서 **UI에 아예 그려지지 않고**, 같은 요청을 직접 보내도 Apps Script 백엔드가 `profiles.role` 을 확인해 403으로 막습니다.
 
@@ -26,6 +26,8 @@
 | Supabase `public.my_profile` / `admin_list_accounts` / `admin_set_role` | 역할 확인·계정 목록·역할 변경 RPC |
 | Supabase `public.submit_suggestion` | 익명 건의 제출 + 실시간 텔레그램 알림 |
 | Supabase `public.admin_suggestions` / `admin_suggestion_update` | 운영진 건의함 관리 RPC |
+| Supabase `highroll_posts` · `highroll_comments` · `highroll_likes` | HighRoll 게시판(사진·캡션·좋아요·댓글·@태그) |
+| Supabase `push_subscriptions` · `highroll_notifications` + Edge Function `send-highroll-push` | @태그 폰 알림(웹 푸시)과 인앱 🔔 알림함 (규격: `work/higher-suggestion-webapp/db/push_API.md`) |
 | Google Apps Script 웹앱 (`HIGHER 장부 웹앱 API`) | 스프레드시트 읽기/쓰기. 요청마다 Supabase 토큰 검증 후 역할 확인 |
 | 스프레드시트 `HIGHER볼링클럽 장부` | 실제 데이터 원본 (회원관리·회계장부·미납회비추적·점수관리·티어·통계요약) |
 
@@ -45,6 +47,18 @@
 ```
 
 카테고리는 `회비, 음료, 상금(상품), 회식, 운영비, 기타` 중에서 자동 선택되고, 없는 카테고리는 `기타`로 들어갑니다. 잔액(G열)은 시트 수식이 그대로 계산합니다.
+
+## HighRoll · @태그 알림
+
+- **글**: 사진 최대 4장(1600px JPEG로 줄여 업로드) + 캡션, 좋아요, 댓글, 본인 글 수정, 본인·운영진 삭제(Storage 사진 동시 정리), `@회원` 태그(명단 칩 + 본문 강조).
+- **🔔 알림함**(헤더): 로그인하면 안 읽은 개수를 `highroll_unread_count` RPC로 받아 빨간 숫자 배지로 보여 준다(HighRoll을 열 때·1분마다·앱으로 돌아올 때 갱신). 누르면 알림 목록이 열리고, 항목을 누르면 읽음 처리(`is_read=true`) 후 HighRoll의 해당 글로 이동해 잠깐 파란 테두리로 강조한다. `모두 읽음`도 지원.
+- **폰 푸시**: 알림함 위 `이 기기에서 알림 받기`를 누르면(사용자 터치 안에서) 브라우저 권한 요청 → `pushManager.subscribe(VAPID)` → `push_subscriptions` 저장. 끄기는 구독 해지 + 행 삭제. iOS는 **홈 화면에 추가한 앱**에서만 동작하므로 안내 문구를 따로 보여 준다.
+- **발송**: 글·댓글·글 수정이 저장되면 본문에서 `@이름`(명단 기준)을 뽑아 `POST /functions/v1/send-highroll-push`를 호출한다. 알림 호출이 실패해도 글·댓글 등록은 성공으로 둔다.
+- **알림 클릭**: 서비스 워커(`sw.js` v15)가 `notificationclick`에서 `?hrpost=<글 id>#highroll`로 열어 해당 글로 바로 이동한다.
+
+## 점수 기록 확인창
+
+운영진 `점수` 탭에서 **점수 기록**을 누르면 저장 전에 확인창이 뜬다 — 날짜, 행사명, 회원명, 게임 1~4 점수, 합계·평균을 보여 주고 **확인**을 눌렀을 때만 시트에 기록한다(취소하면 아무것도 저장되지 않음). 회원명은 시트 `점수관리` C열의 데이터 확인 규칙에 맞는 이름(명단)이어야 저장된다.
 
 ## Apps Script
 
