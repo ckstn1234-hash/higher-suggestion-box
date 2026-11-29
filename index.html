@@ -236,6 +236,79 @@
   .cmdbar{display:flex;gap:8px;min-width:0}
   .cmdbar input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;flex:1 1 auto;width:auto;min-width:0}
   .cmdbar button{flex:none;border-radius:11px;padding:0 16px;font-weight:800;font-size:13.5px;border:0;background:var(--navy);color:#fff;cursor:pointer;font-family:inherit}
+  .cmdbar button:disabled{opacity:.6;cursor:default}
+  /* 여러 건 빠른 입력: 여러 줄 textarea(모바일에서 3줄 정도 보이게) */
+  .cmdbar.multi{align-items:stretch}
+  .cmdbar textarea{
+    flex:1 1 auto;width:auto;min-width:0;height:96px;min-height:96px;max-height:300px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;line-height:1.55;
+    padding:10px 12px;border-radius:11px;resize:vertical;
+  }
+  .cmdbar.multi button{min-height:96px;padding:0 14px}
+
+  /* 회계장부 직접 입력: 항목 여러 개 추가·삭제 */
+  .acc-rows{display:flex;flex-direction:column;gap:9px}
+  .acc-row{border:1px solid var(--line);border-radius:13px;padding:11px;background:#fff}
+  .acc-row .ar-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .acc-row .ar-head b{font-size:12.5px;color:#374151}
+  .acc-row .ar-head .ar-del{margin-left:auto}
+  .acc-row .ar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .acc-row .ar-grid .field{margin:0}
+  .acc-row .ar-grid .wide{grid-column:1 / -1}
+  @media(min-width:700px){
+    .acc-row .ar-grid{
+      grid-template-columns:126px 86px 108px minmax(0,.9fr) minmax(0,1.25fr) 112px;
+      grid-template-areas:"date type cat member desc amount";
+    }
+    .acc-row .ar-date{grid-area:date}
+    .acc-row .ar-type{grid-area:type}
+    .acc-row .ar-cat{grid-area:cat}
+    .acc-row .ar-member{grid-area:member}
+    .acc-row .ar-desc{grid-area:desc}
+    .acc-row .ar-amount{grid-area:amount}
+    .acc-row .ar-grid .wide{grid-column:auto}
+  }
+
+  /* 회계장부 목록 선택 삭제 */
+  .acc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+  .acc-actions .sel{font-size:12.5px;color:#4b5563;font-weight:800}
+  .acc-actions .spacer{flex:1 1 auto}
+  button.delsel{border:1.5px solid #f3d3d3;background:#fff;color:var(--red);border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  button.delsel:disabled{color:#9ca3af;border-color:var(--line);background:#f9fafb;cursor:default}
+  .acc-table input[type=checkbox],.acc-card input[type=checkbox]{width:18px;height:18px;min-width:0;margin:0;padding:0;accent-color:var(--red);flex:none}
+  th.acc-chk,td.acc-chk{width:32px;padding-right:0;padding-left:6px}
+  tr.on td{background:#fff6f6}
+  .acc-cards{display:none;flex-direction:column;gap:8px}
+  .acc-card{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px}
+  .acc-card.on{border-color:#f0b4b4;background:#fff6f6}
+  .acc-card .acc-cbody{flex:1;min-width:0}
+  .acc-card .acc-ctop{display:flex;align-items:baseline;gap:8px}
+  .acc-card .acc-ctop b{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .acc-card .acc-camt{font-size:13.5px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .acc-card .acc-camt.in{color:#0b7a52}
+  .acc-card .acc-camt.out{color:#b91c1c}
+  .acc-card .acc-cmeta{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  @media(max-width:640px){
+    .acc-table{display:none}
+    .acc-cards{display:flex}
+  }
+
+  /* 확인 모달 내부(내역 요약) */
+  .m-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
+  .m-sum > div{background:#f7f8fc;border:1px solid var(--line);border-radius:11px;padding:8px 6px;text-align:center;min-width:0}
+  .m-sum span{display:block;font-size:10.5px;color:var(--muted)}
+  .m-sum b{font-size:12.5px;font-variant-numeric:tabular-nums;word-break:keep-all}
+  .modal-list{max-height:42vh;overflow:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+  .m-list{display:flex;flex-direction:column;gap:7px}
+  .m-item{display:flex;gap:8px;border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+  .m-item .m-no{width:18px;flex:none;font-size:12px;font-weight:800;color:var(--muted);padding-top:1px}
+  .m-item .m-main{min-width:0;flex:1}
+  .m-item .m-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .m-item .m-cat{font-size:12px;color:#4b5563}
+  .m-item .m-who{font-size:12px;color:#374151;font-weight:700}
+  .m-item .m-amt{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .m-item .m-desc{font-size:12.5px;color:#1f2937;margin-top:2px;word-break:break-all}
+  .m-item .m-date{font-size:11px;color:var(--muted);margin-top:1px}
   .kbd{display:inline-block;font-family:ui-monospace,Menlo,monospace;background:#eef2ff;color:#3b4f8f;border-radius:6px;padding:1px 6px;font-size:12px}
   .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#4b5563}
   .legend span{display:inline-flex;align-items:center;gap:5px}
@@ -1068,51 +1141,215 @@ async function toggleRole(id, current){
 }
 
 /* ────────── 8. 회계장부 (운영진) ────────── */
+const ACC_CATS = ["회비", "음료", "상금(상품)", "회식", "운영비"];
+
+function blankAccRow(){
+  return { date: todayISO(), type: "수입", category: "회비", member: "", desc: "", amount: "" };
+}
+function accRows(){
+  if(!Array.isArray(S.data.accRows) || !S.data.accRows.length) S.data.accRows = [blankAccRow()];
+  return S.data.accRows;
+}
+function accTypeTag(t){
+  return t === "수입" ? '<span class="tag income">수입</span>' : t === "지출" ? '<span class="tag expense">지출</span>' : "-";
+}
+function accTotals(items){
+  const t = { inc: 0, exp: 0, incN: 0, expN: 0 };
+  items.forEach(it => {
+    const n = Number(it.amount || 0);
+    if(it.type === "지출"){ t.exp += n; t.expN++; } else { t.inc += n; t.incN++; }
+  });
+  t.net = t.inc - t.exp;
+  return t;
+}
+function accSavedLine(items){
+  const t = accTotals(items);
+  return "수입 " + t.incN + "건 " + nfmt(t.inc) + "원 · 지출 " + t.expN + "건 " + nfmt(t.exp) + "원";
+}
+
+/* 입력 전 확인 모달(시트 공통 모달 재사용) — 확인 true / 취소 false */
+function accConfirm(html, title, okText, note){
+  return new Promise(resolve => {
+    let settled = false;
+    const done = v => { if(settled) return; settled = true; $("modal").onclick = null; closeModal(); resolve(v); };
+    openModal(
+      '<h3>' + esc(title) + '</h3>' +
+      (note ? '<p>' + esc(note) + '</p>' : "") +
+      html +
+      '<div class="row" style="gap:8px;margin-top:14px">' +
+        '<button class="ghost grow" type="button" id="mCancel" style="padding:12px">취소</button>' +
+        '<button class="primary grow" type="button" id="mOk">' + esc(okText) + '</button>' +
+      '</div>'
+    );
+    $("mCancel").onclick = () => done(false);
+    $("mOk").onclick = () => done(true);
+    // 바깥을 눌러 닫혀도 취소로 처리해 확인 대기가 풀리게 한다
+    $("modal").onclick = e => { if(e.target === $("modal")) done(false); };
+  });
+}
+/* 확인창에 들어갈 내역 요약: 합계 + 1. 구분/회원/내역/금액 ... */
+function accSummaryHTML(items, opts){
+  opts = opts || {};
+  const list = items.map((it, idx) =>
+    '<div class="m-item">' +
+      '<div class="m-no">' + (idx + 1) + '</div>' +
+      '<div class="m-main">' +
+        '<div class="m-top">' + accTypeTag(it.type) +
+          '<span class="m-cat">' + esc(it.category || "-") + '</span>' +
+          (it.member ? '<span class="m-who">' + esc(it.member) + '</span>' : "") +
+          '<b class="m-amt">' + (it.type === "지출" ? "-" : "+") + nfmt(it.amount) + '원</b>' +
+        '</div>' +
+        '<div class="m-desc">' + esc(it.desc || it.category || "") + '</div>' +
+        ((opts.dates && it.date) ? '<div class="m-date">' + esc(it.date) + '</div>' : "") +
+      '</div>' +
+    '</div>'
+  ).join("");
+  let sum = "";
+  if(opts.sum !== false){
+    const t = accTotals(items);
+    sum = '<div class="m-sum">' +
+      '<div><span>수입 ' + t.incN + '건</span><b>' + nfmt(t.inc) + '원</b></div>' +
+      '<div><span>지출 ' + t.expN + '건</span><b>' + nfmt(t.exp) + '원</b></div>' +
+      '<div><span>차액</span><b>' + (t.net < 0 ? "-" : "+") + nfmt(Math.abs(t.net)) + '원</b></div>' +
+    '</div>';
+  }
+  return sum + '<div class="modal-list m-list">' + list + '</div>';
+}
+
 async function vAccounting(){
   const d = await api("accounting");
   S.data.accounting = d;
+  S.data.accSel = {};   // 화면을 다시 그리면 이전 선택(행 번호)은 버린다 — 내용이 바뀐 행을 잘못 지우지 않도록
   const form = S.data.accForm || (S.data.accForm = { open: false });
+  const draft = S.data.quickDraft || "";
+  S.data.quickDraft = "";
   $("app").innerHTML =
     '<div class="card pad">' +
       '<div class="row spread"><h2 class="sec">회계장부</h2><button class="ghost sm" onclick="loadAccounting()">새로고침</button></div>' +
-      '<p class="sub">명령어로 바로 기록하거나 아래 입력 폼을 쓰세요. 시트 <b>회계장부</b>에 즉시 반영됩니다.</p>' +
-      '<label class="f">빠른 입력</label>' +
-      '<div class="cmdbar"><input type="text" id="cmd" placeholder="/회비 홍길동 10000" onkeydown="if(event.key===\'Enter\')runQuick()"><button onclick="runQuick()">입력</button></div>' +
-      '<p class="hint"><span class="kbd">/회비 이름 금액</span> · <span class="kbd">/지출 내역 금액</span> · <span class="kbd">/수입 내역 금액</span> 예) <span class="kbd">/회비 홍길동 10000</span>, <span class="kbd">/지출 운영비 10000</span></p>' +
-      '<div class="row" style="margin:12px 0 4px"><button class="ghost sm" onclick="toggleAccForm()">' + (form.open ? "입력 폼 닫기" : "＋ 직접 입력 폼 열기") + '</button></div>' +
+      '<p class="sub">한 줄에 한 건씩 적으면 여러 건을 한 번에 기록합니다. 시트 <b>회계장부</b>에 즉시 반영됩니다.</p>' +
+      '<label class="f" for="cmd">빠른 입력 <span style="font-weight:600;color:var(--muted)">· 여러 건 동시 입력</span></label>' +
+      '<div class="cmdbar multi"><textarea id="cmd" rows="3" spellcheck="false" placeholder="/회비 홍길동 10000&#10;/지출 레인비 50000&#10;/수입 찬조 30000">' + esc(draft) + '</textarea><button id="cmdBtn" type="button" onclick="runQuick()">입력</button></div>' +
+      '<p class="err" id="cmdErr"></p>' +
+      '<p class="hint"><span class="kbd">/회비 이름 금액</span> · <span class="kbd">/지출 내역 금액</span> · <span class="kbd">/수입 내역 금액</span> 예) <span class="kbd">/회비 홍길동 10000</span>, <span class="kbd">/지출 운영비 10000</span> — 빈 줄은 건너뛰고, 잘못된 줄이 있으면 몇 번째 줄인지 알려 드립니다.</p>' +
+      '<div class="row" style="margin:12px 0 4px"><button class="ghost sm" type="button" onclick="toggleAccForm()">' + (form.open ? "입력 폼 닫기" : "＋ 직접 입력 폼 열기") + '</button></div>' +
       (form.open ? accForm() : "") +
       '<div class="stats" style="margin-top:14px">' +
         '<div class="stat"><b>' + nfmt(d.income) + '</b><span>총 수입</span></div>' +
         '<div class="stat"><b>' + nfmt(d.expense) + '</b><span>총 지출</span></div>' +
         '<div class="stat"><b>' + nfmt(d.balance) + '</b><span>현재 잔액</span></div>' +
       '</div>' +
-      '<div class="table-wrap" style="max-height:520px;overflow:auto"><table><thead><tr><th>날짜</th><th>내역</th><th>회원</th><th>구분</th><th>카테고리</th><th class="num">금액</th><th class="num">잔액</th></tr></thead><tbody>' +
-      (d.items.length ? d.items.map(i =>
-        '<tr><td>' + esc(i.date) + '</td><td>' + esc(i.desc) + '</td><td>' + esc(i.member || "-") + '</td>' +
-        '<td>' + (i.type === "수입" ? '<span class="tag income">수입</span>' : i.type === "지출" ? '<span class="tag expense">지출</span>' : "-") + '</td>' +
-        '<td>' + esc(i.category || "-") + '</td><td class="num">' + nfmt(i.amount) + '</td><td class="num">' + nfmt(i.balance) + '</td></tr>'
-      ).join("") : '<tr><td colspan="7" class="empty">거래 내역이 없습니다.</td></tr>') +
-      '</tbody></table></div>' +
+      '<div class="acc-actions">' +
+        '<span class="sel" id="accSelCount">선택 없음</span>' +
+        '<span class="spacer"></span>' +
+        '<button class="delsel" id="accDelBtn" type="button" disabled onclick="deleteSelectedAcc()">선택 삭제 (0건)</button>' +
+      '</div>' +
+      accListHTML(d.items || []) +
     '</div>';
+  syncAccPickUI();
+}
+
+function accListHTML(items){
+  if(!items.length) return '<div class="card pad empty">거래 내역이 없습니다.</div>';
+  const sel = S.data.accSel || {};
+  const rows = items.map(i => {
+    const on = !!sel[i.row];
+    return '<tr' + (on ? ' class="on"' : '') + '>' +
+      '<td class="acc-chk"><input type="checkbox" class="acc-pick" data-row="' + i.row + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(i.desc) + ' 선택" onchange="toggleAccPick(this)"></td>' +
+      '<td>' + esc(i.date) + '</td><td>' + esc(i.desc) + '</td><td>' + esc(i.member || "-") + '</td>' +
+      '<td>' + accTypeTag(i.type) + '</td>' +
+      '<td>' + esc(i.category || "-") + '</td><td class="num">' + nfmt(i.amount) + '</td><td class="num">' + nfmt(i.balance) + '</td></tr>';
+  }).join("");
+  const cards = items.map(i => {
+    const on = !!sel[i.row];
+    return '<label class="acc-card' + (on ? ' on' : '') + '">' +
+      '<input type="checkbox" class="acc-pick" data-row="' + i.row + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(i.desc) + ' 선택" onchange="toggleAccPick(this)">' +
+      '<div class="acc-cbody">' +
+        '<div class="acc-ctop"><b>' + esc(i.desc) + '</b><span class="acc-camt ' + (i.type === "지출" ? "out" : "in") + '">' + (i.type === "지출" ? "-" : "+") + nfmt(i.amount) + '원</span></div>' +
+        '<div class="acc-cmeta"><span>' + esc(i.date) + '</span>' + accTypeTag(i.type) +
+          (i.category ? '<span>· ' + esc(i.category) + '</span>' : "") +
+          (i.member ? '<span>· ' + esc(i.member) + '</span>' : "") +
+          '<span>· 잔액 ' + nfmt(i.balance) + '원</span></div>' +
+      '</div></label>';
+  }).join("");
+  return '<div class="table-wrap acc-table" style="max-height:520px;overflow:auto"><table>' +
+      '<thead><tr><th class="acc-chk"><input type="checkbox" class="acc-all" aria-label="전체 선택" onchange="toggleAccAll(this)"></th>' +
+      '<th>날짜</th><th>내역</th><th>회원</th><th>구분</th><th>카테고리</th><th class="num">금액</th><th class="num">잔액</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>' +
+    '<div class="acc-cards">' + cards + '</div>';
+}
+
+function accRowHTML(r, i){
+  const multi = accRows().length > 1;
+  return '<div class="acc-row" data-i="' + i + '">' +
+    '<div class="ar-head"><b>항목 ' + (i + 1) + '</b>' +
+      (multi ? '<button class="ghost sm danger ar-del" type="button" onclick="removeAccRow(' + i + ')" aria-label="' + (i + 1) + '번째 항목 삭제">삭제</button>' : "") +
+    '</div>' +
+    '<div class="ar-grid">' +
+      '<div class="field ar-date"><label class="f">날짜</label><input type="date" data-k="date" value="' + esc(r.date || todayISO()) + '"></div>' +
+      '<div class="field ar-type"><label class="f">구분</label><select data-k="type">' + ["수입", "지출"].map(t => '<option' + (r.type === t ? " selected" : "") + '>' + t + '</option>').join("") + '</select></div>' +
+      '<div class="field ar-cat"><label class="f">세부유형</label><select data-k="category">' + ACC_CATS.map(c => '<option' + (r.category === c ? " selected" : "") + '>' + c + '</option>').join("") + '</select></div>' +
+      '<div class="field ar-amount"><label class="f">금액</label><input type="number" inputmode="numeric" data-k="amount" placeholder="10000" value="' + esc(r.amount) + '"></div>' +
+      '<div class="field ar-member wide"><label class="f">회원 (선택)</label><input type="text" data-k="member" placeholder="홍길동" value="' + esc(r.member) + '"></div>' +
+      '<div class="field ar-desc wide"><label class="f">내역</label><input type="text" data-k="desc" placeholder="홍길동 회비" value="' + esc(r.desc) + '"></div>' +
+    '</div></div>';
 }
 function accForm(){
-  const cats = ["회비", "음료", "상금(상품)", "회식", "운영비"];
-  return '<div class="card pad" style="background:#fbfcff;border-color:#cdd9f4">' +
-    '<div class="grid2">' +
-      '<div class="field"><label class="f">날짜</label><input type="date" id="aDate" value="' + todayISO() + '"></div>' +
-      '<div class="field"><label class="f">구분</label><select id="aType"><option>수입</option><option>지출</option></select></div>' +
-      '<div class="field"><label class="f">카테고리</label><select id="aCat">' + cats.map(c => '<option>' + c + '</option>').join("") + '</select></div>' +
-      '<div class="field"><label class="f">금액</label><input type="number" id="aAmount" inputmode="numeric" placeholder="10000"></div>' +
-      '<div class="field"><label class="f">회원명 (선택)</label><input type="text" id="aMember" placeholder="홍길동"></div>' +
-      '<div class="field"><label class="f">내역</label><input type="text" id="aDesc" placeholder="홍길동 회비"></div>' +
-    '</div>' +
-    '<div class="field"><label class="f">비고</label><input type="text" id="aNote"></div>' +
+  const rows = accRows();
+  return '<div class="card pad" id="accFormBox" style="background:#fbfcff;border-color:#cdd9f4">' +
+    '<div class="row spread" style="margin-bottom:10px"><b style="font-size:13.5px">직접 입력</b><span class="hint" id="accRowCount">' + rows.length + '건</span></div>' +
+    '<div class="acc-rows" id="accRows">' + rows.map(accRowHTML).join("") + '</div>' +
+    '<div class="row" style="margin:10px 0 12px"><button class="ghost sm" type="button" onclick="addAccRow()">＋ 항목 추가</button><span class="hint">1건만 입력해도 됩니다.</span></div>' +
+    '<div class="field"><label class="f">비고 (선택)</label><input type="text" id="aNote" value="' + esc(S.data.accNote || "") + '" placeholder="모든 항목에 함께 저장됩니다"></div>' +
     '<p class="err" id="aErr"></p>' +
-    '<button class="primary" onclick="submitAcc()">장부에 기록</button>' +
+    '<button class="primary" id="accSubmit" type="button" onclick="submitAcc()">' + (rows.length > 1 ? "일괄 입력 (" + rows.length + "건)" : "장부에 기록") + '</button>' +
   '</div>';
 }
-function toggleAccForm(){ S.data.accForm.open = !S.data.accForm.open; vAccounting().catch(e => toast("불러오지 못했습니다", e.message, "bad")); }
+function syncAccRows(){
+  const box = $("accRows"); if(!box) return;
+  const rows = accRows();
+  Array.prototype.forEach.call(box.querySelectorAll(".acc-row"), el => {
+    const i = Number(el.getAttribute("data-i"));
+    if(!rows[i]) return;
+    Array.prototype.forEach.call(el.querySelectorAll("[data-k]"), inp => {
+      rows[i][inp.getAttribute("data-k")] = inp.value;
+    });
+  });
+  const note = $("aNote"); if(note) S.data.accNote = note.value;
+}
+function renderAccRows(){
+  const rows = accRows();
+  const box = $("accRows"); if(!box) return;
+  box.innerHTML = rows.map(accRowHTML).join("");
+  const cnt = $("accRowCount"); if(cnt) cnt.textContent = rows.length + "건";
+  const btn = $("accSubmit"); if(btn) btn.textContent = rows.length > 1 ? "일괄 입력 (" + rows.length + "건)" : "장부에 기록";
+  const err = $("aErr"); if(err) err.textContent = "";
+}
+function addAccRow(){
+  syncAccRows();
+  const rows = accRows();
+  const prev = rows[rows.length - 1] || blankAccRow();
+  const next = blankAccRow();
+  next.date = prev.date || todayISO();
+  next.type = prev.type === "지출" ? "지출" : "수입";
+  next.category = prev.category || "회비";
+  rows.push(next);
+  renderAccRows();
+}
+function removeAccRow(i){
+  syncAccRows();
+  const rows = accRows();
+  if(rows.length <= 1) return;
+  rows.splice(i, 1);
+  renderAccRows();
+}
+function toggleAccForm(){
+  const form = S.data.accForm || (S.data.accForm = { open: false });
+  if(form.open) syncAccRows();
+  form.open = !form.open;
+  vAccounting().catch(e => toast("불러오지 못했습니다", e.message, "bad"));
+}
 async function loadAccounting(){ try { await vAccounting(); toast("불러왔습니다"); } catch(e){ toast("불러오지 못했습니다", e.message, "bad"); } }
+
 /* 빠른 입력: 서버(parseQuick_)와 같은 규칙으로 먼저 해석해 확인창에 보여 준다 */
 function parseQuickLocal(text){
   const raw = String(text || "").trim();
@@ -1129,57 +1366,205 @@ function parseQuickLocal(text){
   if(!amount) return { ok: false, error: "금액이 0원입니다. 금액을 확인해 주세요." };
   const rest = parts.slice(0, amountIdx).concat(parts.slice(amountIdx + 1));
   const joined = rest.join(" ").trim();
-  const cats = ["회비", "음료", "상금(상품)", "회식", "운영비"];
   if(cmd === "회비"){
     if(!joined) return { ok: false, error: "이름을 넣어 주세요. 예) /회비 홍길동 10000" };
     return { ok: true, type: "수입", category: "회비", member: joined, desc: joined + " 회비", amount: amount };
   }
   if(cmd === "지출"){
-    const cat = cats.indexOf(rest[0]) >= 0 ? rest[0] : (rest[0] === "상금" ? "상금(상품)" : "운영비");
+    const cat = ACC_CATS.indexOf(rest[0]) >= 0 ? rest[0] : (rest[0] === "상금" ? "상금(상품)" : "운영비");
     return { ok: true, type: "지출", category: cat, member: "", desc: joined || cat, amount: amount };
   }
   if(cmd === "수입"){
-    const cat2 = cats.indexOf(rest[0]) >= 0 ? rest[0] : "운영비";
+    const cat2 = ACC_CATS.indexOf(rest[0]) >= 0 ? rest[0] : "운영비";
     return { ok: true, type: "수입", category: cat2, member: "", desc: joined || cat2, amount: amount };
   }
   return { ok: false, error: "명령어는 /회비 · /지출 · /수입 중 하나로 시작해 주세요." };
 }
-function quickSummary(p){
-  return "구분: " + p.type + " · " + p.category + "\n" +
-    "내역: " + p.desc + "\n" +
-    (p.member ? "회원: " + p.member + "\n" : "") +
-    "금액: " + nfmt(p.amount) + "원";
+/* 여러 줄 입력을 줄 단위로 해석한다. 빈 줄은 건너뛰고, 잘못된 줄은 줄 번호와 함께 돌려준다. */
+function parseQuickLines(text){
+  const lines = String(text || "").split(/\r?\n/);
+  const items = [], errors = [];
+  lines.forEach((ln, idx) => {
+    const t = ln.trim();
+    if(!t) return;
+    const p = parseQuickLocal(t);
+    if(p.ok) items.push({ lineNo: idx + 1, line: t, type: p.type, category: p.category, member: p.member, desc: p.desc, amount: p.amount });
+    else errors.push({ lineNo: idx + 1, line: t, error: p.error });
+  });
+  if(!items.length && !errors.length) return { ok: false, error: "입력 내용이 비어 있습니다. 예) /회비 홍길동 10000" };
+  if(errors.length){
+    let msg = errors[0].lineNo + "번째 줄: " + errors[0].error;
+    if(errors.length > 1) msg += " (그 밖에 " + errors.slice(1).map(e => e.lineNo + "번째 줄").join(", ") + "도 확인해 주세요)";
+    return { ok: false, error: msg, errors: errors };
+  }
+  return { ok: true, items: items };
 }
 async function runQuick(){
-  const el = $("cmd"); const text = el.value.trim();
-  if(!text) return;
-  const p = parseQuickLocal(text);
-  if(!p.ok){ toast("입력 내용을 확인해 주세요", p.error, "bad"); return; }
-  if(!confirm("정말 아래 내용으로 입력할까요?\n\n" + quickSummary(p))) return;
-  try {
-    const r = await api("quick_entry", { text: text });
-    el.value = "";
+  const el = $("cmd"); if(!el) return;
+  const errEl = $("cmdErr"); if(errEl) errEl.textContent = "";
+  if(S.data.accForm && S.data.accForm.open) syncAccRows();
+  const parsed = parseQuickLines(el.value);
+  if(!parsed.ok){
+    if(errEl) errEl.textContent = parsed.error;
+    toast("입력 내용을 확인해 주세요", parsed.error, "bad");
+    return;
+  }
+  const items = parsed.items;
+  const ok = await accConfirm(
+    accSummaryHTML(items, { dates: false }),
+    "정말 아래 " + items.length + "건을 입력할까요?",
+    items.length + "건 입력",
+    "확인하면 시트 '회계장부'에 바로 기록됩니다."
+  );
+  if(!ok) return;
+  const btn = $("cmdBtn");
+  if(btn) btn.disabled = true;
+  el.readOnly = true;
+  let saved = 0, firstErr = null;
+  for(let i = 0; i < items.length; i++){
+    if(btn) btn.textContent = "입력 중 " + (i + 1) + "/" + items.length;
+    try { await api("quick_entry", { text: items[i].line }); saved++; }
+    catch(e){ firstErr = e; break; }
+  }
+  if(saved === items.length){
+    S.data.quickDraft = "";
     await vAccounting();
-    toast("장부에 기록했습니다", r.type + " · " + r.desc + " · " + nfmt(r.amount) + "원 (" + r.row + "행)");
-  } catch(e){ toast("기록하지 못했습니다", e.message, "bad"); }
+    toast(items.length + "건을 장부에 기록했습니다", accSavedLine(items));
+  } else {
+    S.data.quickDraft = items.slice(saved).map(it => it.line).join("\n");
+    await vAccounting();
+    toast(saved ? "일부만 기록했습니다" : "기록하지 못했습니다", (saved ? saved + "건 저장 · " : "") + (items.length - saved) + "건 실패: " + (firstErr ? firstErr.message : ""), "bad");
+  }
 }
 async function submitAcc(){
+  syncAccRows();
   const err = $("aErr");
-  const body = {
-    date: $("aDate").value,
-    type: $("aType").value,
-    category: $("aCat").value,
-    member: $("aMember").value.trim(),
-    desc: $("aDesc").value.trim(),
-    amount: Number($("aAmount").value || 0),
-    note: $("aNote").value.trim()
-  };
-  if(!body.amount){ err.textContent = "금액을 입력해 주세요."; return; }
-  try {
-    const r = await api("accounting_add", body);
+  const rows = accRows();
+  const picked = [];
+  rows.forEach((r, i) => {
+    const has = String(r.amount || "").trim() !== "" || String(r.desc || "").trim() !== "" || String(r.member || "").trim() !== "";
+    if(has) picked.push({ no: i + 1, row: r });
+  });
+  if(!picked.length){ err.textContent = "입력할 내용이 없습니다. 금액과 내역을 채워 주세요."; return; }
+  const items = [];
+  for(let k = 0; k < picked.length; k++){
+    const no = picked[k].no, r = picked[k].row;
+    if(!r.date || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)){ err.textContent = no + "번째 항목의 날짜를 확인해 주세요."; return; }
+    const amount = Number(String(r.amount || "").replace(/[^0-9.]/g, ""));
+    if(!amount || amount <= 0){ err.textContent = no + "번째 항목의 금액을 입력해 주세요."; return; }
+    items.push({
+      date: r.date,
+      type: r.type === "지출" ? "지출" : "수입",
+      category: r.category,
+      member: String(r.member || "").trim(),
+      desc: String(r.desc || "").trim(),
+      amount: amount,
+      note: String(S.data.accNote || "").trim()
+    });
+  }
+  const ok = await accConfirm(
+    accSummaryHTML(items, { dates: true }),
+    "정말 " + items.length + "건을 입력할까요?",
+    items.length > 1 ? items.length + "건 입력" : "입력",
+    "확인하면 시트 '회계장부'에 바로 기록됩니다."
+  );
+  if(!ok) return;
+  const btn = $("accSubmit");
+  if(btn) btn.disabled = true;
+  let saved = 0, firstErr = null;
+  for(let i = 0; i < items.length; i++){
+    if(btn) btn.textContent = "입력 중 " + (i + 1) + "/" + items.length;
+    try { await api("accounting_add", items[i]); saved++; }
+    catch(e){ firstErr = e; break; }
+  }
+  if(saved === items.length){
+    S.data.accRows = [blankAccRow()];
+    S.data.accNote = "";
     await vAccounting();
-    toast("장부에 기록했습니다", r.type + " · " + r.desc + " · " + nfmt(r.amount) + "원 (" + r.row + "행)");
-  } catch(e){ err.textContent = e.message; }
+    toast(items.length + "건을 장부에 기록했습니다", accSavedLine(items));
+  } else {
+    S.data.accRows = items.slice(saved).map(it => ({ date: it.date, type: it.type, category: it.category, member: it.member, desc: it.desc, amount: String(it.amount) }));
+    if(!S.data.accRows.length) S.data.accRows = [blankAccRow()];
+    await vAccounting();
+    toast(saved ? "일부만 기록했습니다" : "기록하지 못했습니다", (saved ? saved + "건 저장 · " : "") + (items.length - saved) + "건 실패: " + (firstErr ? firstErr.message : ""), "bad");
+  }
+}
+
+/* ── 선택 삭제 ── */
+function accSelSet(){ if(!S.data.accSel) S.data.accSel = {}; return S.data.accSel; }
+function accPageItems(){ return (S.data.accounting && S.data.accounting.items) || []; }
+function toggleAccPick(el){
+  const row = el.getAttribute("data-row");
+  const set = accSelSet();
+  if(el.checked) set[row] = true; else delete set[row];
+  syncAccPickUI();
+}
+function toggleAccAll(el){
+  const set = accSelSet();
+  if(el.checked) accPageItems().forEach(i => { set[i.row] = true; });
+  else Object.keys(set).forEach(k => { delete set[k]; });
+  syncAccPickUI();
+}
+function syncAccPickUI(){
+  const set = accSelSet();
+  const total = accPageItems().length;
+  Array.prototype.forEach.call(document.querySelectorAll(".acc-pick"), el => {
+    const on = !!set[el.getAttribute("data-row")];
+    el.checked = on;
+    const host = el.closest("tr") || el.closest(".acc-card");
+    if(host) host.classList.toggle("on", on);
+  });
+  const n = Object.keys(set).length;
+  Array.prototype.forEach.call(document.querySelectorAll(".acc-all"), a => {
+    a.checked = n > 0 && n === total;
+    a.indeterminate = n > 0 && n < total;
+  });
+  const cnt = $("accSelCount"); if(cnt) cnt.textContent = n ? "선택 " + n + "건" : "선택 없음";
+  const btn = $("accDelBtn");
+  if(btn){ btn.disabled = n === 0; btn.textContent = "선택 삭제 (" + n + "건)"; }
+}
+async function deleteSelectedAcc(){
+  const set = accSelSet();
+  const picks = accPageItems().filter(i => set[i.row]);
+  if(!picks.length) return;
+  let fresh = null;
+  try { fresh = await api("accounting"); }
+  catch(e){ toast("장부를 확인하지 못했습니다", e.message, "bad"); return; }
+  const byRow = {};
+  (fresh.items || []).forEach(i => { byRow[i.row] = i; });
+  const stale = picks.filter(p => {
+    const f = byRow[p.row];
+    if(!f) return true;
+    return String(f.date) !== String(p.date) || String(f.desc) !== String(p.desc) || Number(f.amount || 0) !== Number(p.amount || 0);
+  });
+  if(stale.length){
+    S.data.accSel = {};
+    S.data.accounting = fresh;
+    await vAccounting();
+    toast("장부 내용이 바뀌었습니다", "새로고침했으니 삭제할 항목을 다시 선택해 주세요.", "bad");
+    return;
+  }
+  const ok = await accConfirm(
+    accSummaryHTML(picks, { dates: true, sum: false }),
+    "정말 선택한 " + picks.length + "건의 회계 내역을 삭제할까요?",
+    picks.length + "건 삭제",
+    "시트에서도 바로 삭제되며 되돌릴 수 없습니다."
+  );
+  if(!ok) return;
+  const btn = $("accDelBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "삭제 중…"; }
+  try {
+    const r = await api("accounting_delete", { rows: picks.map(p => ({ row: p.row, date: p.date, desc: p.desc, amount: p.amount })) });
+    S.data.accSel = {};
+    delete S.data.dues; delete S.data.stats;
+    await vAccounting();
+    toast((r && r.deleted ? r.deleted : picks.length) + "건을 삭제했습니다", "회계장부 · 미납회비 · 통계요약에 반영됩니다.");
+  } catch(e){
+    S.data.accSel = {};
+    delete S.data.dues; delete S.data.stats;
+    try { await vAccounting(); } catch(e2){}
+    toast("삭제하지 못했습니다", e.message, "bad");
+  }
 }
 
 /* ────────── 9. 미납회비 (운영진) ────────── */
