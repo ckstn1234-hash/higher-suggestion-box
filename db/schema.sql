@@ -1,3 +1,5 @@
+-- [구버전 · 2026-11-29 이전] 비밀번호 방식 운영진 RPC(admin_api)를 쓰던 초기 스키마.
+-- 지금 운영 중인 구조는 db/schema_v2.sql (계정·역할 기반) 이며, admin_api 는 제거되었다.
 -- HIGHER 볼링클럽 익명 건의함 · Supabase 스키마
 -- 모든 접근은 public 스키마의 RPC 두 개(submit_suggestion, admin_api)로만 이루어진다.
 -- suggestions 테이블은 RLS로 anon/authenticated 직접 접근이 전면 차단된다.
