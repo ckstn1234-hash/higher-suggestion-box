@@ -817,7 +817,9 @@ function renderMembers(){
         '<tr><td><b>' + esc(a.username) + '</b></td>' +
         '<td><span class="badge-role ' + a.role + '">' + (a.role === "admin" ? "운영진" : "일반 회원") + '</span></td>' +
         '<td>' + (a.last_sign_in_at ? ago(a.last_sign_in_at) : "-") + '</td>' +
-        '<td><button class="ghost sm" onclick="toggleRole(\'' + a.id + '\',\'' + a.role + '\')">' + (a.role === "admin" ? "일반 회원으로" : "운영진으로") + '</button></td></tr>'
+        '<td>' + ((S.profile && a.username === S.profile.username)
+          ? '<span class="tag off">본인 계정</span>'
+          : '<button class="ghost sm" onclick="toggleRole(\'' + a.id + '\',\'' + a.role + '\')">' + (a.role === "admin" ? "일반 회원으로" : "운영진으로") + '</button>') + '</td></tr>'
       ).join("") : '<tr><td colspan="4" class="empty">가입한 계정이 없습니다.</td></tr>') +
       '</tbody></table></div>' +
     '</div>';
