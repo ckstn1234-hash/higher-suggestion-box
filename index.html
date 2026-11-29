@@ -160,7 +160,8 @@
   .sheet h3{margin:0 0 6px;font-size:17px}
   .sheet p{margin:0 0 12px;font-size:13.5px;color:#4b5563}
   .steps{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;font-size:13px;line-height:1.55}
-  .steps b{display:block;font-size:12.5px;color:var(--navy);margin-bottom:4px}
+  .steps > b.st{display:block;font-size:12.5px;color:var(--navy);margin-bottom:5px}
+  .steps b{color:var(--navy)}
   .steps.on{border-color:var(--amber);background:var(--amber-soft)}
   .steps kbd{background:#fff;border:1px solid #d9dde6;border-radius:5px;padding:0 4px;font-size:12px;font-family:inherit}
   .sheet .close{margin-top:6px}
@@ -1173,7 +1174,7 @@ function showInstallHelp(){
   const isAndroid = /Android/i.test(ua);
   const cur = isIOS ? "ios" : (isSamsung ? "samsung" : (isAndroid ? "chrome" : "chrome"));
   const step = (key, title, body) =>
-    '<div class="steps' + (cur === key ? " on" : "") + '"><b>' + title + (cur === key ? " · 지금 쓰는 기기" : "") + '</b>' + body + '</div>';
+    '<div class="steps' + (cur === key ? " on" : "") + '"><b class="st">' + title + (cur === key ? " · 지금 쓰는 기기" : "") + '</b>' + body + '</div>';
   openModal(
     '<h3>홈 화면에 추가</h3>' +
     '<p>한 번 추가해 두면 바탕화면의 <b>HIGHER 로고</b>를 눌러 앱처럼 바로 열 수 있습니다.</p>' +
