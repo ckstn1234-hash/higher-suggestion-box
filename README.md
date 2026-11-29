@@ -9,7 +9,7 @@
 
 | 역할 | 볼 수 있는 메뉴 |
 | --- | --- |
-| 비로그인 | 익명 건의 작성 (작성자 정보 저장 없음 · 실시간 알림(텔레그램)) |
+| 비로그인 | 익명 건의 작성 (작성자 정보 저장 없음 · 실시간 알림: 텔레그램 + 운영진 폰 푸시) |
 | 일반 회원 `member` | 회원 명단(이름·직책만), 점수관리(읽기), 티어(읽기), HighRoll(글·댓글·좋아요·@태그), 익명 건의 |
 | 운영진 `admin` | 건의함 관리, 회원관리(전체 정보·웹앱 계정 역할), 회계장부(조회·명령어 입력), 미납회비, 점수 입력(기록 전 확인창), 티어 관리·기준점수, 통계요약, HighRoll, 익명 건의 |
 
@@ -27,7 +27,7 @@
 | Supabase `public.submit_suggestion` | 익명 건의 제출 + 실시간 텔레그램 알림 |
 | Supabase `public.admin_suggestions` / `admin_suggestion_update` | 운영진 건의함 관리 RPC |
 | Supabase `highroll_posts` · `highroll_comments` · `highroll_likes` | HighRoll 게시판(사진·캡션·좋아요·댓글·@태그) |
-| Supabase `push_subscriptions` · `highroll_notifications` + Edge Function `send-highroll-push` | @태그 폰 알림(웹 푸시)과 인앱 🔔 알림함 (규격: `work/higher-suggestion-webapp/db/push_API.md`) |
+| Supabase `push_subscriptions` · `highroll_notifications` · `suggestion_push_log` + Edge Function `send-highroll-push` | @태그·새 익명 건의 폰 알림(웹 푸시)과 인앱 🔔 알림함 (규격: `work/higher-suggestion-webapp/db/push_API.md`) |
 | Google Apps Script 웹앱 (`HIGHER 장부 웹앱 API`) | 스프레드시트 읽기/쓰기. 요청마다 Supabase 토큰 검증 후 역할 확인 |
 | 스프레드시트 `HIGHER볼링클럽 장부` | 실제 데이터 원본 (회원관리·회계장부·미납회비추적·점수관리·티어·통계요약) |
 
@@ -54,7 +54,16 @@
 - **🔔 알림함**(헤더): 로그인하면 안 읽은 개수를 `highroll_unread_count` RPC로 받아 빨간 숫자 배지로 보여 준다(HighRoll을 열 때·1분마다·앱으로 돌아올 때 갱신). 누르면 알림 목록이 열리고, 항목을 누르면 읽음 처리(`is_read=true`) 후 HighRoll의 해당 글로 이동해 잠깐 파란 테두리로 강조한다. `모두 읽음`도 지원.
 - **폰 푸시**: 알림함 위 `이 기기에서 알림 받기`를 누르면(사용자 터치 안에서) 브라우저 권한 요청 → `pushManager.subscribe(VAPID)` → `push_subscriptions` 저장. 끄기는 구독 해지 + 행 삭제. iOS는 **홈 화면에 추가한 앱**에서만 동작하므로 안내 문구를 따로 보여 준다.
 - **발송**: 글·댓글·글 수정이 저장되면 본문에서 `@이름`(명단 기준)을 뽑아 `POST /functions/v1/send-highroll-push`를 호출한다. 알림 호출이 실패해도 글·댓글 등록은 성공으로 둔다.
-- **알림 클릭**: 서비스 워커(`sw.js` v15)가 `notificationclick`에서 `?hrpost=<글 id>#highroll`로 열어 해당 글로 바로 이동한다.
+- **알림 클릭**: 서비스 워커(`sw.js` v16)가 `notificationclick`에서 `?hrpost=<글 id>#highroll`로 열어 해당 글로 바로 이동한다.
+
+## 새 익명 건의 → 운영진 폰 알림
+
+- **발송**: 비로그인 회원이 건의를 보내면 `submit_suggestion` RPC 응답의 건의 id로 `POST /functions/v1/send-highroll-push`(`{ kind: "new_suggestion", suggestion_id }`)를 anon 키로 바로 호출한다. 실패해도 접수는 성공으로 둔다.
+- **서버 검증**: 로그인 확인 대신 Edge Function(v5)이 `suggestions`에서 **최근 3분 이내 생성된 실제 건**인지 Service Role로 확인한다(없으면 404, 오래됐으면 400). 같은 건의 id는 `suggestion_push_log` 원장으로 **한 번만** 발송한다.
+- **수신자**: `profiles.role = 'admin'` 운영진의 기기 구독(`push_subscriptions`) 전부. 일반 회원에게는 가지 않는다.
+- **내용**: 제목 `HIGHER · 새 익명 건의`, 본문 `[운영] 건의 내용 첫 줄`(카테고리는 정기전/운영/회원/시설로 축약). 작성자 식별 정보는 만들지도 싣지도 않는다.
+- **알림 클릭**: `https://higher-club.pages.dev/?tab=admin`으로 열려 운영진 로그인 상태면 곧바로 `건의함 관리` 탭이 뜬다(`#admin`도 동일, 회원 뷰 중이어도 운영진 뷰로 돌아온다).
+- 텔레그램 `@HIGHERsexybot` 알림은 기존 그대로 함께 나간다.
 
 ## 점수 기록 확인창
 
