@@ -3,7 +3,7 @@
  * - 화면은 항상 네트워크 우선(새 수정이 즉시 반영), 실패했을 때만 캐시를 쓴다.
  * - Supabase / Apps Script API 요청은 절대 캐시하지 않는다(항상 실시간).
  */
-const VERSION = "higher-v9-2026-11-29";
+const VERSION = "higher-v10-2026-11-29";
 const SHELL = [
   "./",
   "./index.html",
