@@ -55,7 +55,7 @@
       const d = f.contentDocument;
       if (!d) return;
       const s = d.createElement("style");
-      s.textContent = "header.top{padding-top:calc(14px + " + SAFE + "px) !important}";
+      s.textContent = "html{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0}header.top{padding-top:calc(14px + " + SAFE + "px) !important}";
       d.head.appendChild(s);
       const target = Number(phone.dataset.scroll || 0);
       if (target) setTimeout(() => f.contentWindow.scrollTo(0, target), 400);
