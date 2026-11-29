@@ -2742,27 +2742,150 @@ async function doSubmitScore(){
 }
 
 /* ────────── 11. 티어 (운영진) ────────── */
+/* 회원별 티어 현황: 필터(전체·T1~T4·미정)와 이름 검색 상태 */
+function tierOvState(){ if(!S.tierOv) S.tierOv = { q: "", tier: "all" }; return S.tierOv; }
+function tierOvItems(){
+  const st = tierOvState();
+  const q = String(st.q || "").trim();
+  const all = (S.data.tiers && S.data.tiers.items) || [];
+  return all.filter(t => {
+    if(st.tier !== "all"){
+      if(st.tier === "none"){ if(Number(t.tier) >= 1) return false; }
+      else if(Number(t.tier) !== Number(st.tier)) return false;
+    }
+    return !q || String(t.name || "").indexOf(q) >= 0;
+  }).slice().sort((a, b) => (Number(a.tier) || 9) - (Number(b.tier) || 9) || (Number(b.avg) || 0) - (Number(a.avg) || 0) || String(a.name).localeCompare(String(b.name)));
+}
+function tierOvCounts(){
+  const all = (S.data.tiers && S.data.tiers.items) || [];
+  const c = { all: all.length, "1": 0, "2": 0, "3": 0, "4": 0, none: 0 };
+  all.forEach(t => { const n = Number(t.tier); if(n >= 1 && n <= 4) c[String(n)]++; else c.none++; });
+  return c;
+}
+function tierBadge(t){
+  const n = Number(t);
+  if(!(n >= 1 && n <= 4)) return '<span class="tag off">미정</span>';
+  return '<span class="tier ' + tierCls(n) + '">' + n + '</span>';
+}
+function tierNextTxt(t){
+  const n = Number(t.tier);
+  if(!(n >= 1 && n <= 4)) return "티어 미정";
+  return (t.toNext === null || t.toNext === undefined) ? "최고 티어" : "승급까지 " + r2(t.toNext) + "점";
+}
+function tierOvListHTML(){
+  const items = tierOvItems();
+  if(!items.length) return '<div class="empty" style="padding:22px 0;text-align:center">해당하는 회원이 없습니다.</div>';
+  if(isNarrow()){
+    return '<div class="mcards">' + items.map(t =>
+      '<div class="mcard">' +
+        '<div class="mc-top">' + tierBadge(t.tier) + '<b>' + esc(t.name) + '</b></div>' +
+        '<div class="mc-sub">게임 <b>' + (t.games === null || t.games === undefined ? 0 : t.games) + '</b> · 평균 ' + r2(t.avg) + ' · 하이 ' + (t.high || "-") + '</div>' +
+        '<div class="mc-foot"><span class="mc-fig">' + tierNextTxt(t) + '</span><button class="ghost sm" onclick="editTier(' + t.row + ')">수정</button></div>' +
+      '</div>').join("") + '</div>';
+  }
+  return '<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>회원</th><th>티어</th><th class="num">게임수</th><th class="num">평균</th><th class="num">하이</th><th>승급까지</th><th></th></tr></thead><tbody>' +
+    items.map(t =>
+      '<tr><td><b>' + esc(t.name) + '</b></td><td>' + tierBadge(t.tier) + '</td><td class="num">' + (t.games === null || t.games === undefined ? 0 : t.games) + '</td><td class="num">' + r2(t.avg) + '</td><td class="num">' + (t.high || "-") + '</td><td>' + tierNextTxt(t) + '</td><td><button class="ghost sm" onclick="editTier(' + t.row + ')">수정</button></td></tr>'
+    ).join("") + '</tbody></table></div>';
+}
+function refreshTierOv(){
+  const box = $("tierOvList"); if(box) box.innerHTML = tierOvListHTML();
+  const cnt = $("tierOvCnt"); if(cnt) cnt.textContent = tierOvItems().length + "명";
+}
+function setTierOvFilter(k){
+  tierOvState().tier = k;
+  const c = tierOvCounts();
+  ["all", "1", "2", "3", "4", "none"].forEach(x => {
+    const b = $("tc-" + x); if(!b) return;
+    b.textContent = c[x];
+    if(b.parentElement) b.parentElement.classList.toggle("on", x === tierOvState().tier);
+  });
+  refreshTierOv();
+}
+function setTierOvQuery(v){
+  tierOvState().q = v;
+  refreshTierOv();
+}
 function renderTiersAdmin(){
+  const st = tierOvState();
   const d = S.data.tiers || { items: [], thresholds: [] };
   const ths = (d.thresholds || []).slice().sort((a, b) => (a.tier || 0) - (b.tier || 0));
+  const legend = (d.thresholds || []).filter(t => t.minAvg !== null && t.minAvg !== undefined).slice().sort((a, b) => b.minAvg - a.minAvg);
+  const c = tierOvCounts();
+  /* 20초 자동 갱신·백그라운드 갱신이 다시 그려도 이름 검색어와 커서가 유지되게 한다 */
+  const act = document.activeElement;
+  const focusQ = !!(act && act.id === "tierQ");
+  const selStart = focusQ ? act.selectionStart : null, selEnd = focusQ ? act.selectionEnd : null;
+  const stat = (k, label) =>
+    '<div class="stat' + (st.tier === k ? " on" : "") + '" style="cursor:pointer" onclick="setTierOvFilter(\'' + k + '\')"><b id="tc-' + k + '">' + c[k] + '</b><span>' + label + '</span></div>';
   setApp(
     '<div class="card pad">' +
       '<h2 class="sec">티어 관리</h2>' +
-      '<p class="sub">기준 점수로 전체 티어를 다시 계산합니다. 회원별 게임수·티어는 <b>회원 뷰 → 티어</b>에서 확인할 수 있습니다.</p>' +
+      '<p class="sub">기준 점수로 전체 티어를 다시 계산합니다. 회원별 게임수·티어는 아래 <b>회원별 티어 현황</b>에서 확인하고 바로 고칠 수 있습니다.</p>' +
       '<h3 style="font-size:14px;margin:10px 0 8px">티어 기준 점수 (시트 <b>코드</b> H:I)</h3>' +
       '<div class="grid4" style="margin-bottom:10px">' + ths.map((t, i) =>
         '<div><label class="f">' + tierName(t.tier) + ' 최소 평균</label><input type="number" id="th' + i + '" value="' + (t.minAvg === null ? "" : t.minAvg) + '" inputmode="numeric"></div>'
       ).join("") + '</div>' +
       '<div class="row"><button class="ghost sm" onclick="saveThresholds()">기준 점수 저장</button><button class="ghost sm" onclick="recalcTiers()">티어 재계산</button></div>' +
+    '</div>' +
+    '<div class="card pad" style="margin-top:12px">' +
+      '<div class="row spread"><h2 class="sec">회원별 티어 현황</h2><span class="tag" id="tierOvCnt">' + tierOvItems().length + '명</span></div>' +
+      '<p class="sub" style="margin-bottom:10px">티어를 누르면 그 티어만 모아 봅니다. 회원별 <b>게임수·티어</b>는 시트 <b>티어</b> D:E열에 바로 저장됩니다.</p>' +
+      '<div class="stats">' + stat("all", "전체") + [1, 2, 3, 4].map(n => stat(String(n), tierName(n))).join("") + stat("none", "미정") + '</div>' +
+      (legend.length ? '<div class="legend" style="margin-bottom:10px">' + legend.map(t => '<span><span class="tier ' + tierCls(t.tier) + '">' + String(t.tier) + '</span> 평균 ' + t.minAvg + ' 이상</span>').join("") + '</div>' : '') +
+      '<div class="field"><input type="text" id="tierQ" value="' + esc(st.q) + '" placeholder="회원 이름 검색" oninput="setTierOvQuery(this.value)"></div>' +
+      '<div id="tierOvList">' + tierOvListHTML() + '</div>' +
     '</div>');
+  if(focusQ){ const el = $("tierQ"); if(el){ el.focus(); try { el.setSelectionRange(selStart, selEnd); } catch(e){} } }
 }
 async function vTiersAdmin(){
   await live("tiers", d => { S.data.tiers = d; }, renderTiersAdmin, () => api("tiers"));
 }
+function editTier(row){
+  const items = (S.data.tiers && S.data.tiers.items) || [];
+  const t = items.filter(x => x.row === Number(row))[0];
+  if(!t){ toast("회원을 찾지 못했습니다", "", "bad"); return; }
+  const cur = Number(t.tier);
+  const opts = '<option value=""' + (cur >= 1 && cur <= 4 ? "" : " selected") + '>미정</option>' +
+    [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (cur === n ? " selected" : "") + '>' + tierName(n) + '</option>').join("");
+  openModal(
+    '<h3>' + esc(t.name) + ' 티어 수정</h3>' +
+    '<div class="sc-sum" style="margin-bottom:12px">' +
+      '<div><span>현재 티어</span><b>' + (cur >= 1 && cur <= 4 ? tierName(cur) : "미정") + '</b></div>' +
+      '<div><span>평균 · 하이</span><b>' + r2(t.avg) + ' · ' + (t.high || "-") + '</b></div>' +
+      '<div><span>게임수</span><b>' + (t.games === null || t.games === undefined ? 0 : t.games) + '</b></div>' +
+    '</div>' +
+    '<div class="grid2">' +
+      '<div class="field"><label class="f">게임수</label><input type="number" id="tg-' + t.row + '" inputmode="numeric" value="' + (t.games === null || t.games === undefined ? "" : t.games) + '"></div>' +
+      '<div class="field"><label class="f">티어</label><select id="tt-' + t.row + '">' + opts + '</select></div>' +
+    '</div>' +
+    '<p class="hint">저장하면 시트 <b>티어</b> D:E열이 바뀝니다. 게임수나 티어를 비워 두면 그 값은 그대로 둡니다.</p>' +
+    '<p class="err" id="tErr"></p>' +
+    '<div class="row" style="gap:8px">' +
+      '<button class="ghost grow" type="button" style="padding:12px" onclick="closeModal()">취소</button>' +
+      '<button class="primary grow" type="button" onclick="saveTierRow(' + t.row + ')">저장</button>' +
+    '</div>'
+  );
+}
+/* 행 번호로 이름을 찾아 saveTier(name, row)를 부른다(이름에 따옴표가 있어도 안전) */
+async function saveTierRow(row){
+  const items = (S.data.tiers && S.data.tiers.items) || [];
+  const t = items.filter(x => x.row === Number(row))[0];
+  if(!t){ toast("회원을 찾지 못했습니다", "", "bad"); return; }
+  await saveTier(t.name, t.row);
+}
 async function saveTier(name, row){
+  const gEl = $("tg-" + row), tEl = $("tt-" + row), err = $("tErr");
+  if(err) err.textContent = "";
+  if(!gEl || !tEl){ toast("입력칸을 찾지 못했습니다", "", "bad"); return; }
+  const g = String(gEl.value).trim(), tv = String(tEl.value).trim();
+  if(g === "" && tv === ""){ if(err) err.textContent = "바꿀 값을 하나 이상 입력해 주세요."; return; }
+  if(g !== "" && (isNaN(Number(g)) || Number(g) < 0)){ if(err) err.textContent = "게임수는 0 이상 숫자로 입력해 주세요."; return; }
   try {
-    await api("tier_save", { name: name, games: $("tg-" + row).value, tier: $("tt-" + row).value });
+    await api("tier_save", { name: name, games: g === "" ? "" : Number(g), tier: tv === "" ? "" : Number(tv) });
     toast("저장했습니다", name);
+    closeModal();
+    invalidate("tiers");
     await vTiersAdmin();
   } catch(e){ toast("저장하지 못했습니다", e.message, "bad"); }
 }
@@ -3851,7 +3974,9 @@ function showInstallHelp(){
   if(window.ResizeObserver){ try { new ResizeObserver(syncHeaderHeight).observe(document.querySelector("header.top")); } catch(e){} }
   try {
     window.matchMedia("(max-width:640px)").addEventListener("change", () => {
-      if(S.view === "tiers") vTiersAdmin().catch(()=>{});
+      /* 폭이 바뀌면 표 ↔ 카드 레이아웃을 다시 고른다(자료는 그대로 두고 화면만 다시 그림) */
+      if(S.view === "tiers-admin"){ if(S.data.tiers) renderTiersAdmin(); else vTiersAdmin().catch(()=>{}); }
+      else if(S.view === "tiers"){ if(S.data.tiers) renderTiers(); else vTiers().catch(()=>{}); }
       else if(S.view === "members" && S.data.members) renderMembers();
     });
   } catch(e){ }
