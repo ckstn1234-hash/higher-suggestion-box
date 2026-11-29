@@ -123,6 +123,24 @@
   .stat span{font-size:11px;color:var(--muted)}
   .stat.on{outline:2px solid var(--navy);outline-offset:-2px}
 
+  /* 회원용 회계 요약: 수입·지출은 나란히, 현재 잔액은 네이비 카드로 강조 */
+  .accsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 0}
+  .accsum .asum{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+  .accsum .asum .k{display:block;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:-.1px}
+  .accsum .asum .v{display:block;margin-top:5px;font-size:21px;font-weight:900;letter-spacing:-.8px;font-variant-numeric:tabular-nums;word-break:keep-all}
+  .accsum .asum .v i{font-style:normal;font-size:13px;font-weight:800;margin-left:2px;color:var(--muted)}
+  .accsum .asum.in .v{color:#0b7a52}
+  .accsum .asum.out .v{color:#b91c1c}
+  .accsum .asum.bal{grid-column:1 / -1;background:var(--navy);border-color:var(--navy);color:#fff}
+  .accsum .asum.bal .k{color:#b9c6e2}
+  .accsum .asum.bal .v{color:#fff;font-size:25px}
+  .accsum .asum.bal .v i{color:#b9c6e2}
+  .accsum-asof{margin:10px 0 0;font-size:11.5px;color:var(--muted);text-align:right}
+  @media(min-width:560px){
+    .accsum{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .accsum .asum.bal{grid-column:auto}
+  }
+
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #eef0f4;white-space:nowrap}
   th{font-size:11.5px;color:var(--muted);font-weight:800;background:#fafbfd;position:sticky;top:0}
@@ -596,6 +614,7 @@ const NAV = {
     { k: "roster", t: "회원 명단" },
     { k: "scores", t: "점수" },
     { k: "tiers", t: "티어" },
+    { k: "acc-summary", t: "회계" },
     { k: "highroll", t: "HighRoll" }
   ],
   admin: [
@@ -711,7 +730,7 @@ function sameData(a, b){
   try { return JSON.stringify(a) === JSON.stringify(b); } catch(e){ return false; }
 }
 /* 장부에 쓰기가 생기면 장부·미납회비·통계와 회원 누적수치까지 함께 무효화한다 */
-function invalidateLedger(){ invalidate("accounting", "dues", "stats", "roster", "members"); }
+function invalidateLedger(){ invalidate("accounting", "acc_summary", "dues", "stats", "roster", "members"); }
 /* 화면에 그려 넣기 — 내용이 같으면 DOM을 건드리지 않는다(깜박임·스크롤 튐 없음) */
 function setApp(html){
   const el = $("app");
@@ -761,6 +780,7 @@ async function live(key, apply, render, fetcher, loadingHTML){
 function fetchOne(p, month){
   if(p === "members") return api("members_full");
   if(p === "dues") return api("dues", { month: month });
+  if(p === "acc_summary") return api("member_accounting_summary");
   return api(p);
 }
 async function fetchParts(parts, opts){
@@ -784,8 +804,8 @@ async function prefetchRole(){
   prefetching = true;
   const admin = S.profile.role === "admin";
   const parts = admin
-    ? ["roster", "scores", "tiers", "members", "accounting", "dues", "stats"]
-    : ["roster", "scores", "tiers"];
+    ? ["roster", "scores", "tiers", "members", "accounting", "acc_summary", "dues", "stats"]
+    : ["roster", "scores", "tiers", "acc_summary"];
   try {
     const d = await fetchParts(parts);
     parts.forEach(k => {
@@ -806,7 +826,7 @@ async function prefetchRole(){
 }
 /* 탭별 캐시 키(탭을 열기 전에 캐시가 있는지 볼 때 쓴다) */
 function viewCacheKey(view){
-  const fixed = { roster: "roster", scores: "scores", tiers: "tiers", "tiers-admin": "tiers", "scores-admin": "scores", "admin-suggest": "adminSuggest", members: "members", accounting: "accounting", stats: "stats", highroll: "highroll" };
+  const fixed = { roster: "roster", scores: "scores", tiers: "tiers", "tiers-admin": "tiers", "scores-admin": "scores", "admin-suggest": "adminSuggest", members: "members", accounting: "accounting", "acc-summary": "acc_summary", stats: "stats", highroll: "highroll" };
   if(view === "dues") return "dues:" + (S.data.duesMonth || thisMonth());
   return fixed[view] || "";
 }
@@ -1391,6 +1411,7 @@ function go(view){
     "admin-suggest": vAdminSuggest,
     "members": vMembers,
     "accounting": vAccounting,
+    "acc-summary": vAccSummary,
     "dues": vDues,
     "scores-admin": vScoresAdmin,
     "tiers-admin": vTiersAdmin,
@@ -2522,6 +2543,41 @@ async function deleteSelectedAcc(){
     toast("삭제하지 못했습니다", e.message, "bad");
   }
 }
+
+/* ────────── 8-B. 회계 요약 (회원 · 읽기 전용) ──────────
+ * 서버(member_accounting_summary)가 주는 값은 totalIncome · totalExpense · balance · asOf 4개뿐이다.
+ * 개별 입출금 내역(날짜·적요·회원명)은 응답에도 이 화면에도 없다.
+ */
+function accSumAsOf(v){
+  const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  return m ? (m[1] + "." + m[2] + "." + m[3] + " " + m[4] + ":" + m[5]) : String(v || "");
+}
+function accSumCard(label, value, cls){
+  const has = !(value === null || value === undefined || value === "");
+  return '<div class="asum ' + (cls || "") + '">' +
+      '<span class="k">' + esc(label) + '</span>' +
+      '<b class="v">' + (has ? nfmt(value) : "-") + (has ? '<i>원</i>' : "") + '</b>' +
+    '</div>';
+}
+function renderAccSummary(){
+  const d = S.data.accSummary || {};
+  setApp(
+    '<div class="card pad">' +
+      '<div class="row spread"><h2 class="sec">클럽 회계</h2><button class="ghost sm" onclick="loadAccSummary()">새로고침</button></div>' +
+      '<p class="sub">총수입 · 총지출 · 현재 잔액만 공개됩니다.</p>' +
+      '<div class="accsum">' +
+        accSumCard("총수입", d.totalIncome, "in") +
+        accSumCard("총지출", d.totalExpense, "out") +
+        accSumCard("현재 잔액", d.balance, "bal") +
+      '</div>' +
+      (d.asOf ? '<p class="accsum-asof">기준 ' + esc(accSumAsOf(d.asOf)) + '</p>' : '') +
+      '<div class="note"><span>🔒</span><div>클럽 운영 투명성을 위해 <b>총수입·총지출·현재 잔액</b>만 공개되며, 세부 내역은 운영진만 열람합니다.</div></div>' +
+    '</div>');
+}
+async function vAccSummary(){
+  await live("acc_summary", d => { S.data.accSummary = d; }, renderAccSummary, () => api("member_accounting_summary"));
+}
+async function loadAccSummary(){ try { await vAccSummary(); toast("불러왔습니다"); } catch(e){ toast("불러오지 못했습니다", e.message, "bad"); } }
 
 /* ────────── 9. 미납회비 (운영진) ────────── */
 function renderDues(){
