@@ -446,6 +446,13 @@
   .hr-post.hr-flash{animation:hrFlash 2.4s ease}
   @keyframes hrFlash{0%{box-shadow:0 0 0 3px rgba(47,111,237,.55)}60%{box-shadow:0 0 0 3px rgba(47,111,237,.35)}100%{box-shadow:var(--shadow)}}
 
+  /* 점수 기록 확인창 요약 */
+  .sc-sum{border:1px solid var(--line);border-radius:12px;background:#fbfcff;padding:4px 12px}
+  .sc-sum > div{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid #eef0f4;font-size:13px}
+  .sc-sum > div:last-child{border-bottom:0}
+  .sc-sum > div span{color:var(--muted);font-size:12px;font-weight:700;flex:none}
+  .sc-sum > div b{text-align:right;word-break:break-word;font-weight:800;color:#111827}
+
   /* 회원가입 유형 선택(기존 회원 / 신규 회원) */
   .seg2{display:flex;gap:7px;margin:0 0 14px}
   .seg2 button{flex:1;min-width:0;border:1.5px solid var(--line);background:#fff;color:#4b5563;border-radius:11px;padding:10px 4px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;line-height:1.35}
@@ -2209,12 +2216,51 @@ async function submitScore(){
   };
   if(!body.name){ err.textContent = "회원명을 입력해 주세요."; return; }
   if(![body.g1, body.g2, body.g3, body.g4].some(v => v && Number(v) > 0)){ err.textContent = "게임 점수를 1개 이상 입력해 주세요."; return; }
+  if(err) err.textContent = "";
+  // 기록 전에 확인창: 날짜·행사명·회원명·게임 점수·평균을 보여 주고 확인을 누를 때만 저장한다
+  S.data.scorePending = body;
+  openModal(
+    '<h3>정말 아래 점수를 기록할까요?</h3>' +
+    scoreSummaryHTML(body) +
+    '<p class="hint" style="margin-top:10px">확인을 누르면 장부 시트에 바로 기록됩니다.</p>' +
+    '<p class="err" id="sErr2"></p>' +
+    '<div class="row" style="gap:8px">' +
+      '<button class="ghost grow" type="button" style="padding:12px" onclick="closeModal()">취소</button>' +
+      '<button class="primary grow" type="button" id="sConfBtn" onclick="doSubmitScore()">확인</button>' +
+    '</div>'
+  );
+}
+function scoreSummaryHTML(b){
+  const games = [b.g1, b.g2, b.g3, b.g4];
+  const nums = games.map(v => (v === "" || v === null || v === undefined) ? null : Number(v)).filter(v => v !== null && !isNaN(v));
+  const total = nums.length ? nums.reduce((a, c) => a + c, 0) : "-";
+  const avg = nums.length ? (nums.reduce((a, c) => a + c, 0) / nums.length).toFixed(1) : "-";
+  return '<div class="sc-sum">' +
+    '<div><span>날짜</span><b>' + esc(b.date || "-") + '</b></div>' +
+    '<div><span>행사명</span><b>' + esc(b.event || "-") + '</b></div>' +
+    '<div><span>회원명</span><b>' + esc(b.name) + '</b></div>' +
+    '<div><span>게임 점수</span><b>' + games.map((v, i) => v ? (i + 1) + "게임 " + esc(v) : (i + 1) + "게임 –").join(" · ") + '</b></div>' +
+    '<div><span>합계·평균</span><b>' + total + ' · 평균 ' + avg + '</b></div>' +
+    (b.note ? '<div><span>비고</span><b>' + esc(b.note) + '</b></div>' : '') +
+  '</div>';
+}
+async function doSubmitScore(){
+  const body = S.data.scorePending;
+  if(!body) return;
+  const btn = $("sConfBtn"), err2 = $("sErr2");
+  if(btn){ btn.disabled = true; btn.textContent = "기록 중…"; }
+  if(err2) err2.textContent = "";
   try {
     const r = await api("score_add", body);
+    S.data.scorePending = null;
+    closeModal();
     invalidate("scores", "roster", "members", "tiers", "stats");
     await vScoresAdmin();
     toast("점수를 기록했습니다", r.name + " · 총점 " + r.total + " · 평균 " + r.avg + " (" + r.row + "행)");
-  } catch(e){ err.textContent = e.message; }
+  } catch(e){
+    if(err2) err2.textContent = e.message;
+    if(btn){ btn.disabled = false; btn.textContent = "확인"; }
+  }
 }
 
 /* ────────── 11. 티어 (운영진) ────────── */
