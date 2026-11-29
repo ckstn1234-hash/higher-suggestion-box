@@ -758,32 +758,88 @@ function applySession(j){
   };
   saveSession(S.session);
 }
-async function refreshSession(){
-  if(!S.session || !S.session.refresh_token) throw new Error("NO_SESSION");
-  const r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
-    method: "POST",
-    headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh_token: S.session.refresh_token })
-  });
-  if(!r.ok) throw new Error("REFRESH_FAILED");
-  applySession(await r.json());
+/* 액세스 토큰 갱신은 앱 전체에서 '한 번에 하나만' 실행한다(single-flight).
+   탭 복귀·알림 배지·데이터 조회가 동시에 갱신을 요청하면 Supabase의 refresh token
+   재사용 감지로 두 번째 요청이 거절되어 로그인이 통째로 풀린다. 진행 중인 갱신이
+   있으면 새로 시작하지 않고 그 약속을 함께 기다린다. */
+let refreshPromise = null;
+function refreshSession(){
+  if(refreshPromise) return refreshPromise;
+  const p = (async () => {
+    try {
+      if(!S.session || !S.session.refresh_token) throw new Error("NO_SESSION");
+      /* 다른 탭/창이 이미 새 토큰을 받아 두었으면 새로 갱신하지 않고 그것을 쓴다 */
+      const stored = loadSession();
+      if(stored && stored.access_token !== S.session.access_token && stored.expires_at && stored.expires_at > Date.now()){
+        S.session = stored;
+        return;
+      }
+      let r;
+      try {
+        r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: S.session.refresh_token })
+        });
+      } catch(netErr){
+        /* 네트워크 단절(지하철·엘리베이터·비행기 모드): 세션을 지우지 않는다 */
+        const e = new Error("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        e.network = true;
+        throw e;
+      }
+      if(!r.ok){
+        const e = new Error("REFRESH_FAILED");
+        e.status = r.status;
+        /* 400/401/403 = 토큰 자체가 무효·만료. 5xx·429 등은 서버/네트워크 일시 오류로 보고 세션을 유지한다. */
+        if(r.status === 400 || r.status === 401 || r.status === 403) e.invalidToken = true;
+        throw e;
+      }
+      applySession(await r.json());
+    } finally {
+      if(refreshPromise === p) refreshPromise = null;
+    }
+  })();
+  refreshPromise = p;
+  return p;
+}
+function sessionExpiredError(){
+  const e = new Error("로그인이 만료되었습니다. 다시 로그인해 주세요.");
+  e.code = "UNAUTHORIZED"; e.status = 401; e.invalidToken = true;
+  return e;
 }
 async function ensureFresh(){
   if(!S.session) return false;
   if(S.session.expires_at && Date.now() > S.session.expires_at - 30000){
-    try { await refreshSession(); } catch(e){ clearSession(); return false; }
+    try { await refreshSession(); }
+    catch(e){
+      /* 토큰이 확실히 무효(400/401/403)일 때만 로그아웃. 네트워크 단절·5xx는 세션을 그대로 두고 다음 시도에서 복구한다. */
+      if(e && e.invalidToken){ clearSession(); return false; }
+      return !!S.session;
+    }
   }
   return true;
 }
 async function rpc(fn, body, useSession){
   const auth = useSession === false ? false : !!S.session;
-  if(auth) await ensureFresh();
-  const token = auth ? S.session.access_token : SUPABASE_KEY;
-  const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+  let token = SUPABASE_KEY;
+  if(auth){
+    await ensureFresh();
+    if(!S.session) throw sessionExpiredError();
+    token = S.session.access_token;
+  }
+  const call = bearer => fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
     method: "POST",
-    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + bearer, "Content-Type": "application/json" },
     body: JSON.stringify(body || {})
   });
+  let res = await call(token);
+  /* 갱신 확인 직후 토큰이 막 만료된 경우엔 한 번만 갱신해 재시도한다 */
+  if(res.status === 401 && auth){
+    let refreshed = false;
+    try { await refreshSession(); refreshed = true; }
+    catch(e){ if(e && e.invalidToken) clearSession(); }
+    if(refreshed && S.session) res = await call(S.session.access_token);
+  }
   const txt = await res.text();
   let j = null; try { j = txt ? JSON.parse(txt) : null; } catch(e){}
   if(!res.ok){
@@ -795,6 +851,7 @@ async function rpc(fn, body, useSession){
 async function api(action, payload){
   if(!S.session) throw new Error("로그인이 필요합니다.");
   await ensureFresh();
+  if(!S.session) throw sessionExpiredError();
   let j = null, lastErr = null;
   for(let attempt = 0; attempt < 2; attempt++){
     let res;
@@ -809,7 +866,11 @@ async function api(action, payload){
     try { j = JSON.parse(txt); } catch(e){ lastErr = new Error("서버 응답을 읽지 못했습니다."); break; }
     if(j && j.ok) return j.data;
     if(j && j.error === "UNAUTHORIZED" && attempt === 0){
-      try { await refreshSession(); continue; } catch(e){ clearSession(); }
+      try { await refreshSession(); continue; }
+      catch(e){
+        if(e && e.invalidToken) clearSession();
+        lastErr = (e && e.network) ? new Error("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.") : sessionExpiredError();
+      }
     }
     break;
   }
@@ -2386,6 +2447,7 @@ async function sbFetch(path, opts){
   const o = opts || {};
   if(!S.session) throw new Error("로그인이 필요합니다.");
   await ensureFresh();
+  if(!S.session) throw sessionExpiredError();
   const headers = Object.assign({
     "apikey": SUPABASE_KEY,
     "Authorization": "Bearer " + S.session.access_token
@@ -3203,6 +3265,7 @@ async function hrEnablePush(){
       subscribed = true;
     }
     await ensureFresh();
+    if(!S.session) throw sessionExpiredError();
     const H = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token, "Content-Type": "application/json" };
     const row = {
       user_id: (S.profile && S.profile.id) || null,
@@ -3292,6 +3355,7 @@ async function hrNotifyMentions(kind, postId, commentId, text, preview){
     const names = hrMentionTargets(text);
     if(!names.length) return null;
     await ensureFresh();
+    if(!S.session) return null;
     const res = await fetch(SUPABASE_URL + HR_PUSH_FN, {
       method: "POST",
       headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token, "Content-Type": "application/json" },
@@ -3369,8 +3433,14 @@ function showInstallHelp(){
     if(allowed.indexOf(h) >= 0 && h !== S.view) go(h);
   });
   document.addEventListener("visibilitychange", () => {
-    if(document.visibilityState === "visible" && S.session) hrRefreshUnread();
+    if(document.visibilityState !== "visible" || !S.session) return;
+    /* 앱으로 돌아오면 만료 임박/만료된 액세스 토큰을 먼저 조용히 갱신한 뒤 알림 배지를 확인한다(단일 lock) */
+    ensureFresh()
+      .then(() => { if(S.session) hrRefreshUnread(); })
+      .catch(() => {});
   });
+  /* 15분마다 로그인 상태면 토큰을 선제 점검한다. 만료되기 전에 갱신해 두면 앱을 열 때 로그인이 끊기지 않는다 */
+  setInterval(() => { if(S.session) ensureFresh().catch(() => {}); }, 15 * 60 * 1000);
   window.addEventListener("orientationchange", () => setTimeout(syncHeaderHeight, 120));
   if(window.ResizeObserver){ try { new ResizeObserver(syncHeaderHeight).observe(document.querySelector("header.top")); } catch(e){} }
   try {
@@ -3403,7 +3473,18 @@ function showInstallHelp(){
       setTimeout(() => { prefetchRole(); }, 800);
       setTimeout(() => { hrResumePending(); }, 1400);
     } catch(e){
-      clearSession(); renderHeader(); go("suggest");
+      /* 네트워크가 잠깐 끊긴 경우에는 세션을 지우지 않고 기존 상태를 유지한다 */
+      if(!S.session || (e && e.invalidToken)){ clearSession(); renderHeader(); go("suggest"); return; }
+      renderHeader(); go("suggest");
+      toast("연결이 불안정해요. 잠시 후 다시 시도해 주세요.");
+      /* 연결이 돌아오면 로그인 상태를 조용히 다시 확인한다 */
+      setTimeout(async () => {
+        if(!S.session || S.profile) return;
+        try {
+          const p = await rpc("my_profile", {});
+          if(p && p.role){ S.profile = profileOf(p); renderHeader(); hrStartUnread(); go(defaultView()); }
+        } catch(e2){}
+      }, 6000);
     }
   })();
 })();
