@@ -201,6 +201,18 @@
   .empty div{font-size:30px;margin-bottom:8px}
   .loading{padding:34px;text-align:center;color:var(--muted);font-size:13.5px}
   .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#eef0f4,#f7f8fb,#eef0f4);background-size:200% 100%;animation:shimmer 1.2s infinite}
+  /* 백그라운드 갱신 표시: 화면 위쪽 오른쪽에 작게 떠 있다가 끝나면 사라진다 */
+  #syncPill{
+    position:fixed;top:calc(var(--hdr,124px) + 6px);right:12px;z-index:25;
+    display:flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;
+    background:rgba(15,30,61,.9);color:#e8eefb;font-size:11.5px;font-weight:700;
+    box-shadow:0 4px 14px rgba(9,17,36,.28);opacity:0;transform:translateY(-4px);
+    transition:opacity .2s ease,transform .2s ease;pointer-events:none;backdrop-filter:blur(4px);
+  }
+  #syncPill.on{opacity:1;transform:none}
+  #syncPill[hidden]{display:none}
+  #syncPill i{width:9px;height:9px;border-radius:50%;background:var(--amber);display:block;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1)}
   @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
   #toasts{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;width:calc(100% - 26px);max-width:420px;pointer-events:none}
@@ -367,6 +379,7 @@
   </div>
 </header>
 <main><div class="wrap" id="app"></div></main>
+<div id="syncPill" hidden><i></i><span>최신 자료 확인 중</span></div>
 <footer class="foot">
   <img src="./logo.png" alt="HIGHER BOWLING CLUB">
   © 2026 HIGHER. All rights reserved.<br>
@@ -458,6 +471,167 @@ function toast(title, body, kind){
 }
 function openModal(html){ $("sheet").innerHTML = html; $("modal").classList.add("on"); }
 function closeModal(){ $("modal").classList.remove("on"); $("sheet").innerHTML=""; }
+const LOADING = '<div class="card pad"><div class="loading">불러오는 중…</div></div>';
+
+/* ────────── 캐시 + 백그라운드 갱신 (Stale-While-Revalidate) ──────────
+ * 탭을 열 때 localStorage에 저장해 둔 지난 응답을 먼저 0ms 만에 그린다.
+ * 그 뒤 백그라운드로 최신 데이터를 받아, 내용이 실제로 달라졌을 때만 화면을 다시 그린다.
+ * 캐시는 계정(역할:아이디)별로 분리하고, 로그아웃·계정 전환 때 통째로 비운다.
+ */
+const CACHE_KEY = "higher.cache.v3";
+const CACHE_TTL = 7 * 24 * 60 * 60 * 1000;   // 일주일 지난 캐시는 쓰지 않는다
+let cacheMem = null;
+
+function ownerKey(){
+  if(!S.profile) return "guest";
+  return String(S.profile.role || "member") + ":" + String(S.profile.username || "");
+}
+function cacheLoad(){
+  const own = ownerKey();
+  if(cacheMem && cacheMem.owner === own) return cacheMem;
+  let obj = null;
+  try { obj = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch(e){}
+  cacheMem = (obj && obj.owner === own && obj.views) ? obj : { owner: own, views: {} };
+  return cacheMem;
+}
+function cacheGet(key){
+  const c = cacheLoad();
+  const e = c.views[key];
+  if(!e || e.data === undefined || e.data === null) return null;
+  if(Date.now() - (e.ts || 0) > CACHE_TTL) return null;
+  return e.data;
+}
+function cachePersist(){
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(cacheLoad())); }
+  catch(e){
+    // 저장 공간이 가득 차면 캐시를 비우고 앱은 그대로 동작하게 둔다
+    try { localStorage.removeItem(CACHE_KEY); } catch(e2){}
+    cacheMem = { owner: ownerKey(), views: {} };
+  }
+}
+function cacheSet(key, data){
+  if(data === undefined || data === null) return;
+  const c = cacheLoad();
+  c.views[key] = { ts: Date.now(), data: data };
+  cachePersist();
+}
+function cacheClear(){
+  cacheMem = { owner: ownerKey(), views: {} };
+  try { localStorage.removeItem(CACHE_KEY); } catch(e){}
+}
+/* 데이터가 바뀔 수 있는 동작(입력·수정·삭제) 뒤에 관련 캐시를 즉시 버린다. "dues"처럼 뒤에 값이 붙는 키도 함께 지운다. */
+function invalidate(){
+  const c = cacheLoad();
+  const names = Array.prototype.slice.call(arguments);
+  Object.keys(c.views).forEach(k => {
+    names.forEach(n => { if(k === n || k.indexOf(n + ":") === 0) delete c.views[k]; });
+  });
+  cachePersist();
+}
+function sameData(a, b){
+  if(a === b) return true;
+  try { return JSON.stringify(a) === JSON.stringify(b); } catch(e){ return false; }
+}
+/* 장부에 쓰기가 생기면 장부·미납회비·통계와 회원 누적수치까지 함께 무효화한다 */
+function invalidateLedger(){ invalidate("accounting", "dues", "stats", "roster", "members"); }
+/* 화면에 그려 넣기 — 내용이 같으면 DOM을 건드리지 않는다(깜박임·스크롤 튐 없음) */
+function setApp(html){
+  const el = $("app");
+  if(el && el.innerHTML !== html) el.innerHTML = html;
+}
+
+/* 화면 위쪽 작은 갱신 표시 */
+let syncRunning = 0, syncHideTimer = null;
+function syncStart(){
+  syncRunning++;
+  const p = $("syncPill"); if(!p) return;
+  if(syncHideTimer){ clearTimeout(syncHideTimer); syncHideTimer = null; }
+  p.hidden = false;
+  requestAnimationFrame(() => { if(syncRunning) p.classList.add("on"); });
+}
+function syncStop(){
+  syncRunning = Math.max(0, syncRunning - 1);
+  if(syncRunning > 0) return;
+  const p = $("syncPill"); if(!p) return;
+  if(syncHideTimer) clearTimeout(syncHideTimer);
+  syncHideTimer = setTimeout(() => {
+    if(syncRunning) return;
+    p.classList.remove("on");
+    setTimeout(() => { if(!syncRunning && p) p.hidden = true; }, 240);
+  }, 350);
+}
+
+/* 한 탭의 데이터: 캐시가 있으면 즉시 그리고 → 백그라운드 최신 확인 → 달라졌을 때만 다시 그리기 */
+async function live(key, apply, render, fetcher, loadingHTML){
+  const myView = S.view;               // 받는 동안 사용자가 다른 탭으로 옮겼으면 그리지 않는다
+  const hit = cacheGet(key);
+  let shown = false;
+  if(hit !== null){ try { apply(hit); if(S.view === myView) render(); shown = true; } catch(e){ shown = false; } }
+  if(!shown) setApp(loadingHTML || LOADING);
+  syncStart();
+  try {
+    const fresh = await fetcher();
+    cacheSet(key, fresh);
+    if(!sameData(fresh, hit)){ apply(fresh); if(S.view === myView) render(); }
+  } catch(err){
+    if(!shown) throw err;
+    toast("최신 데이터를 받지 못했습니다", err.message || "", "bad");
+  } finally { syncStop(); }
+}
+
+/* 여러 조회를 한 요청으로 묶는다(bootstrap). 서버가 아직 bootstrap을 모르면 기존 액션으로 대신한다. */
+function fetchOne(p, month){
+  if(p === "members") return api("members_full");
+  if(p === "dues") return api("dues", { month: month });
+  return api(p);
+}
+async function fetchParts(parts, opts){
+  const month = (opts && opts.month) || S.data.duesMonth || thisMonth();
+  let out = null;
+  try {
+    const d = await api("bootstrap", { parts: parts, month: month });
+    if(d && typeof d === "object") out = d;
+  } catch(e){ /* 구버전 API·실패 시 아래에서 개별 요청으로 대신한다 */ }
+  if(!out){ out = {}; for(const p of parts) out[p] = await fetchOne(p, month); return out; }
+  // 일부만 왔으면(권한·오류) 빠진 것만 개별 요청으로 채운다
+  for(const p of parts){
+    if(out[p] === undefined) out[p] = await fetchOne(p, month);
+  }
+  return out;
+}
+/* 로그인 직후·앱을 다시 열 때 역할에 맞는 탭 자료를 미리 받아 캐시에 채워 둔다(화면은 건드리지 않음) */
+let prefetching = false;
+async function prefetchRole(){
+  if(!S.session || !S.profile || prefetching) return;
+  prefetching = true;
+  const admin = S.profile.role === "admin";
+  const parts = admin
+    ? ["roster", "scores", "tiers", "members", "accounting", "dues", "stats"]
+    : ["roster", "scores", "tiers"];
+  try {
+    const d = await fetchParts(parts);
+    parts.forEach(k => {
+      const v = d[k];
+      if(!v) return;
+      if(k === "members") cacheSet("members", v);
+      else if(k === "dues") cacheSet("dues:" + (v.month || S.data.duesMonth || thisMonth()), v);
+      else cacheSet(k, v);
+    });
+    if(admin){
+      try {
+        const acc = await rpc("admin_list_accounts", {});
+        cacheSet("accounts", { items: (acc && acc.items) || [] });
+      } catch(e){}
+    }
+  } catch(e){ /* 미리 받기는 실패해도 조용히 넘어간다 */ }
+  finally { prefetching = false; }
+}
+/* 탭별 캐시 키(탭을 열기 전에 캐시가 있는지 볼 때 쓴다) */
+function viewCacheKey(view){
+  const fixed = { roster: "roster", scores: "scores", tiers: "tiers", "tiers-admin": "tiers", "scores-admin": "scores", "admin-suggest": "adminSuggest", members: "members", accounting: "accounting", stats: "stats" };
+  if(view === "dues") return "dues:" + (S.data.duesMonth || thisMonth());
+  return fixed[view] || "";
+}
 
 /* ────────── 인증 ────────── */
 function loadSession(){
@@ -609,12 +783,13 @@ async function afterAuth(){
   S.data = {};
   go(S.profile && S.profile.role === "admin" ? "admin-suggest" : "roster");
   renderHeader();
+  setTimeout(() => { prefetchRole(); }, 800);   // 첫 화면을 그린 뒤 나머지 탭 자료를 미리 받아 둔다
 }
 
 async function logout(){
   closeModal();
   try { if(S.session) await fetch(SUPABASE_URL + "/auth/v1/logout", { method:"POST", headers:{ "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token } }); } catch(e){}
-  clearSession(); S.data = {}; stopPolling(); go("suggest"); renderHeader(); toast("로그아웃되었습니다");
+  clearSession(); S.data = {}; cacheClear(); stopPolling(); go("suggest"); renderHeader(); toast("로그아웃되었습니다");
 }
 
 function onUserClick(){
@@ -704,8 +879,9 @@ function go(view){
   closeModal();
   renderNav();
   window.scrollTo({ top: 0, behavior: "smooth" });
-  const app = $("app");
-  app.innerHTML = '<div class="card pad"><div class="loading">불러오는 중…</div></div>';
+  // 지난번에 받아 둔 자료가 있으면 먼저 그 화면을 그대로 보여 주고(체감 0ms) 뒤에서 최신을 확인한다
+  const ck = viewCacheKey(view);
+  if(!ck || cacheGet(ck) === null) setApp(LOADING);
   const render = {
     "suggest": vSuggest,
     "login": vLogin,
@@ -721,8 +897,8 @@ function go(view){
     "stats": vStats
   }[view];
   Promise.resolve(render ? render() : "").catch(err => {
-    app.innerHTML = '<div class="card pad"><h2 class="sec">문제가 생겼습니다</h2><p class="sub">' + esc(err.message || "알 수 없는 오류") + '</p>' +
-      '<button class="ghost" onclick="go(\'' + S.view + '\')">다시 시도</button></div>';
+    setApp('<div class="card pad"><h2 class="sec">문제가 생겼습니다</h2><p class="sub">' + esc(err.message || "알 수 없는 오류") + '</p>' +
+      '<button class="ghost" onclick="go(\'' + S.view + '\')">다시 시도</button></div>');
   });
 }
 
@@ -786,12 +962,11 @@ function vLogin(){
 }
 
 /* ────────── 3. 회원 명단 ────────── */
-async function vRoster(){
-  const d = await api("roster");
-  S.data.roster = d;
+function renderRoster(){
+  const d = S.data.roster || { members: [], total: 0, active: 0 };
   const q = (S.data.rosterQuery || "").trim();
-  const list = d.members.filter(m => !q || m.name.includes(q) || m.position.includes(q));
-  $("app").innerHTML =
+  const list = (d.members || []).filter(m => !q || m.name.includes(q) || m.position.includes(q));
+  setApp(
     '<div class="card pad">' +
       '<h2 class="sec">회원 명단</h2>' +
       '<p class="sub">이름과 직책만 표시됩니다. (<span id="rosterCount">' + list.length + '</span>명)</p>' +
@@ -801,7 +976,11 @@ async function vRoster(){
       list.map(m => '<tr><td><b>' + esc(m.name) + '</b></td><td>' + esc(m.position || "-") + '</td></tr>').join("") +
       (list.length ? "" : '<tr><td colspan="2" class="empty">해당하는 회원이 없습니다.</td></tr>') +
       '</tbody></table></div>' +
-    '</div>';
+    '</div>'
+  );
+}
+async function vRoster(){
+  await live("roster", d => { S.data.roster = d; }, renderRoster, () => api("roster"));
 }
 function rosterFilter(v){
   S.data.rosterQuery = v;
@@ -813,25 +992,28 @@ function rosterFilter(v){
 }
 
 /* ────────── 4. 점수 (읽기) ────────── */
-async function vScores(){
-  const d = await api("scores");
-  S.data.scores = d;
+function renderScores(){
+  const d = S.data.scores || { items: [], summary: [], count: 0 };
   const q = (S.data.scoreQuery || "").trim();
-  const items = d.items.filter(i => !q || i.name.includes(q));
-  $("app").innerHTML =
+  const items = (d.items || []).filter(i => !q || i.name.includes(q));
+  setApp(
     '<div class="card pad">' +
       '<h2 class="sec">점수 기록 <span class="tag">읽기 전용</span></h2>' +
       '<p class="sub">최근 경기 기록과 회원별 에버리지입니다. (총 ' + d.count + '건)</p>' +
       '<div class="field"><input type="text" id="scoreQ" value="' + esc(q) + '" placeholder="이름 검색 (예: 홍길동)" oninput="scoreFilter(this.value)"></div>' +
       '<h3 style="font-size:14px;margin:14px 0 8px">회원별 에버리지</h3>' +
       '<div class="table-wrap"><table><thead><tr><th>회원</th><th class="num">평균</th><th class="num">하이게임</th><th class="num">게임수</th><th>최근</th></tr></thead><tbody>' +
-      d.summary.filter(s => !q || s.name.includes(q)).map(s => '<tr><td><b>' + esc(s.name) + '</b></td><td class="num">' + (s.avg === null ? "-" : s.avg) + '</td><td class="num">' + (s.high || "-") + '</td><td class="num">' + (s.games || 0) + '</td><td>' + esc(s.last || "-") + '</td></tr>').join("") +
+      (d.summary || []).filter(s => !q || s.name.includes(q)).map(s => '<tr><td><b>' + esc(s.name) + '</b></td><td class="num">' + (s.avg === null ? "-" : s.avg) + '</td><td class="num">' + (s.high || "-") + '</td><td class="num">' + (s.games || 0) + '</td><td>' + esc(s.last || "-") + '</td></tr>').join("") +
       '</tbody></table></div>' +
       '<h3 style="font-size:14px;margin:18px 0 8px">최근 기록</h3>' +
       '<div class="table-wrap" style="max-height:460px;overflow:auto"><table><thead><tr><th>날짜</th><th>행사</th><th>회원</th><th class="num">게임</th><th class="num">평균</th></tr></thead><tbody id="scoreBody">' +
       scoreRows(items) +
       '</tbody></table></div>' +
-    '</div>';
+    '</div>'
+  );
+}
+async function vScores(){
+  await live("scores", d => { S.data.scores = d; }, renderScores, () => api("scores"));
 }
 function scoreRows(items){
   if(!items.length) return '<tr><td colspan="5" class="empty">기록이 없습니다.</td></tr>';
@@ -854,12 +1036,11 @@ function scoreFilter(v){
 }
 
 /* ────────── 5. 티어 (읽기) ────────── */
-async function vTiers(){
-  const d = await api("tiers");
-  S.data.tiers = d;
+function renderTiers(){
+  const d = S.data.tiers || { items: [], thresholds: [] };
   const ths = (d.thresholds || []).filter(t => t.minAvg !== null).sort((a, b) => b.minAvg - a.minAvg);
-  const items = d.items.slice().sort((a, b) => (a.tier || 9) - (b.tier || 9) || (b.avg || 0) - (a.avg || 0));
-  $("app").innerHTML =
+  const items = (d.items || []).slice().sort((a, b) => (a.tier || 9) - (b.tier || 9) || (b.avg || 0) - (a.avg || 0));
+  setApp(
     '<div class="card pad">' +
       '<h2 class="sec">티어 현황 <span class="tag">읽기 전용</span></h2>' +
       '<p class="sub">평균 점수 기준 티어와 승급까지 남은 점수입니다.</p>' +
@@ -875,25 +1056,46 @@ async function vTiers(){
           '</div>' +
         '</div>'
       ).join("") + '</div>' +
-    '</div>';
+    '</div>'
+  );
+}
+async function vTiers(){
+  await live("tiers", d => { S.data.tiers = d; }, renderTiers, () => api("tiers"));
 }
 
 /* ────────── 6. 건의함 관리 (운영진) ────────── */
 let pollTimer = null;
 async function vAdminSuggest(){
-  const d = await rpc("admin_suggestions", {});
-  const items = (d.items || []).map(x => ({ ...x, updated_at: x.updated_at }));
-  const wasFirst = !S.data.adminSuggest;
-  const known = S.data.adminSuggest ? new Set(S.data.adminSuggest.items.map(i => i.id)) : null;
-  if(!wasFirst && known){
-    const fresh = items.filter(i => !known.has(i.id));
-    if(fresh.length){
-      toast("새 건의 " + fresh.length + "건", "[" + fresh[0].category + "] " + String(fresh[0].content).slice(0, 60), "ok");
-      notifyBrowser(fresh);
-    }
+  const myView = S.view;
+  const hit = cacheGet("adminSuggest");
+  let shown = false;
+  if(hit && hit.items){
+    S.data.adminSuggest = { items: hit.items, filter: (S.data.adminSuggest && S.data.adminSuggest.filter) || "all" };
+    if(S.view === myView) renderAdminSuggest();
+    shown = true;
   }
-  S.data.adminSuggest = { items: items, filter: (S.data.adminSuggest && S.data.adminSuggest.filter) || "all" };
-  renderAdminSuggest();
+  if(!shown) setApp(LOADING);
+  syncStart();
+  try {
+    const d = await rpc("admin_suggestions", {});
+    const items = (d && d.items) || [];
+    const before = (hit && hit.items) || [];
+    if(shown){
+      const known = new Set(before.map(i => i.id));
+      const fresh = items.filter(i => !known.has(i.id));
+      if(fresh.length){
+        toast("새 건의 " + fresh.length + "건", "[" + fresh[0].category + "] " + String(fresh[0].content).slice(0, 60), "ok");
+        notifyBrowser(fresh);
+      }
+    }
+    const changed = !sameData(items, before);
+    S.data.adminSuggest = { items: items, filter: (S.data.adminSuggest && S.data.adminSuggest.filter) || "all" };
+    cacheSet("adminSuggest", { items: items });
+    if(S.view === myView && (!shown || changed)) renderAdminSuggest();
+  } catch(e){
+    if(!shown) throw e;
+    toast("최신 자료를 받지 못했습니다", e.message || "", "bad");
+  } finally { syncStop(); }
   startPolling();
 }
 function renderAdminSuggest(){
@@ -933,6 +1135,7 @@ async function setSuggestionStatus(id, status){
     const r = await rpc("admin_suggestion_update", { p_id: id, p_status: status, p_note: null, p_delete: false });
     const it = S.data.adminSuggest.items.find(x => x.id === id);
     if(it && r && r.item) Object.assign(it, r.item);
+    cacheSet("adminSuggest", { items: S.data.adminSuggest.items });
     renderAdminSuggest();
   } catch(e){ toast("변경하지 못했습니다", e.message, "bad"); }
 }
@@ -942,6 +1145,7 @@ async function saveSuggestionNote(id){
     const r = await rpc("admin_suggestion_update", { p_id: id, p_status: null, p_note: el.value, p_delete: false });
     const it = S.data.adminSuggest.items.find(x => x.id === id);
     if(it && r && r.item) Object.assign(it, r.item);
+    cacheSet("adminSuggest", { items: S.data.adminSuggest.items });
     toast("메모를 저장했습니다");
   } catch(e){ toast("저장하지 못했습니다", e.message, "bad"); }
 }
@@ -950,6 +1154,7 @@ async function deleteSuggestion(id){
   try {
     await rpc("admin_suggestion_update", { p_id: id, p_status: null, p_note: null, p_delete: true });
     S.data.adminSuggest.items = S.data.adminSuggest.items.filter(x => x.id !== id);
+    cacheSet("adminSuggest", { items: S.data.adminSuggest.items });
     renderAdminSuggest();
     toast("삭제했습니다");
   } catch(e){ toast("삭제하지 못했습니다", e.message, "bad"); }
@@ -971,6 +1176,7 @@ function startPolling(){
       const known = new Set(S.data.adminSuggest.items.map(i => i.id));
       const fresh = items.filter(i => !known.has(i.id));
       S.data.adminSuggest.items = items;
+      cacheSet("adminSuggest", { items: items });
       if(fresh.length){ toast("새 건의 " + fresh.length + "건", "[" + fresh[0].category + "] " + String(fresh[0].content).slice(0, 60), "ok"); notifyBrowser(fresh); }
       renderAdminSuggest();
     } catch(e){}
@@ -980,10 +1186,31 @@ function stopPolling(){ if(pollTimer){ clearInterval(pollTimer); pollTimer = nul
 
 /* ────────── 7. 회원관리 (운영진) ────────── */
 async function vMembers(){
-  const [d, acc] = await Promise.all([api("members_full"), rpc("admin_list_accounts", {})]);
-  S.data.members = d;
-  S.data.accounts = (acc && acc.items) || [];
-  renderMembers();
+  const myView = S.view;
+  const hitM = cacheGet("members");
+  const hitA = cacheGet("accounts");
+  let shown = false;
+  if(hitM && hitM.items && hitA && hitA.items){
+    S.data.members = hitM;
+    S.data.accounts = hitA.items;
+    renderMembers();
+    shown = true;
+  }
+  if(!shown) setApp(LOADING);
+  syncStart();
+  try {
+    const [d, acc] = await Promise.all([api("members_full"), rpc("admin_list_accounts", {})]);
+    const accounts = (acc && acc.items) || [];
+    const changed = !sameData(d, hitM) || !sameData(accounts, (hitA && hitA.items) || []);
+    S.data.members = d;
+    S.data.accounts = accounts;
+    cacheSet("members", d);
+    cacheSet("accounts", { items: accounts });
+    if(S.view === myView && (!shown || changed)) renderMembers();
+  } catch(e){
+    if(!shown) throw e;
+    toast("최신 자료를 받지 못했습니다", e.message || "", "bad");
+  } finally { syncStop(); }
 }
 /* 회원관리: 전화번호 터치 → 확인창 → tel: 발신 */
 function telDigits(phone){
@@ -1096,6 +1323,7 @@ async function saveMember(row){
   try {
     const r = await api("member_save", body);
     S.editingMember = null;
+    invalidate("members", "roster", "dues", "stats");
     await vMembers();
     toast("저장했습니다", r.name + " (" + (row ? "수정" : "추가") + ")");
   } catch(e){ err.textContent = e.message; }
@@ -1106,6 +1334,7 @@ async function deleteAccount(id, username){
   try {
     await rpc("admin_delete_account", { target_user_id: id });
     S.data.accounts = (S.data.accounts || []).filter(x => x.id !== id);
+    invalidate("members", "accounts");
     renderMembers();
     toast("계정을 탈퇴시켰습니다", username + " · 삭제 완료");
   } catch(e){
@@ -1128,6 +1357,7 @@ async function toggleRole(id, current){
     await rpc("admin_set_role", { p_user_id: id, p_role: next });
     const a = S.data.accounts.find(x => x.id === id);
     if(a) a.role = next;
+    invalidate("members", "accounts");
     renderMembers();
     toast("역할을 바꿨습니다", (a ? a.username : "") + " → " + label);
   } catch(e){
@@ -1216,14 +1446,13 @@ function accSummaryHTML(items, opts){
   return sum + '<div class="modal-list m-list">' + list + '</div>';
 }
 
-async function vAccounting(){
-  const d = await api("accounting");
-  S.data.accounting = d;
+function renderAccounting(){
+  const d = S.data.accounting || { items: [], income: 0, expense: 0, balance: null };
   S.data.accSel = {};   // 화면을 다시 그리면 이전 선택(행 번호)은 버린다 — 내용이 바뀐 행을 잘못 지우지 않도록
   const form = S.data.accForm || (S.data.accForm = { open: false });
   const draft = S.data.quickDraft || "";
   S.data.quickDraft = "";
-  $("app").innerHTML =
+  setApp(
     '<div class="card pad">' +
       '<div class="row spread"><h2 class="sec">회계장부</h2><button class="ghost sm" onclick="loadAccounting()">새로고침</button></div>' +
       '<p class="sub">한 줄에 한 건씩 적으면 여러 건을 한 번에 기록합니다. 시트 <b>회계장부</b>에 즉시 반영됩니다.</p>' +
@@ -1244,8 +1473,26 @@ async function vAccounting(){
         '<button class="delsel" id="accDelBtn" type="button" disabled onclick="deleteSelectedAcc()">선택 삭제 (0건)</button>' +
       '</div>' +
       accListHTML(d.items || []) +
-    '</div>';
+    '</div>');
   syncAccPickUI();
+}
+async function vAccounting(){
+  const myView = S.view;
+  const hit = cacheGet("accounting");
+  let shown = false;
+  if(hit && hit.items){ S.data.accounting = hit; if(S.view === myView) renderAccounting(); shown = true; }
+  if(!shown) setApp(LOADING);
+  syncStart();
+  try {
+    const d = await api("accounting");
+    const changed = !sameData(d, hit);
+    S.data.accounting = d;
+    cacheSet("accounting", d);
+    if(S.view === myView && (!shown || changed)) renderAccounting();
+  } catch(e){
+    if(!shown) throw e;
+    toast("최신 자료를 받지 못했습니다", e.message || "", "bad");
+  } finally { syncStop(); }
 }
 
 function accListHTML(items){
@@ -1428,10 +1675,12 @@ async function runQuick(){
   }
   if(saved === items.length){
     S.data.quickDraft = "";
+    invalidateLedger();
     await vAccounting();
     toast(items.length + "건을 장부에 기록했습니다", accSavedLine(items));
   } else {
     S.data.quickDraft = items.slice(saved).map(it => it.line).join("\n");
+    if(saved) invalidateLedger();
     await vAccounting();
     toast(saved ? "일부만 기록했습니다" : "기록하지 못했습니다", (saved ? saved + "건 저장 · " : "") + (items.length - saved) + "건 실패: " + (firstErr ? firstErr.message : ""), "bad");
   }
@@ -1480,11 +1729,13 @@ async function submitAcc(){
   if(saved === items.length){
     S.data.accRows = [blankAccRow()];
     S.data.accNote = "";
+    invalidateLedger();
     await vAccounting();
     toast(items.length + "건을 장부에 기록했습니다", accSavedLine(items));
   } else {
     S.data.accRows = items.slice(saved).map(it => ({ date: it.date, type: it.type, category: it.category, member: it.member, desc: it.desc, amount: String(it.amount) }));
     if(!S.data.accRows.length) S.data.accRows = [blankAccRow()];
+    if(saved) invalidateLedger();
     await vAccounting();
     toast(saved ? "일부만 기록했습니다" : "기록하지 못했습니다", (saved ? saved + "건 저장 · " : "") + (items.length - saved) + "건 실패: " + (firstErr ? firstErr.message : ""), "bad");
   }
@@ -1540,7 +1791,8 @@ async function deleteSelectedAcc(){
   if(stale.length){
     S.data.accSel = {};
     S.data.accounting = fresh;
-    await vAccounting();
+    cacheSet("accounting", fresh);
+    renderAccounting();
     toast("장부 내용이 바뀌었습니다", "새로고침했으니 삭제할 항목을 다시 선택해 주세요.", "bad");
     return;
   }
@@ -1557,24 +1809,24 @@ async function deleteSelectedAcc(){
     const r = await api("accounting_delete", { rows: picks.map(p => ({ row: p.row, date: p.date, desc: p.desc, amount: p.amount })) });
     S.data.accSel = {};
     delete S.data.dues; delete S.data.stats;
+    invalidateLedger();
     await vAccounting();
     toast((r && r.deleted ? r.deleted : picks.length) + "건을 삭제했습니다", "회계장부 · 미납회비 · 통계요약에 반영됩니다.");
   } catch(e){
     S.data.accSel = {};
     delete S.data.dues; delete S.data.stats;
+    invalidateLedger();
     try { await vAccounting(); } catch(e2){}
     toast("삭제하지 못했습니다", e.message, "bad");
   }
 }
 
 /* ────────── 9. 미납회비 (운영진) ────────── */
-async function vDues(){
+function renderDues(){
+  const d = S.data.dues || { unpaid: [], paid: [], paidCount: 0, activeCount: 0 };
   const month = S.data.duesMonth || thisMonth();
-  S.data.duesMonth = month;
-  const d = await api("dues", { month: month });
-  S.data.dues = d;
   const unpaid = d.unpaid || [];
-  $("app").innerHTML =
+  setApp(
     '<div class="card pad">' +
       '<div class="row spread"><h2 class="sec">미납회비 추적</h2><button class="ghost sm" onclick="loadDues()">새로고침</button></div>' +
       '<p class="sub">선택한 달에 회비 납부 기록이 없는 <b>활성 회원</b>만 모아서 보여 줍니다.</p>' +
@@ -1600,7 +1852,12 @@ async function vDues(){
         '<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>회원</th><th>납부일</th><th class="num">금액</th></tr></thead><tbody>' +
         (d.paid || []).map(p => '<tr><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.paidDate) + '</td><td class="num">' + nfmt(p.paidAmount) + '</td></tr>').join("") +
         '</tbody></table></div></details>' +
-    '</div>';
+    '</div>');
+}
+async function vDues(){
+  const month = S.data.duesMonth || thisMonth();
+  S.data.duesMonth = month;
+  await live("dues:" + month, d => { S.data.dues = d; }, renderDues, () => api("dues", { month: month }));
 }
 function changeDuesMonth(v){ S.data.duesMonth = v; vDues().catch(e => toast("불러오지 못했습니다", e.message, "bad")); }
 async function loadDues(){ try { await vDues(); toast("불러왔습니다"); } catch(e){ toast("불러오지 못했습니다", e.message, "bad"); } }
@@ -1610,6 +1867,7 @@ async function applyDuesConfig(){
   if(!confirm(month + " · 월회비 " + nfmt(fee) + "원을 시트 '미납회비추적'에 반영할까요?")) return;
   try {
     const r = await api("dues_config", { month: month, fee: fee });
+    invalidate("dues");
     await vDues();
     toast("시트에 반영했습니다", month + " · " + nfmt(fee) + "원");
   } catch(e){ toast("반영하지 못했습니다", e.message, "bad"); }
@@ -1617,12 +1875,35 @@ async function applyDuesConfig(){
 
 /* ────────── 10. 점수 (운영진) ────────── */
 async function vScoresAdmin(){
-  const [d, roster] = await Promise.all([api("scores"), api("roster")]);
-  S.data.scores = d; S.data.roster = roster;
-  const names = roster.members.map(m => m.name);
+  const myView = S.view;
+  const hitS = cacheGet("scores"), hitR = cacheGet("roster");
+  let shown = false;
+  if(hitS && hitS.items && hitR && hitR.members){
+    S.data.scores = hitS;
+    S.data.roster = hitR;
+    if(S.view === myView) renderScoresAdmin();
+    shown = true;
+  }
+  if(!shown) setApp(LOADING);
+  syncStart();
+  try {
+    const d = await fetchParts(["scores", "roster"]);   // 두 시트를 한 번의 요청으로 받는다
+    const changed = !sameData(d.scores, hitS) || !sameData(d.roster, hitR);
+    if(d.scores){ S.data.scores = d.scores; cacheSet("scores", d.scores); }
+    if(d.roster){ S.data.roster = d.roster; cacheSet("roster", d.roster); }
+    if(S.view === myView && (!shown || changed)) renderScoresAdmin();
+  } catch(e){
+    if(!shown) throw e;
+    toast("최신 자료를 받지 못했습니다", e.message || "", "bad");
+  } finally { syncStop(); }
+}
+function renderScoresAdmin(){
+  const d = S.data.scores || { items: [], count: 0 };
+  const roster = S.data.roster || { members: [] };
+  const names = (roster.members || []).map(m => m.name);
   const q = (S.data.scoreQuery || "").trim();
-  const items = d.items.filter(i => !q || i.name.includes(q));
-  $("app").innerHTML =
+  const items = (d.items || []).filter(i => !q || i.name.includes(q));
+  setApp(
     '<div class="card pad">' +
       '<h2 class="sec">점수관리</h2>' +
       '<p class="sub">점수를 입력하면 시트 <b>점수관리</b>에 행이 추가되고 총점·평균·최고점이 자동 계산됩니다.</p>' +
@@ -1642,7 +1923,7 @@ async function vScoresAdmin(){
       '<div class="table-wrap" style="max-height:480px;overflow:auto"><table><thead><tr><th>날짜</th><th>행사</th><th>회원</th><th class="num">게임</th><th class="num">총점</th><th class="num">평균</th><th class="num">최고</th></tr></thead><tbody>' +
       (items.length ? items.slice(0, 300).map(i => '<tr><td>' + esc(i.date) + '</td><td>' + esc(i.event) + '</td><td><b>' + esc(i.name) + '</b></td><td class="num">' + esc(i.games.join("·")) + '</td><td class="num">' + (i.total === null ? "-" : i.total) + '</td><td class="num">' + (i.avg === null ? "-" : i.avg) + '</td><td class="num">' + (i.high === null ? "-" : i.high) + '</td></tr>').join("") : '<tr><td colspan="7" class="empty">기록이 없습니다.</td></tr>') +
       '</tbody></table></div>' +
-    '</div>';
+    '</div>');
 }
 async function submitScore(){
   const err = $("sErr");
@@ -1657,17 +1938,17 @@ async function submitScore(){
   if(![body.g1, body.g2, body.g3, body.g4].some(v => v && Number(v) > 0)){ err.textContent = "게임 점수를 1개 이상 입력해 주세요."; return; }
   try {
     const r = await api("score_add", body);
+    invalidate("scores", "roster", "members", "tiers", "stats");
     await vScoresAdmin();
     toast("점수를 기록했습니다", r.name + " · 총점 " + r.total + " · 평균 " + r.avg + " (" + r.row + "행)");
   } catch(e){ err.textContent = e.message; }
 }
 
 /* ────────── 11. 티어 (운영진) ────────── */
-async function vTiersAdmin(){
-  const d = await api("tiers");
-  S.data.tiers = d;
+function renderTiersAdmin(){
+  const d = S.data.tiers || { items: [], thresholds: [] };
   const ths = (d.thresholds || []).slice().sort((a, b) => (a.tier || 0) - (b.tier || 0));
-  $("app").innerHTML =
+  setApp(
     '<div class="card pad">' +
       '<h2 class="sec">티어 관리</h2>' +
       '<p class="sub">기준 점수로 전체 티어를 다시 계산합니다. 회원별 게임수·티어는 <b>회원 뷰 → 티어</b>에서 확인할 수 있습니다.</p>' +
@@ -1676,7 +1957,10 @@ async function vTiersAdmin(){
         '<div><label class="f">' + tierName(t.tier) + ' 최소 평균</label><input type="number" id="th' + i + '" value="' + (t.minAvg === null ? "" : t.minAvg) + '" inputmode="numeric"></div>'
       ).join("") + '</div>' +
       '<div class="row"><button class="ghost sm" onclick="saveThresholds()">기준 점수 저장</button><button class="ghost sm" onclick="recalcTiers()">티어 재계산</button></div>' +
-    '</div>';
+    '</div>');
+}
+async function vTiersAdmin(){
+  await live("tiers", d => { S.data.tiers = d; }, renderTiersAdmin, () => api("tiers"));
 }
 async function saveTier(name, row){
   try {
@@ -1697,6 +1981,7 @@ async function saveThresholds(){
   if(!confirm("티어 기준 점수를 저장할까요? 시트 '코드' H:I 가 바뀝니다.")) return;
   try {
     await api("tier_config_set", { thresholds: list });
+    invalidate("tiers");
     await vTiersAdmin();
     toast("기준 점수를 저장했습니다");
   } catch(e){ toast("저장하지 못했습니다", e.message, "bad"); }
@@ -1705,22 +1990,22 @@ async function recalcTiers(){
   if(!confirm("기준 점수에 맞춰 모든 회원의 티어를 다시 계산할까요? (시트 '티어' E열 갱신)")) return;
   try {
     const r = await api("tier_recalc");
+    invalidate("tiers");
     await vTiersAdmin();
     toast("티어를 다시 계산했습니다", r.updated + "명 변경");
   } catch(e){ toast("계산하지 못했습니다", e.message, "bad"); }
 }
 
 /* ────────── 12. 통계요약 (운영진) ────────── */
-async function vStats(){
-  const d = await api("stats");
-  S.data.stats = d;
+function renderStats(){
+  const d = S.data.stats || { grid: [] };
   const grid = d.grid || [];
   const per = [];
   for(let r = 4; r < grid.length; r++){
     const name = grid[r] && grid[r][3], avg = grid[r] && grid[r][4];
     if(name) per.push({ name: name, avg: avg });
   }
-  $("app").innerHTML =
+  setApp(
     '<div class="card pad">' +
       '<div class="row spread"><h2 class="sec">통계요약</h2><button class="ghost sm" onclick="vStats()">새로고침</button></div>' +
       '<p class="sub">시트 <b>통계요약</b> 기준입니다. (' + esc(d.today || "") + ')</p>' +
@@ -1731,7 +2016,10 @@ async function vStats(){
       '<div class="table-wrap"><table><thead><tr><th>회원</th><th class="num">평균점수</th></tr></thead><tbody>' +
       (per.length ? per.map(p => '<tr><td><b>' + esc(p.name) + '</b></td><td class="num">' + r2(p.avg) + '</td></tr>').join("") : '<tr><td colspan="2" class="empty">데이터가 없습니다.</td></tr>') +
       '</tbody></table></div>' +
-    '</div>';
+    '</div>');
+}
+async function vStats(){
+  await live("stats", d => { S.data.stats = d; }, renderStats, () => api("stats"));
 }
 
 /* ────────── 홈 화면 추가 (PWA) ────────── */
@@ -1817,6 +2105,7 @@ function showInstallHelp(){
       const h = (location.hash || "").replace("#", "");
       const allowed = (NAV[role()] || NAV.guest).map(n => n.k);
       go(h && allowed.indexOf(h) >= 0 ? h : defaultView());
+      setTimeout(() => { prefetchRole(); }, 800);
     } catch(e){
       clearSession(); renderHeader(); go("suggest");
     }
