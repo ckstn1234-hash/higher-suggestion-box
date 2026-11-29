@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1e3d">
 <title>HIGHER 볼링클럽</title>
 <link rel="icon" href="./logo.png">
@@ -21,7 +21,10 @@
     --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
+  /* ── 직접 화면 확대 차단(핀치 줌·더블탭 줌) ──
+     iOS는 viewport의 user-scalable=no를 무시하므로 touch-action + JS 제스처 차단을 함께 쓴다.
+     한 손가락 스크롤·입력칸 커서 이동·글자 선택·키보드 동작은 그대로 둔다(확대만 막는다). */
+  html,body{margin:0;padding:0;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
     background:var(--bg); color:var(--ink); line-height:1.55;
@@ -522,6 +525,21 @@
 <div id="toasts"></div>
 
 <script>
+/* ────────── 화면 직접 확대(핀치 줌) 차단 ──────────
+   iOS Safari는 두 손가락 제스처 때 gesturestart/gesturechange/gestureend를 보낸다. 이를 취소하고,
+   두 손가락 touchmove만 막아 확대를 막는다. 한 손가락 터치·스크롤, 입력칸 탭/커서/선택/키보드는
+   전혀 건드리지 않으므로 글자 입력·로그인은 평소와 같이 동작한다.
+   (더블탭 확대는 위 CSS의 touch-action: pan-x pan-y가 막는다) */
+(function () {
+  const block = e => { if (e.cancelable) e.preventDefault(); };
+  ["gesturestart", "gesturechange", "gestureend"].forEach(t => {
+    document.addEventListener(t, block, { passive: false });
+  });
+  document.addEventListener("touchmove", e => {
+    if (e.touches && e.touches.length > 1) block(e);
+  }, { passive: false });
+})();
+
 /* ────────── 설정 ────────── */
 const SUPABASE_URL = "https://knsvyoofwzivcfpmcpet.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtuc3Z5b29md3ppdmNmcG1jcGV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4ODQ1MzEsImV4cCI6MjExMTQ2MDUzMX0.CLUMkIv6WNHJJ2qfOGVhL2jtnRNV2R7rk4kWJMNtPq8";
@@ -1039,7 +1057,7 @@ function profileOf(p){
 
 async function logout(){
   closeModal();
-  try { if(S.session) await fetch(SUPABASE_URL + "/auth/v1/logout", { method:"POST", headers:{ "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token } }); } catch(e){}
+  try { if(S.session) await fetch(SUPABASE_URL + "/auth/v1/logout?scope=local", { method:"POST", headers:{ "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token } }); } catch(e){}
   clearSession(); S.data = {}; cacheClear(); stopPolling(); hrStopUnread(); go("suggest"); renderHeader(); toast("로그아웃되었습니다");
 }
 

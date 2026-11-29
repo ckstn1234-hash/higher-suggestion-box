@@ -108,7 +108,18 @@
 - **일시 오류로 로그아웃하지 않는다**: 갱신 실패가 네트워크 단절·5xx·429면 세션을 남겨 두고 다음 시도에서 복구한다. Auth 서버가 400/401/403(토큰 무효·만료)을 돌려준 경우에만 `clearSession()`.
 - **미리 갱신**: 앱으로 돌아올 때(`visibilitychange`)와 15분 간격 점검으로 액세스 토큰을 만료 전에 조용히 교체한다.
 
+## 화면 확대 방지 (v20)
+
+손가락으로 화면을 직접 확대(핀치 줌·더블탭 줌)하는 것만 막는다. 입력칸에 글자를 넣거나 로그인할 때의 동작(커서·선택·키보드)은 예전과 똑같다.
+
+- **viewport**: `width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover` — 안드로이드(Chrome·삼성 인터넷)는 이 값으로 확대를 막는다.
+- **CSS**: `html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100% }` — 더블탭 확대를 막고, 한 손가락 스크롤은 그대로 둔다.
+- **JS**: iOS Safari는 `user-scalable=no`를 무시하므로 `gesturestart`·`gesturechange`·`gestureend`와 두 손가락 `touchmove`(`e.touches.length > 1`)만 `preventDefault()`로 취소한다. 한 손가락 터치·입력칸 커서·글자 선택·키보드는 손대지 않는다.
+- **입력칸 글자 크기는 바꾸지 않았다** — iOS가 입력칸 포커스 때 자동으로 살짝 확대하는 동작은 그대로 남겨 두었다(입력할 때 불편하지 않게).
+
 ## 유지보수 메모
+
+- **로그아웃은 기기 하나만**: 앱의 `logout()`은 `POST /auth/v1/logout?scope=local`로 그 기기의 세션만 끝낸다. scope를 빼면 Supabase 기본값(global)이라 **그 계정의 모든 기기(사용자 아이폰 포함) 로그인이 함께 풀린다**. 자동화 브라우저에서 세션을 정리할 때도 반드시 `scope=local`을 쓴다.
 
 - Supabase 무료 플랜은 7일 정도 사용이 없으면 일시 중지됩니다. `POST /rest/v1/rpc/ping` 을 주기적으로 호출하면 계속 깨어 있습니다.
 - Apps Script 코드를 바꾸면 **배포 → 배포 관리 → 수정 → 새 버전**으로 다시 배포해야 라이브에 반영됩니다.
