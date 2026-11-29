@@ -1280,6 +1280,12 @@ function showInstallHelp(){
     window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(()=>{}); });
   }
   window.addEventListener("resize", syncHeaderHeight);
+  window.addEventListener("hashchange", () => {
+    const h = (location.hash || "").replace("#", "");
+    if(!h) return;
+    const allowed = (NAV[role()] || NAV.guest).map(n => n.k);
+    if(allowed.indexOf(h) >= 0 && h !== S.view) go(h);
+  });
   window.addEventListener("orientationchange", () => setTimeout(syncHeaderHeight, 120));
   if(window.ResizeObserver){ try { new ResizeObserver(syncHeaderHeight).observe(document.querySelector("header.top")); } catch(e){} }
   try {
