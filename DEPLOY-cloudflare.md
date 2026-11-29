@@ -7,12 +7,32 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v19 (Production, 2026-11-29 16:23 KST, 활성 배포 `https://5b5a64cc.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://5b5a64cc.higher-club.pages.dev (v18은 `72bb76ad`) |
-| 캐시 버전 | `higher-v19-2026-11-29` |
+| 현재 배포 | v20 (Production, 2026-11-29 16:32 KST, 활성 배포 `https://37f044df.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://37f044df.higher-club.pages.dev (v19는 `5b5a64cc`) |
+| 캐시 버전 | `higher-v20-2026-11-29` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/` 커밋 `e7b8053`, `work/higher-pages.zip` |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md` sha256 `d47f6769…` / `61ba82f6…` / `1f7a8c10…` = 로컬과 동일, `VERSION` `higher-v19-2026-11-29` |
+| 소스 | `work/higher-suggestion-box-live/` 커밋 `4a7652c`, `work/higher-pages.zip` |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `7661f7dd…` / `77c46775…` / `dd3f5d03…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v20-2026-11-29` |
+
+## v20에 들어간 변경 (2026-11-29 16:32) — 화면 직접 확대(핀치·더블탭) 차단
+
+사용자 요청: "웹앱 직접 확대 못하게 설정 가능해?" / 추가: "박스에 입력할때, 로그인할때 등등 이럴때 빼고는 직접확대 못하도록" → **손가락으로 화면을 직접 확대하는 동작만** 막고, 입력칸 글자 크기·포커스·키보드·커서/선택은 손대지 않았다.
+
+1. **viewport** — `width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover`. 안드로이드 Chrome·삼성 인터넷은 이 값으로 확대가 막힌다.
+2. **CSS** — `html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100% }`. 더블탭 확대를 막고 한 손가락 스크롤은 유지한다.
+3. **JS** — iOS Safari는 `user-scalable=no`를 무시하므로 `gesturestart`·`gesturechange`·`gestureend`와 두 손가락 `touchmove`(`e.touches.length > 1`)만 `preventDefault()`로 취소한다. 한 손가락 터치·입력칸 탭/커서/글자 선택/키보드는 건드리지 않는다(예전과 동일).
+4. **입력칸 글자 크기는 그대로** — 처음 초안에서는 iOS 자동 확대를 없애려고 입력칸을 16px로 올렸지만, 사용자가 "입력·로그인할 때는 빼고"라고 정정해 **모든 font-size 변경을 되돌렸다**(index.html diff에 폰트 변경 없음). iOS가 입력칸 포커스 때 살짝 확대하는 동작은 그대로 남는다.
+5. **로그아웃 `scope=local`** — `logout()`의 `POST /auth/v1/logout`에 `?scope=local`을 붙여 그 기기 세션만 끝낸다(예전에는 scope가 없어 global로 나가 사용자 아이폰 세션까지 끊겼다).
+6. **`sw.js` v20** — `VERSION`만 `higher-v20-2026-11-29`로 올림.
+
+### 검증 (2026-11-29)
+
+- 미리보기 배포 `zoomtest`(https://493b8014.higher-club.pages.dev)에 QA 페이지(`work/higher-suggestion-webapp/qa/zoom.html`)를 함께 올려 390×800·360×760 iframe에서 측정 → **모두 통과**: viewport 문자열, `html`/`body` computed `touch-action: pan-x pan-y`, `gesturestart` `preventDefault`됨, 두 손가락 `touchmove` 차단·한 손가락 `touchmove` 통과, 가로 넘침 0px, 입력칸 폰트 15px(변경 없음), 입력칸 포커스 정상, 세로 스크롤 정상. 스크린샷 `browser/v20-zoom-qa-390-2026-11-29-163338.png`.
+- 로그인 화면(미리보기)에서 아이디·비밀번호 칸에 실제로 입력·삭제해 **타이핑이 그대로 동작**함을 확인(로그인 시도는 하지 않음, `admin` 계정은 열지 않음).
+- 검증 후 `zoomtest` 미리보기는 삭제(지금 `zoomtest.higher-club.pages.dev` → 404). 운영 배포 직후 `/`·`/sw.js`·`/README.md`·`/manifest.json` 바이트 일치 확인.
+- **확인하지 못한 것**: 실제 iOS 기기에서의 핀치/더블탭 차단은 이 자동화 브라우저(Chrome/Windows)로는 실측할 수 없다. JS 이벤트 배선과 CSS 값으로만 확인했다. 사용자가 아이폰 홈 화면 앱에서 직접 확인해야 한다.
+
+> **참고(트레이드오프)** — 화면 확대를 막으면 시력이 불편한 사용자는 확대할 수 없다(브라우저/OS의 손쉬운 사용 확대는 별개). 요청대로 적용했고, 되돌리려면 위 1~3(viewport·CSS·JS)만 원복하면 된다.
 
 ## v19에 들어간 변경 (2026-11-29 16:23) — 건의함 운영진 의견(댓글)
 
