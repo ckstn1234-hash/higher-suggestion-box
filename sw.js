@@ -2,8 +2,9 @@
  * - 앱 껍데기(HTML·로고·매니페스트)만 캐시해서 홈 화면 앱이 빠르게 뜨게 한다.
  * - 화면은 항상 네트워크 우선(새 수정이 즉시 반영), 실패했을 때만 캐시를 쓴다.
  * - Supabase / Apps Script API 요청은 절대 캐시하지 않는다(항상 실시간).
+ * - HighRoll @태그 웹 푸시(잠금화면 알림)를 받아 표시한다.
  */
-const VERSION = "higher-v14-2026-11-29";
+const VERSION = "higher-v15-2026-11-29";
 const SHELL = [
   "./",
   "./index.html",
@@ -54,5 +55,42 @@ self.addEventListener("fetch", event => {
         return res;
       })
       .catch(() => caches.match(cacheKey).then(r => r || caches.match("./index.html")).then(r => r || caches.match("./")))
+  );
+});
+
+/* ────────── 웹 푸시: 잠금화면/알림센터 표시 ────────── */
+self.addEventListener("push", event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) {}
+  const data = d.data || {};
+  let url = d.url || "./#highroll";
+  // 해당 글로 바로 이동할 수 있게 글 id를 쿼리로 붙인다 (?hrpost=<id>#highroll)
+  if (data.post_id) {
+    const q = (url.indexOf("?") >= 0 ? "&" : "?") + "hrpost=" + encodeURIComponent(data.post_id);
+    url = url.indexOf("#") >= 0 ? url.replace("#", q + "#") : url + q;
+  }
+  event.waitUntil(self.registration.showNotification(d.title || "HIGHER", {
+    body: d.body || "",
+    icon: d.icon || "./icon-192.png",
+    badge: d.badge || "./icon-192.png",
+    tag: d.tag || "higher",
+    data: Object.assign({}, data, { url: url }),
+    renotify: true
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "./#highroll";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        if ("focus" in c) {
+          try { c.navigate(url); } catch (e) {}
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    })
   );
 });
