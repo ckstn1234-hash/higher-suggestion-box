@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="HIGHER">
 <style>
   :root{
@@ -25,12 +25,14 @@
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
     background:var(--bg); color:var(--ink); line-height:1.55;
-    min-height:100vh; display:flex; flex-direction:column; -webkit-text-size-adjust:100%;
+    min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; -webkit-text-size-adjust:100%;
+    overflow-x:hidden;
   }
   a{color:inherit}
   .wrap{width:100%;max-width:860px;margin:0 auto;padding:0 16px}
-  /* iOS 홈화면 앱(black-translucent)에서는 화면 맨 위가 상태바와 겹치므로 노치/상태바 높이만큼 헤더를 내린다 */
-  header.top{background:linear-gradient(160deg,#12224a 0%,#0f1e3d 60%,#0b1730 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 0 0;position:sticky;top:0;z-index:30;box-shadow:0 6px 20px rgba(9,17,36,.18)}
+  /* 헤더는 화면 위쪽에 fixed로 붙이고, 실제 높이는 JS가 --hdr에 넣어 main 위 여백으로 확보한다.
+     iOS 상태바는 black 스타일(웹뷰가 상태바 아래에서 시작)이라 헤더가 시계·배터리 영역을 침범하지 않는다. */
+  header.top{background:linear-gradient(160deg,#12224a 0%,#0f1e3d 60%,#0b1730 100%);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 0 0;position:fixed;left:0;right:0;top:0;z-index:30;box-shadow:0 6px 20px rgba(9,17,36,.18)}
   .brand{display:flex;align-items:center;gap:11px}
   .logo-tile{width:48px;height:48px;border-radius:13px;overflow:hidden;flex:none;background:#0b0b0d;border:1px solid rgba(255,255,255,.14);box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center;padding:3px}
   .logo-tile img{width:100%;height:100%;object-fit:contain;display:block}
@@ -55,7 +57,7 @@
   nav.tabs button.on{background:#fff;color:var(--navy)}
   nav.tabs button .dot{display:inline-block;min-width:17px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:17px;text-align:center}
 
-  main{flex:1;padding:18px 0 44px}
+  main{flex:1;padding:calc(var(--hdr,124px) + 6px) 0 44px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   .pad{padding:18px}
   h2.sec{font-size:18px;margin:0 0 4px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -69,15 +71,18 @@
   .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 
   label.f{display:block;font-size:12.5px;font-weight:800;color:#374151;margin:0 0 6px}
-  input[type=text],input[type=password],input[type=number],input[type=date],input[type=month],select,textarea{
-    width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;font-size:15px;
+  input[type=text],input[type=password],input[type=number],input[type=date],input[type=month],input[type=time],select,textarea{
+    display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+    border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;font-size:15px;
     font-family:inherit;color:var(--ink);background:#fbfbfd;outline:none;transition:.15s;
   }
   input:focus,select:focus,textarea:focus{border-color:var(--navy);background:#fff}
   textarea{min-height:140px;line-height:1.6;resize:vertical}
   .field{margin-bottom:12px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .grid2 > *,.grid4 > *{min-width:0}
+  .grid2 input,.grid2 select,.grid4 input,.grid4 select{width:100%;min-width:0;max-width:100%}
 
   button.primary{width:100%;border:0;border-radius:12px;background:var(--navy);color:#fff;font-size:15px;font-weight:800;padding:14px;cursor:pointer;font-family:inherit;transition:.15s}
   button.primary:hover{background:var(--navy-soft)}
@@ -177,8 +182,8 @@
   .switch a{color:var(--blue);font-weight:700;cursor:pointer;text-decoration:none}
   .linkbtn{background:none;border:0;padding:2px 4px;color:var(--blue);font-weight:800;cursor:pointer;font-family:inherit;font-size:13px;text-decoration:underline}
 
-  .cmdbar{display:flex;gap:8px}
-  .cmdbar input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+  .cmdbar{display:flex;gap:8px;min-width:0}
+  .cmdbar input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;flex:1 1 auto;width:auto;min-width:0}
   .cmdbar button{flex:none;border-radius:11px;padding:0 16px;font-weight:800;font-size:13.5px;border:0;background:var(--navy);color:#fff;cursor:pointer;font-family:inherit}
   .kbd{display:inline-block;font-family:ui-monospace,Menlo,monospace;background:#eef2ff;color:#3b4f8f;border-radius:6px;padding:1px 6px;font-size:12px}
   .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#4b5563}
@@ -187,8 +192,14 @@
   footer.foot{padding:18px 0 calc(30px + env(safe-area-inset-bottom,0px));text-align:center;color:#9aa3b2;font-size:11.5px}
   footer.foot img{width:74px;opacity:.5;display:block;margin:0 auto 8px;border-radius:10px}
 
+  /* 좁은 모바일: 2열 폼 그리드는 모두 1열로 내려 입력칸이 겹치거나 삐져나오지 않게 한다 */
+  @media(max-width:640px){
+    .grid2{grid-template-columns:1fr}
+    .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .field{margin-bottom:11px}
+  }
   @media(max-width:560px){
-    .grid4{grid-template-columns:repeat(2,1fr)}
+    .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
     .brand h1{font-size:15.5px}
     .ibtn .label{display:none}
     .ibtn{padding:8px}
@@ -507,6 +518,14 @@ function renderNav(){
     }
     return '<button class="' + (S.view === n.k ? "on" : "") + '" onclick="go(\'' + n.k + '\')">' + esc(n.t) + dot + '</button>';
   }).join("");
+  syncHeaderHeight();
+}
+/* fixed 헤더의 실제 높이를 측정해 main 위 여백(--hdr)으로 넘긴다 → 어떤 기기·글자 크기에서도 헤더가 본문을 가리지 않는다 */
+function syncHeaderHeight(){
+  const h = document.querySelector("header.top");
+  if(!h) return;
+  const px = Math.round(h.offsetHeight || 0);
+  if(px > 0) document.documentElement.style.setProperty("--hdr", px + "px");
 }
 
 /* ────────── 라우팅 ────────── */
@@ -643,7 +662,7 @@ async function vScores(){
     '<div class="card pad">' +
       '<h2 class="sec">점수 기록 <span class="tag">읽기 전용</span></h2>' +
       '<p class="sub">최근 경기 기록과 회원별 에버리지입니다. (총 ' + d.count + '건)</p>' +
-      '<div class="field"><input type="text" id="scoreQ" value="' + esc(q) + '" placeholder="이름 검색 (예: 김찬수)" oninput="scoreFilter(this.value)"></div>' +
+      '<div class="field"><input type="text" id="scoreQ" value="' + esc(q) + '" placeholder="이름 검색 (예: 홍길동)" oninput="scoreFilter(this.value)"></div>' +
       '<h3 style="font-size:14px;margin:14px 0 8px">회원별 에버리지</h3>' +
       '<div class="table-wrap"><table><thead><tr><th>회원</th><th class="num">평균</th><th class="num">하이게임</th><th class="num">게임수</th><th>최근</th></tr></thead><tbody>' +
       d.summary.filter(s => !q || s.name.includes(q)).map(s => '<tr><td><b>' + esc(s.name) + '</b></td><td class="num">' + (s.avg === null ? "-" : s.avg) + '</td><td class="num">' + (s.high || "-") + '</td><td class="num">' + (s.games || 0) + '</td><td>' + esc(s.last || "-") + '</td></tr>').join("") +
@@ -908,8 +927,8 @@ async function vAccounting(){
       '<div class="row spread"><h2 class="sec">회계장부</h2><button class="ghost sm" onclick="loadAccounting()">새로고침</button></div>' +
       '<p class="sub">명령어로 바로 기록하거나 아래 입력 폼을 쓰세요. 시트 <b>회계장부</b>에 즉시 반영됩니다.</p>' +
       '<label class="f">빠른 입력</label>' +
-      '<div class="cmdbar"><input type="text" id="cmd" placeholder="/회비 김찬수 10000" onkeydown="if(event.key===\'Enter\')runQuick()"><button onclick="runQuick()">입력</button></div>' +
-      '<p class="hint"><span class="kbd">/회비 이름 금액</span> · <span class="kbd">/지출 내역 금액</span> · <span class="kbd">/수입 내역 금액</span> 예) <span class="kbd">/회비 김찬수 10000</span>, <span class="kbd">/지출 운영비 10000</span></p>' +
+      '<div class="cmdbar"><input type="text" id="cmd" placeholder="/회비 홍길동 10000" onkeydown="if(event.key===\'Enter\')runQuick()"><button onclick="runQuick()">입력</button></div>' +
+      '<p class="hint"><span class="kbd">/회비 이름 금액</span> · <span class="kbd">/지출 내역 금액</span> · <span class="kbd">/수입 내역 금액</span> 예) <span class="kbd">/회비 홍길동 10000</span>, <span class="kbd">/지출 운영비 10000</span></p>' +
       '<div class="row" style="margin:12px 0 4px"><button class="ghost sm" onclick="toggleAccForm()">' + (form.open ? "입력 폼 닫기" : "＋ 직접 입력 폼 열기") + '</button></div>' +
       (form.open ? accForm() : "") +
       '<div class="stats" style="margin-top:14px">' +
@@ -934,8 +953,8 @@ function accForm(){
       '<div class="field"><label class="f">구분</label><select id="aType"><option>수입</option><option>지출</option></select></div>' +
       '<div class="field"><label class="f">카테고리</label><select id="aCat">' + cats.map(c => '<option>' + c + '</option>').join("") + '</select></div>' +
       '<div class="field"><label class="f">금액</label><input type="number" id="aAmount" inputmode="numeric" placeholder="10000"></div>' +
-      '<div class="field"><label class="f">회원명 (선택)</label><input type="text" id="aMember" placeholder="김찬수"></div>' +
-      '<div class="field"><label class="f">내역</label><input type="text" id="aDesc" placeholder="김찬수 회비"></div>' +
+      '<div class="field"><label class="f">회원명 (선택)</label><input type="text" id="aMember" placeholder="홍길동"></div>' +
+      '<div class="field"><label class="f">내역</label><input type="text" id="aDesc" placeholder="홍길동 회비"></div>' +
     '</div>' +
     '<div class="field"><label class="f">비고</label><input type="text" id="aNote"></div>' +
     '<p class="err" id="aErr"></p>' +
@@ -1203,8 +1222,12 @@ function showInstallHelp(){
   if("serviceWorker" in navigator){
     window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(()=>{}); });
   }
+  window.addEventListener("resize", syncHeaderHeight);
+  window.addEventListener("orientationchange", () => setTimeout(syncHeaderHeight, 120));
+  if(window.ResizeObserver){ try { new ResizeObserver(syncHeaderHeight).observe(document.querySelector("header.top")); } catch(e){} }
   S.session = loadSession();
   renderHeader();
+  syncHeaderHeight();
   if(!S.session){ go("suggest"); return; }
   (async () => {
     try {
