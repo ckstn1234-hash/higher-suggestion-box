@@ -7,12 +7,24 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v18 (Production, 2026-11-29 16:11 KST, 활성 배포 `https://72bb76ad.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://72bb76ad.higher-club.pages.dev (v17은 `482b6697`) |
-| 캐시 버전 | `higher-v18-2026-11-29` |
+| 현재 배포 | v19 (Production, 2026-11-29 16:23 KST, 활성 배포 `https://5b5a64cc.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://5b5a64cc.higher-club.pages.dev (v18은 `72bb76ad`) |
+| 캐시 버전 | `higher-v19-2026-11-29` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/` 커밋 `35672d5`, `work/higher-pages.zip` |
-| 검증 | 배포본 `/` 응답 sha256 `8ebcddda…` = 로컬 `index.html`, `sw.js` sha256 `61048d5b…`, `README.md` `22862321…`, `VERSION` `higher-v18-2026-11-29` |
+| 소스 | `work/higher-suggestion-box-live/` 커밋 `e7b8053`, `work/higher-pages.zip` |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md` sha256 `d47f6769…` / `61ba82f6…` / `1f7a8c10…` = 로컬과 동일, `VERSION` `higher-v19-2026-11-29` |
+
+## v19에 들어간 변경 (2026-11-29 16:23) — 건의함 운영진 의견(댓글)
+
+1. **DB `public.suggestion_comments`** (`db/schema_v4_suggestion_comments.sql`) — 건의 1건에 운영진이 각자 의견을 남긴다. anon 권한 회수 + RLS(`is_admin()`), INSERT는 `author_id = auth.uid()`, DELETE는 본인 것만. BEFORE INSERT 트리거가 `author_id`·`author_name`(=`member_name`→`username`→`'운영진'`)·`content`(1~1,000자)를 서버에서 확정하고 클라이언트가 보낸 값을 덮어쓴다.
+2. **RPC** — `admin_suggestion_comment_add(p_suggestion_id, p_content)`, `admin_suggestion_comment_delete(p_comment_id)`, 그리고 `admin_suggestions()`가 각 건의 `comments` 배열(오래된 순)을 함께 반환.
+3. **화면** — `건의함 관리` 카드 하단의 단일 메모 입력칸을 의견 영역으로 교체: 의견 목록(이름·시각·내용), 본인 의견만 `삭제`(확인창), 입력창 + `등록`(Enter/Shift+Enter), 기존 `admin_note`는 `이전 메모(읽기 전용)`로 유지. 20초 자동 갱신이 화면을 다시 그려도 **작성 중인 문장과 커서가 유지**된다.
+4. **`sw.js` v19** — `VERSION`만 `higher-v19-2026-11-29`로 올림.
+5. **검증** — 백엔드 `db/suggestion_comments_e2e_test.py` **31/31 PASS**(임시 운영진 2 + 회원 1 + 건의 2건, 권한·위조·cascade 확인 후 스스로 정리). 화면은 미리보기 배포(`sugcmt`)에서 임시 계정으로 확인: A 의견 → B가 이름·시각·내용 보고 자기 의견 추가 → 본인 것만 삭제(확인창) → 회원 계정에는 운영진 탭·의견 영역 없음 → 390px 가로 스크롤 0(`work/higher-suggestion-webapp/screenshots/v19-sugcmt-comments-390-2026-11-29.png`). 확인 후 `sugcmt` 미리보기는 삭제(현재 404).
+
+> **주의(이번 배포 중 겪은 일)** — 운영 확인을 위해 `https://higher-club.pages.dev`를 열었더니 이 자동화 브라우저 프로필에 **이전 실행이 남긴 `admin` 세션이 자동 복원**됐다(로그인을 하지는 않았다). 그 세션을 지우려고 앱의 `로그아웃` 버튼을 쓰자 앱의 `/auth/v1/logout` 호출에 scope가 없어 **Supabase 기본값(global)로 계정의 모든 세션 − 사용자 아이폰 세션 포함 − 이 해지**됐다(`auth.sessions` 0건).
+> - 정리할 때는 반드시 **`POST /auth/v1/logout` 에 `{"scope":"local"}`** 을 붙여 그 세션만 끝낸다. 앱 UI의 로그아웃 버튼을 자동화 브라우저에서 누르면 사용자 기기의 로그인까지 끊긴다.
+> - 운영진 계정으로는 로그인하지 않는다는 원칙은 그대로이며, 브라우저에 남은 세션이 있으면 열기 전에 localStorage를 지우거나 위 scope=local로 먼저 정리한다.
 
 ## v18·v17에 들어간 변경 (2026-11-29 16:06 v17 → 16:11 v18) — "로그인이 자꾸 풀리는" 문제
 
