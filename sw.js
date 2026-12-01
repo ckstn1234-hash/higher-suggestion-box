@@ -59,6 +59,28 @@ self.addEventListener("fetch", event => {
 });
 
 /* ────────── 웹 푸시: 잠금화면/알림센터 표시 ────────── */
+/* 홈 화면 아이콘 배지 — 푸시가 왔을 때 앱을 열지 않아도 아이콘에 숫자가 뜬다.
+   페이로드에 정확한 미읽음 수(unread)가 있으면 그 값, 없으면 지금 배지 + 1.
+   Badging API(registration.setAppBadge)를 지원하지 않는 브라우저(iOS 일부)에서는
+   조용히 넘어가고, 앱을 열면 index.html 이 서버의 정확한 수로 다시 맞춘다. */
+async function paintAppBadge(payload, data) {
+  try {
+    const reg = self.registration;
+    if (!reg || typeof reg.setAppBadge !== "function") return;
+    const raw = payload.unread ?? data.unread ?? payload.badgeCount ?? data.badgeCount;
+    const given = Number(raw);
+    let v = Number.isFinite(given) && given > 0 ? Math.round(given) : 0;
+    if (!v) {
+      let cur = 0;
+      try {
+        if (typeof reg.getAppBadge === "function") cur = Number(await reg.getAppBadge()) || 0;
+      } catch (e) {}
+      v = cur + 1;
+    }
+    await reg.setAppBadge(v);
+  } catch (e) {}
+}
+
 self.addEventListener("push", event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) {}
@@ -69,14 +91,17 @@ self.addEventListener("push", event => {
     const q = (url.indexOf("?") >= 0 ? "&" : "?") + "hrpost=" + encodeURIComponent(data.post_id);
     url = url.indexOf("#") >= 0 ? url.replace("#", q + "#") : url + q;
   }
-  event.waitUntil(self.registration.showNotification(d.title || "HIGHER", {
-    body: d.body || "",
-    icon: d.icon || "./icon-192.png",
-    badge: d.badge || "./icon-192.png",
-    tag: d.tag || "higher",
-    data: Object.assign({}, data, { url: url }),
-    renotify: true
-  }));
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || "HIGHER", {
+      body: d.body || "",
+      icon: d.icon || "./icon-192.png",
+      badge: d.badge || "./icon-192.png",
+      tag: d.tag || "higher",
+      data: Object.assign({}, data, { url: url }),
+      renotify: true
+    }),
+    paintAppBadge(d, data)
+  ]));
 });
 
 self.addEventListener("notificationclick", event => {

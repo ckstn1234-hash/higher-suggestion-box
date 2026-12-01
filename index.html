@@ -944,7 +944,7 @@ function loadSession(){
   try { const s = JSON.parse(localStorage.getItem(SKEY) || "null"); return (s && s.access_token) ? s : null; } catch(e){ return null; }
 }
 function saveSession(s){ if(s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); }
-function clearSession(){ localStorage.removeItem(SKEY); S.session = null; S.profile = null; S.viewAs = "admin"; try { sessionStorage.removeItem("higher.viewAs"); } catch(e){} }
+function clearSession(){ localStorage.removeItem(SKEY); S.session = null; S.profile = null; S.viewAs = "admin"; try { sessionStorage.removeItem("higher.viewAs"); } catch(e){} hrSetAppBadge(0); }
 function applySession(j){
   S.session = {
     access_token: j.access_token,
@@ -4534,10 +4534,25 @@ function hrU8ToB64u(b){
 }
 
 /* ── 미읽음 배지 ── */
+/* 홈 화면 아이콘(앱) 배지 — Badging API.
+   iOS 16.4+ 홈 화면에 추가한 앱과 안드로이드 크롬에서 앱 아이콘 위에 숫자가 뜬다.
+   미지원 브라우저·앱 미설치 상태에서는 함수가 없거나 요청이 거절되는데,
+   그때는 조용히 넘어간다(앱 안 🔔 배지는 그대로 동작). */
+function hrSetAppBadge(n){
+  const v = Math.max(0, Math.round(Number(n) || 0));
+  try {
+    if(v > 0){
+      if(navigator.setAppBadge) Promise.resolve(navigator.setAppBadge(v)).catch(() => {});
+    } else if(navigator.clearAppBadge){
+      Promise.resolve(navigator.clearAppBadge()).catch(() => {});
+    }
+  } catch(e){}
+}
 function hrPaintBadge(n){
+  const v = Math.max(0, Number(n) || 0);
+  hrSetAppBadge(v);            // 앱 안 🔔 배지와 홈 화면 아이콘 숫자를 함께 맞춘다
   const b = $("bellBadge");
   if(!b) return;
-  const v = Math.max(0, Number(n) || 0);
   b.hidden = v <= 0;
   b.textContent = v > 99 ? "99+" : String(v);
 }
