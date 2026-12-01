@@ -7,14 +7,14 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v32 (Production, 2026-12-01 23:26, 활성 배포 `https://8decb32f.higher-club.pages.dev`, 해시 `b34beaf7…`) |
+| 현재 배포 | v32 (Production, 2026-12-01 23:29, 활성 배포 `https://8decb32f.higher-club.pages.dev`, 해시 `b34beaf7…`) |
 | 배포 확인용 주소 | https://8decb32f.higher-club.pages.dev (v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
 | 캐시 버전 | `higher-v32-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
 | 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v32.zip` (검증은 미리보기 `v32qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v32qa.html`) |
 | 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `b34beaf7…` / `ad0730da…` / `875697c3…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v32-2026-12-01` |
 
-## v32에 들어간 변경 (2026-12-01 23:26) — '내 건의': 조회 코드로 진행 상태·운영진 댓글 확인
+## v32에 들어간 변경 (2026-12-01 23:29) — '내 건의': 조회 코드로 진행 상태·운영진 댓글 확인
 
 사용자 요청: "회원 입장에서 본인 익명 건의의 진행 상태와 운영진 댓글을 확인할 수 있는 '내 건의함' 기능" + 추가 UI: "제목 오른쪽 상단에 '내 건의' 탭/버튼"
 
