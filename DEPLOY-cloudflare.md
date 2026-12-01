@@ -7,12 +7,12 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v32 (Production, 2026-12-01 23:26, 활성 배포 `https://38bffe78.higher-club.pages.dev`, 해시 `609f55c2…`) |
-| 배포 확인용 주소 | https://38bffe78.higher-club.pages.dev (v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 현재 배포 | v32 (Production, 2026-12-01 23:26, 활성 배포 `https://8decb32f.higher-club.pages.dev`, 해시 `b34beaf7…`) |
+| 배포 확인용 주소 | https://8decb32f.higher-club.pages.dev (v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
 | 캐시 버전 | `higher-v32-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
 | 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v32.zip` (검증은 미리보기 `v32qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v32qa.html`) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `609f55c2…` / `ad0730da…` / `875697c3…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v32-2026-12-01` |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `b34beaf7…` / `ad0730da…` / `875697c3…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v32-2026-12-01` |
 
 ## v32에 들어간 변경 (2026-12-01 23:26) — '내 건의': 조회 코드로 진행 상태·운영진 댓글 확인
 
@@ -34,7 +34,7 @@
 - **회원 내 건의(390)** — 임시 회원(`QA브이삼이`)으로 `익명 건의 → 내 건의`: 상태 배지 `검토 중` → `완료`, 운영진 댓글 2건(이름·시각·내용) 표시. 30초 자동 갱신으로 새로고침 없이 `완료`로 바뀌는 것도 확인.
 - **코드 동작** — 잘못된 코드 `HG-ZZZZZZ` → "이 조회 코드의 건의를 찾을 수 없습니다", 형식 오류 `ABC` → "조회 코드 형식이 올바르지 않습니다", 소문자 `hg-63p3fd` 입력 → 대문자로 정규화해 추가, 같은 코드 재입력 → "이미 내 건의함에 있는 코드입니다". `목록에서 빼기`(확인창) 후 코드를 다시 넣어 복원. 운영진이 건의를 삭제한 뒤에는 그 코드가 `조회 안 됨`으로 표시됨.
 - **권한** — anon 키로 `get_my_suggestions(['HG-JP28A2'])` 200(해당 1건만), 없는 코드는 `missing`, 형식 오류는 400 `22023`, 빈 배열은 빈 목록. `suggestions` 테이블 직접 REST 조회는 여전히 0행(권한 회수). `submit_suggestion` 응답에 `tracking_code` 포함.
-- **운영 반영** — `/` `609f55c2…`, `/sw.js` `ad0730da…`, `/README.md` `875697c3…`, `/manifest.json` `0400fa65…` 가 로컬과 4개 모두 같은 바이트, `VERSION` `higher-v32-2026-12-01`, 활성 배포 `https://38bffe78.higher-club.pages.dev`. GitHub `8097cdf` 푸시.
+- **운영 반영** — `/` `b34beaf7…`, `/sw.js` `ad0730da…`, `/README.md` `875697c3…`, `/manifest.json` `0400fa65…` 가 로컬과 4개 모두 같은 바이트, `VERSION` `higher-v32-2026-12-01`, 활성 배포 `https://8decb32f.higher-club.pages.dev`. GitHub `8097cdf` 푸시.
 - **정리** — 임시 계정 2명(auth.users·profiles)·임시 건의 1건·운영진 댓글 2건 삭제 → `profiles 3 · auth.users 3 · suggestions 1(실제 11-14 건의) · suggestion_comments 0 · highroll_posts 2` 로 원상 복구. 시트에서는 웹앱이 삭제를 전파해 QA 행이 사라지고 원래 행 1개만 남은 것을 확인. 미리보기 `v32qa` 배포 2개 삭제 → `v32qa.higher-club.pages.dev` **404**. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
 - **스크린샷** — `browser/v32-success-390-2026-12-01-232127.png`(제출 완료·코드), `browser/v32-mine-390-before-2026-12-01-232134.png`(접수 상태), `browser/v32-mine-390-member-2026-12-01-232319.png`(회원·검토 중·댓글 1), `browser/v32-mine-390-done-2026-12-01-232502.png`(완료·댓글 2), `browser/v32-mine-768-2026-12-01-232325.png`(768), `browser/v32-write-390-2026-12-01-232511.png`·`v32-write-1024-2026-12-01-232512.png`(오른쪽 위 버튼), `browser/v32-live-desktop-2026-12-01-232707.png`(운영).
 - **알아 둘 것** — QA 중 텔레그램 알림이 실제 클럽 방으로 가지 않도록 `submit_suggestion` 을 알림 없는 판으로 잠시 바꿔 검증했고, 검증 직후 원래 정의(텔레그램 포함)로 되돌렸다(`has_tg=true` 확인). 브라우저 푸시는 QA 페이지에서 `hrNotifyNewSuggestion` 을 비워 보냈다. 다만 구현 전 RPC 확인용으로 `submit_suggestion` 을 한 번 직접 호출해 **[HIGHER 익명 건의함] 새 건의** 텔레그램이 1건 갔을 수 있다(내용은 'v32 submit 테스트 (곧 삭제)').

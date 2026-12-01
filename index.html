@@ -1609,7 +1609,7 @@ function go(view){
   S.view = view;
   try { if(location.hash !== "#" + view) history.replaceState(null, "", "#" + view); } catch(e){}
   stopPolling();
-  mySugPollStop();   // '내 건의함' 30초 갱신도 다른 탭으로 가면 멈춘다
+  mySugPollStop();   // '내 건의' 30초 갱신도 다른 탭으로 가면 멈춘다
   if(view !== "highroll") hrAutoStop();   // HighRoll 을 던나면 20초 갱신을 멈춘다
   closeModal();
   renderNav();
@@ -1643,7 +1643,7 @@ function go(view){
 let suggestCat = "";
 const CATS = ["정기전 · 정기벙", "회비 · 운영", "회원 · 분위기", "시설 · 기타"];
 
-/* ── 내 건의함 (v32) ──
+/* ── 내 건의 (v32) ──
    익명 건의는 작성자 계정을 저장하지 않으므로, '내 건의'를 가리키는 것은 발급받은 조회 코드뿐이다.
    이 브라우저의 localStorage 에는 코드와 건의 id·작성시각만 남긴다(이름·계정·user_id 없음). */
 const MY_SUG_KEY = "higher.mySuggestions.v1";
@@ -1716,7 +1716,7 @@ function suggestFormHTML(){
     '<textarea id="sgContent" maxlength="2000" placeholder="하고 싶은 말을 편하게 남겨 주세요. (정기전·회비·분위기·시설 등)"></textarea>' +
     '<p class="err" id="sgErr"></p>' +
     '<button class="primary" id="sgBtn" onclick="submitSuggestion()">익명으로 보내기</button>' +
-    '<p class="hint" style="text-align:center">보내고 나면 <b>조회 코드</b>가 발급됩니다. 그 코드로 내 건의함에서 진행 상태와 운영진 답변을 확인하세요.</p>' +
+    '<p class="hint" style="text-align:center">보내고 나면 <b>조회 코드</b>가 발급됩니다. 그 코드로 내 건의에서 진행 상태와 운영진 답변을 확인하세요.</p>' +
     '<div class="note"><span>🔒</span><div><b>완전 익명</b> — 작성자 정보는 저장하지 않습니다. 운영진에게는 실시간 알림으로 바로 전달됩니다.</div></div>';
 }
 function pickCat(c){ suggestCat = (suggestCat === c ? "" : c); vSuggest(); }
@@ -1808,7 +1808,7 @@ async function loadMySug(silent){
   }
 }
 function dropMySug(code){
-  if(!confirm("이 건의를 내 건의함 목록에서 뺄까요?\n서버의 건의는 지워지지 않고, 조회 코드를 다시 넣으면 볼 수 있습니다.")) return;
+  if(!confirm("이 건의를 내 건의 목록에서 뺄까요?\n서버의 건의는 지워지지 않고, 조회 코드를 다시 넣으면 볼 수 있습니다.")) return;
   mySugRemove(code);
   toast("목록에서 뺐습니다", code);
 }
@@ -1818,7 +1818,7 @@ async function addMySugByCode(){
   const code = String(el.value || "").toUpperCase().replace(/\s+/g, "");
   err.textContent = "";
   if(!MY_SUG_RE.test(code)){ err.textContent = "조회 코드 형식이 올바르지 않습니다. (예: HG-4829AB)"; el.focus(); return; }
-  if(mySugHas(code)){ err.textContent = "이미 내 건의함에 있는 코드입니다."; return; }
+  if(mySugHas(code)){ err.textContent = "이미 내 건의에 있는 코드입니다."; return; }
   el.disabled = true;
   try {
     const d = await rpc("get_my_suggestions", { p_codes: [code] }, false);
@@ -1828,7 +1828,7 @@ async function addMySugByCode(){
     el.value = "";
     S.data.mySug = null;
     vSuggest();
-    toast("내 건의함에 추가했습니다", code, "ok");
+    toast("내 건의에 추가했습니다", code, "ok");
   } catch(e){
     err.textContent = e.message || "추가하지 못했습니다.";
     el.disabled = false;
@@ -1870,7 +1870,7 @@ async function submitSuggestion(){
     // 접수 직후 운영진 폰 알림 요청(비로그인 포함). 실패해도 접수 자체는 성공으로 둔다.
     const sid = sent && (sent.id || (sent.data && sent.data.id));
     if(sid) hrNotifyNewSuggestion(sid);
-    /* 발급된 조회 코드를 이 브라우저에 저장한다 — 다음부터 '내 건의함'에서 바로 보인다 */
+    /* 발급된 조회 코드를 이 브라우저에 저장한다 — 다음부터 '내 건의'에서 바로 보인다 */
     const code = String((sent && sent.tracking_code) || "").toUpperCase();
     if(code) mySugAdd(code, sid || "", (sent && sent.created_at) || "");
     S.data.mySug = null;
@@ -2192,7 +2192,7 @@ function renderAdminSuggest(){
   $("app").innerHTML =
     '<div class="card pad">' +
       '<div class="row spread"><h2 class="sec">건의함 관리</h2><span class="tag">익명</span></div>' +
-      '<p class="sub">20초마다 자동 갱신됩니다. 여기서 남긴 운영진 의견은 작성자도 <b>조회 코드</b>를 넣은 <b>내 건의함</b>에서 그대로 봅니다.</p>' +
+      '<p class="sub">20초마다 자동 갱신됩니다. 여기서 남긴 운영진 의견은 작성자도 <b>조회 코드</b>를 넣은 <b>내 건의</b>에서 그대로 봅니다.</p>' +
       '<div class="stats">' +
         ['all', 'received', 'reviewing', 'done'].map((k, i) => '<div class="stat' + (st.filter === k ? " on" : "") + '" style="cursor:pointer" onclick="setSuggestFilter(\'' + k + '\')"><b>' + c[k] + '</b><span>' + ["전체", "접수", "검토 중", "완료"][i] + '</span></div>').join("") +
       '</div>' +
