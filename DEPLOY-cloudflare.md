@@ -7,12 +7,31 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v33 (Production, 2026-12-01 23:49, 활성 배포 `https://c55eec40.higher-club.pages.dev`, 해시 `2c26ba75…`) |
-| 배포 확인용 주소 | https://c55eec40.higher-club.pages.dev (자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v33-2026-12-01` |
+| 현재 배포 | v34 (Production, 2026-12-02 00:19, 활성 배포 `https://fc5ed0b7.higher-club.pages.dev`, 해시 `8d135bbd…`) |
+| 배포 확인용 주소 | https://fc5ed0b7.higher-club.pages.dev (v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v34-2026-12-02` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v33.zip` (검증은 미리보기 `v33qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v33qa.html`) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `2c26ba75…` / `95a62bbc…` / `e63dc742…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v33-2026-12-01`, 라이브 HTML에 `deleteMySug`·`mySugVerifyQuiet`·`sugKeepTab` 존재 |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v34.zip` (검증은 미리보기 `v34qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v34qa.html`) |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `8d135bbd…` / `ad8c8ede…` / `0d19f86e…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v34-2026-12-02`, 라이브 HTML에 `NAV.member` 3탭·`NAV.admin` 4탭만 존재 |
+
+## v34에 들어간 변경 (2026-12-02 00:19) — 회계장부·미납회비·점수·티어·통계요약 탭 제거
+
+사용자 요청: 상단 탭에서 **회계장부 · 미납회비 · 점수 · 티어 · 통계요약** 을 모두 없애기.
+
+1. **탭 목록** — `NAV.member` = `HighRoll · 회원 명단 · 익명 건의`, `NAV.admin` = `건의함 관리 · 회원관리 · 익명 건의 · HighRoll`. 비로그인은 그대로 `익명 건의 · 로그인`.
+2. **화면만 내리고 자료는 그대로** — 구글 시트 `HIGHER볼링클럽 장부`(회계장부·미납회비추적·점수관리·티어·통계요약 시트), Apps Script API, DB는 손대지 않았다. 탭이 없어져 앱이 그 자료를 미리 받지도 않는다(`prefetchRole` → `roster`·`members` 만). 점수·티어·회계·통계 화면 함수(`vScores` 등)는 코드에 남아 있지만 `NAV`·`go()` 라우팅에서 빠져 열 수 없다.
+3. **없어진 해시는 기본 화면으로** — `#accounting`·`#acc-summary`·`#dues`·`#scores`·`#scores-admin`·`#tiers`·`#tiers-admin`·`#stats` 로 들어와도 오류 없이 기본 화면(운영진 `건의함 관리`, 회원 `HighRoll`, 비로그인 `익명 건의`)으로 가고 주소 해시도 정리된다.
+4. **`sw.js`** — `VERSION` `higher-v34-2026-12-02`.
+
+### 검증 (2026-12-02 00:10~00:20, 미리보기 `v34qa` + 임시 계정 2개 · 끝나고 삭제)
+
+- **회원 모드 390·768** — 탭 `HighRoll · 회원 명단 · 익명 건의` 3개, 한 줄, 문서 가로 넘침 0px, 탭 줄 높이 40px(390)/43px(768). 첫 화면 HighRoll.
+- **운영진 모드 390·768** — 탭 `건의함 관리 · 회원관리 · 익명 건의 · HighRoll` 4개, 한 줄, 넘침 0px, 우측 끝 342px(390)/539px(768). 첫 화면 `건의함 관리`.
+- **없어진 탭 확인** — 두 모드 모두에서 `회계장부`·`미납회비`·`점수`·`티어`·`통계요약`·`회계` 문자열이 탭 목록에 0건, JS 오류 0건.
+- **해시 안전 이동** — 하니스 iframe `#accounting`·`#stats` → 운영진은 `#admin-suggest`, 회원은 `#highroll` 로 바뀌고 기본 화면이 그려졌다(오류 화면 없음). 실제 창에서 `#dues` 로 열어도 `#admin-suggest`.
+- **남은 기능** — HighRoll 피드·스토리, 회원 명단, 회원관리(19명·계정 목록), 익명 건의 작성 화면, 건의함 관리(2건·운영진 의견), `회원 뷰 ⇄ 운영진 뷰` 전환 모두 정상.
+- **정리** — 임시 계정 2개(회원 `v34qada65m`, 운영진 `v34qada65a`) 삭제 → `profiles 3 · auth.users 3 · suggestions 2 · comments 1 · posts 2` 로 원상 복구. 미리보기 `v34qa` 배포 삭제 → `v34qa.higher-club.pages.dev` 접속 불가. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `browser/v34-member-390-2026-12-02-001557.png`, `browser/v34-member-768-2026-12-02-001600.png`, `browser/v34-admin-390-2026-12-02-001737.png`, `browser/v34-admin-768-2026-12-02-001740.png`.
 
 ## v33에 들어간 변경 (2026-12-01 23:43 · 양방향 삭제 반영 23:49 재배포) — '내 건의' 자동 정리 · 익명 건의 탭은 항상 작성 화면 · 회원이 직접 삭제
 
