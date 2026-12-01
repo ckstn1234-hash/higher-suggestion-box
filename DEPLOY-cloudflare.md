@@ -7,12 +7,39 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v32 (Production, 2026-12-01 23:29, 활성 배포 `https://8decb32f.higher-club.pages.dev`, 해시 `b34beaf7…`) |
-| 배포 확인용 주소 | https://8decb32f.higher-club.pages.dev (v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v32-2026-12-01` |
+| 현재 배포 | v33 (Production, 2026-12-01 23:49, 활성 배포 `https://c55eec40.higher-club.pages.dev`, 해시 `2c26ba75…`) |
+| 배포 확인용 주소 | https://c55eec40.higher-club.pages.dev (자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v33-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v32.zip` (검증은 미리보기 `v32qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v32qa.html`) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `b34beaf7…` / `ad0730da…` / `875697c3…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v32-2026-12-01` |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v33.zip` (검증은 미리보기 `v33qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v33qa.html`) |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `2c26ba75…` / `95a62bbc…` / `e63dc742…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v33-2026-12-01`, 라이브 HTML에 `deleteMySug`·`mySugVerifyQuiet`·`sugKeepTab` 존재 |
+
+## v33에 들어간 변경 (2026-12-01 23:43 · 양방향 삭제 반영 23:49 재배포) — '내 건의' 자동 정리 · 익명 건의 탭은 항상 작성 화면 · 회원이 직접 삭제
+
+사용자 요청: "조회 안 되는 내 건의 자동 제거" / 추가(23:37 스크린샷): "상단 `익명 건의` 탭을 누를 때마다 항상 기본 건의 작성 화면으로" / 추가(23:52): "회원이 삭제하면 운영진모드에서도 삭제되게 반대로 운영진 모드에서 삭제하면 회원모드에도 삭제되게"
+
+1. **없는 건의만 자동 정리** — `loadMySug()` 가 `get_my_suggestions` **정상 응답**을 받으면 그 응답의 `missing` 코드만 `mySugDropConfirmed()` 로 `localStorage`(`higher.mySuggestions.v1`)에서 지우고, 화면 카드·`내가 보낸 건의 N건`·우측 상단 `내 건의` 숫자 배지를 같은 자리에서 다시 맞춘다(`mySugSyncCount()` — 화면 전체를 다시 그리지 않음). 마지막 건의까지 사라지면 "아직 내 건의가 없습니다" 화면으로 바뀐다. 지운 건이 있으면 `삭제된 건의 N건을 목록에서 정리했습니다` 토스트가 뜬다.
+2. **통신 실패에는 지우지 않음** — 네트워크 단절·5xx·RPC 오류는 `catch` 로 빠지므로 정리 함수에 도달하지 않는다. 기존 목록·카드를 그대로 두고 `최신 상태를 받지 못했습니다` 토스트만 띄운다. 지우는 조건은 "정상 응답 + 그 코드가 없음"이 모두 확인된 때뿐이다.
+3. **작성 화면에서도 배지 정확** — `익명 건의` 의 작성 화면에 들어오면 `mySugVerifyQuiet()` 가 저장된 코드를 뒤에서 한 번(30초에 한 번) 확인해 삭제된 건의를 정리하고 배지 숫자를 맞춘다. 화면은 그대로 두고 숫자만 고친다. 실패는 조용히 무시한다.
+4. **상단 `익명 건의` 탭 = 언제나 작성 화면** — `go("suggest")` 가 탭·해시(`#suggest`)·다른 탭에서 돌아오기로 들어올 때 `S.data.sgTab` 을 `write` 로 되돌린다. `내 건의` 는 카드 안 우측 상단 버튼(`setSgTab`)과 제출 완료 화면의 `내 건의에서 확인`(`openMySug`, `sugKeepTab` 플래그로 초기화를 건너뜀)으로만 열린다.
+5. **회원이 직접 삭제(양방향)** — `내 건의` 카드 오른쪽 위에 빨간 `삭제` 버튼 + 확인창. `delete_my_suggestion(p_code)` RPC(SECURITY DEFINER, anon·authenticated)가 **tracking_code 와 정확히 일치하는 행만** 지우고, 댓글은 cascade, 구글 시트 행은 기존 AFTER DELETE 트리거(pg_net → Apps Script deleteRow)가 함께 지운다. 화면·`localStorage`·배지에서도 즉시 사라진다. 형식 오류 `22023`, 없는 코드 `deleted 0`. DB: `db/schema_v9_delete_my_suggestion.sql`.
+6. **그대로 둔 것** — 조회 코드 발급·제출·운영진 의견·30초 자동 갱신·앱 복귀 갱신, `목록에서 빼기`(서버 건의는 그대로), 코드로 추가(없는 코드는 "찾을 수 없습니다"로 막힘).
+7. **`sw.js`** — `VERSION` `higher-v33-2026-12-01`.
+
+### 검증 (2026-12-01 23:36~23:50, 미리보기 `v33qa` + 임시 건의 8건, 임시 계정 없음)
+
+- **자동 정리(내 건의 화면)** — 임시 건의 2건 중 1건을 DB에서 지운 뒤 `새로고침`·30초 자동 갱신 모두 카드 1건만 남고 `내가 보낸 건의 2건 → 1건`, 토스트 `삭제된 건의 1건을 목록에서 정리했습니다 HG-V862QF`, `localStorage` 2개 → 1개.
+- **통신 실패는 유지** — 같은 상태에서 `fetch` 를 `TypeError` 로 실패시킨 뒤 새로고침: 카드 2건·`localStorage` 2개 그대로, `최신 상태를 받지 못했습니다` 토스트. 네트워크 복구 후 자동 갱신에서 그때 정리됨.
+- **마지막 건의까지 사라질 때** — 남은 임시 건의를 DB에서 지우고 진입하자마자 `내가 보낸 건의 0건` + "아직 내 건의가 없습니다" 화면, 배지 사라짐, `localStorage` `[]`.
+- **진입 시 배지 정정(사용자 화면 재현)** — `localStorage` 에 살아 있는 코드 1 + 삭제된 코드 1 = 배지 2 상태에서 페이지를 새로 열자 **배지 1**로 정정되고 삭제된 코드만 정리됐다(작성 화면 유지).
+- **탭 동작** — `내 건의` 보기 → 상단 `익명 건의` 탭 → 작성 화면(배지 1 유지), 카드 안 `내 건의` 버튼 → 목록, `로그인` 탭 → `익명 건의` 탭 → 작성 화면, 제출 완료 화면 경로(`openMySug`) → 목록. 네 경우 모두 의도대로.
+- **회원 삭제 버튼(양방향 삭제)** — 임시 건의를 `내 건의` 에 넣고 빨간 `삭제` → 확인창 → 카드·`localStorage`·배지에서 사라지고, DB `suggestions` 행·댓글·구글 시트 행까지 함께 삭제. 시트는 `work/v33-sheet-e2e.py` 로 "넣으면 행 생김(KEY `a035dd17…`) → 삭제하면 행 사라짐"을 차례로 확인했다.
+- **삭제 권한(백엔드 E2E `work/v33-e2e-delete.py` 7/7 PASS)** — 형식 오류 400 `22023`, 없는 코드 `deleted 0`, 소문자·공백 코드는 정규화해 정확한 1건만 삭제, 댓글 cascade 0, 다른 건의(`HG-KYREDY`) 그대로, 같은 코드 재호출 `deleted 0`.
+- **운영 반영** — 위 표의 해시가 로컬과 동일, `VERSION` `higher-v33-2026-12-01`, 활성 배포 `https://c55eec40.higher-club.pages.dev`(자동 정리까지만 있던 23:43 배포는 `23509296`).
+- **정리** — 임시 건의 8건(HG-UDN4Y7·HG-X2GPHQ·HG-V862QF·HG-GUQKUL·HG-NUPZZ9·HG-RQR6YG·HG-QWXQQV·HG-RKXC7B) DB 삭제 → `suggestions` 는 원래 1건(HG-KYREDY)으로 복구, 시트 `HIGHER 건의사항` 도 헤더 + 원래 1행만 남음(pg_net 삭제 전파 확인). 임시 계정·댓글 없음, `profiles 3 · auth.users 3 · highroll_posts 2`. QA 중 텔레그램이 가지 않도록 `submit_suggestion` 을 잠시 알림 없는 판으로 바꿨다가 **검증 직후 원래 정의로 복구**(`has_tg=true` 확인). 미리보기 `v33qa` 배포 삭제 → `v33qa.higher-club.pages.dev` **404**. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `browser/v33-write-badge-390-2026-12-01-234044.png`(작성 화면 + `내 건의 1` 배지), `browser/v33-entry-prune-badge-390-2026-12-01-234135.png`(진입 시 배지 2→1 정정), `browser/v33-mine-delete-btn-390-2026-12-01-234746.png`(카드 오른쪽 `목록에서 빼기` + 빨간 `삭제`), `browser/v33-mine-pruned-390-2026-12-01-234055.png`(정리 후 빈 목록).
+- **알아 둘 것** — 검증 중 23:35·23:39에 실제 앱으로 새 익명 건의가 2건 들어와(시트 연동 포함) 그 건의들은 손대지 않았다. 그중 2건은 이후 사용자(운영진) 쪽에서 삭제된 것으로 보이며 최종 DB는 원래 1건이다.
+
 
 ## v32에 들어간 변경 (2026-12-01 23:29) — '내 건의': 조회 코드로 진행 상태·운영진 댓글 확인
 

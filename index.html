@@ -317,6 +317,10 @@
   .sbadge.reviewing{background:#eef4ff;color:#1d4ed8;border-color:#c9d9fb}
   .sbadge.done{background:#e9f8f1;color:#0b7a52;border-color:#bfe8d6}
   .mysug-item .item-del{margin-left:auto}
+  .mysug-acts{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mysug-acts .item-del{margin-left:0}
+  .mysug-acts .del-strong{border:1px solid #efc4bf;background:#fef2f2;border-radius:7px;padding:2px 8px;color:#b3261e}
+  .mysug-acts .del-strong:active{background:#fde3e1}
   .codebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f7f9fc;border:1px dashed #d6deea;border-radius:9px;padding:7px 10px;margin:0 0 10px}
   .codebar-lb{font-size:10.5px;font-weight:800;color:#6b7a94;letter-spacing:.01em}
   .codebar .code,.code.ms{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:800;letter-spacing:.06em;color:#243b6b}
@@ -1603,9 +1607,14 @@ function defaultView(){
   if(r === "member") return "highroll";   // 회원 모드 첫 화면 = HighRoll(메인 탭)
   return "suggest";
 }
+/* '내 건의' 버튼으로 들어올 때만 go() 의 탭 초기화를 건너뛴다 */
+let sugKeepTab = false;
 function go(view){
   const list = (NAV[role()] || NAV.guest).map(n => n.k);
   if(view !== "suggest" && list.indexOf(view) < 0) view = defaultView();
+  /* v33 — 상단 '익명 건의' 탭·해시로 들어올 때는 언제나 건의 작성 화면부터 연다.
+     '내 건의'는 카드 안 우측 상단 버튼(openMySug)으로만 열린다. */
+  if(view === "suggest" && !sugKeepTab) S.data.sgTab = "write";
   S.view = view;
   try { if(location.hash !== "#" + view) history.replaceState(null, "", "#" + view); } catch(e){}
   stopPolling();
@@ -1682,6 +1691,53 @@ function mySugRemove(code){
   S.data.mySug = null;
   vSuggest();
 }
+/* v33 — 서버가 '없음'으로 확정한 코드만 목록에서 지운다.
+   호출되는 곳은 get_my_suggestions 정상 응답의 missing 뿐이다. 통신 실패·RPC 오류는 catch 로 가므로
+   이 함수까지 오지 않는다(기존 localStorage 목록은 그대로 남는다). */
+function mySugDropConfirmed(codes){
+  const set = {};
+  (codes || []).forEach(c => {
+    const k = String(c || "").toUpperCase().replace(/\s+/g, "");
+    if(MY_SUG_RE.test(k)) set[k] = 1;
+  });
+  const list = mySugList();
+  const keep = list.filter(x => !set[x.code]);
+  if(keep.length === list.length) return [];
+  const gone = list.filter(x => set[x.code]).map(x => x.code);
+  mySugSave(keep);
+  S.data.mySug = null;
+  return gone;
+}
+/* 화면을 통째로 다시 그리지 않고 '내 건의' 숫자 배지·건수만 다시 맞춘다 */
+function mySugSyncCount(){
+  const n = mySugList().length;
+  const bar = document.querySelector(".mysug-count b");
+  if(bar) bar.textContent = String(n);
+  const swb = $("sgTabMine");
+  const cnt = swb && swb.querySelector(".cnt");
+  if(cnt){
+    if(n) cnt.textContent = String(n);
+    else cnt.remove();
+  }
+}
+/* v33 — 건의 작성 화면에서도 저장된 조회 코드를 뒤에서 조용히 확인해,
+   서버에서 삭제된 건의를 정리하고 '내 건의' 배지 숫자를 실제와 같게 맞춘다.
+   통신 실패·일시 오류에는 아무것도 지우지 않는다(catch 는 조용히 무시). */
+let mySugVerifyAt = 0;
+function mySugVerifyQuiet(){
+  const list = mySugList();
+  if(!list.length) return;
+  const t = Date.now();
+  if(t - mySugVerifyAt < 30000) return;
+  mySugVerifyAt = t;
+  rpc("get_my_suggestions", { p_codes: list.map(x => x.code) }, false).then(d => {
+    const gone = mySugDropConfirmed((d && d.missing) || []);
+    if(gone.length){
+      mySugSyncCount();
+      toast("삭제된 건의 " + gone.length + "건을 목록에서 정리했습니다", gone.join(" · "), "ok");
+    }
+  }).catch(() => {});
+}
 function mySugPollStart(){
   if(mySugTimer) return;
   mySugTimer = setInterval(() => {
@@ -1705,10 +1761,18 @@ function vSuggest(){
       '<div class="anon-note">로그인 없이도 쓸 수 있고, 이름·계정은 어디에도 저장되지 않습니다.</div>' +
       (mine ? mySugShellHTML(n) : suggestFormHTML()) +
     '</div>';
-  if(mine){ mySugPollStart(); loadMySug(); } else { mySugPollStop(); }
+  if(mine){ mySugPollStart(); loadMySug(); }
+  else { mySugPollStop(); mySugVerifyQuiet(); }
 }
 function setSgTab(t){ S.data.sgTab = (t === "mine" ? "mine" : "write"); vSuggest(); }
-function openMySug(){ S.data.sgTab = "mine"; if(S.view === "suggest") vSuggest(); else go("suggest"); }
+/* 카드 안 '내 건의' 버튼으로 들어올 때만 탭 초기화(go 의 기본 작성 화면)를 건너뛴다 */
+function openMySug(){
+  sugKeepTab = true;
+  try {
+    S.data.sgTab = "mine";
+    if(S.view === "suggest") vSuggest(); else go("suggest");
+  } finally { sugKeepTab = false; }
+}
 
 function suggestFormHTML(){
   return '<div class="chips" id="chips">' + CATS.map(c => '<button class="chip' + (suggestCat === c ? " on" : "") + '" onclick="pickCat(\'' + esc(c) + '\')">' + esc(c) + '</button>').join("") + '</div>' +
@@ -1755,7 +1819,10 @@ function mySugCard(it){
       '<span class="tag">' + esc(it.category) + '</span>' +
       '<span class="sbadge ' + esc(st) + '">' + esc(SUG_STATUS[st] || "접수") + '</span>' +
       '<span class="when">' + kst(it.created_at) + '</span>' +
-      '<button type="button" class="item-del" onclick="dropMySug(\'' + esc(code) + '\')">목록에서 빼기</button>' +
+      '<span class="mysug-acts">' +
+        '<button type="button" class="item-del" onclick="dropMySug(\'' + esc(code) + '\')">목록에서 빼기</button>' +
+        '<button type="button" class="item-del del-strong" onclick="deleteMySug(\'' + esc(code) + '\')" aria-label="이 건의를 서버에서 삭제">삭제</button>' +
+      '</span>' +
     '</div>' +
     '<div class="content">' + esc(it.content) + '</div>' +
     '<div class="codebar"><span class="codebar-lb">조회 코드</span><span class="code">' + esc(code) + '</span>' +
@@ -1795,8 +1862,12 @@ async function loadMySug(silent){
     const d = await rpc("get_my_suggestions", { p_codes: list.map(x => x.code) }, false);
     if(seq !== mySugSeq) return;
     const items = (d && d.items) || [], missing = (d && d.missing) || [];
-    S.data.mySug = { items: items, missing: missing, at: Date.now() };
-    renderMySug(items, missing, Date.now());
+    /* v33 — 정상 응답에서 '조회되지 않음'이 확정된 건의(삭제 등)는 화면·localStorage·배지에서 바로 지운다 */
+    const gone = mySugDropConfirmed(missing);
+    S.data.mySug = { items: items, missing: [], at: Date.now() };
+    renderMySug(items, [], Date.now());
+    mySugSyncCount();
+    if(gone.length) toast("삭제된 건의 " + gone.length + "건을 목록에서 정리했습니다", gone.join(" · "), "ok");
   } catch(e){
     if(seq !== mySugSeq) return;
     if(!(cached && cached.items)){
@@ -1811,6 +1882,22 @@ function dropMySug(code){
   if(!confirm("이 건의를 내 건의 목록에서 뺄까요?\n서버의 건의는 지워지지 않고, 조회 코드를 다시 넣으면 볼 수 있습니다.")) return;
   mySugRemove(code);
   toast("목록에서 뺐습니다", code);
+}
+/* v33 — 작성자가 자기 건의를 서버에서 실제로 삭제한다.
+   운영진 '건의함 관리' 와 구글 시트(HIGHER 건의사항)에서도 함께 사라지며, 되돌릴 수 없다.
+   코드를 가진 사람만 호출할 수 있고(정확히 일치하는 행만), 댓글은 서버에서 함께 지워진다. */
+async function deleteMySug(code){
+  const c = String(code || "").toUpperCase().replace(/\s+/g, "");
+  if(!MY_SUG_RE.test(c)) return;
+  if(!confirm("이 건의를 삭제할까요?\n\n운영진 건의함과 구글 시트에서도 함께 삭제되고, 되돌릴 수 없습니다.\n이 기기 목록에서만 빼려면 '목록에서 빼기'를 쓰세요.")) return;
+  try {
+    const d = await rpc("delete_my_suggestion", { p_code: c }, false);
+    const n = (d && typeof d.deleted === "number") ? d.deleted : 0;
+    mySugRemove(c);
+    toast(n ? "건의를 삭제했습니다" : "이미 삭제된 건의였습니다 — 목록에서 정리했습니다", c, "ok");
+  } catch(e){
+    toast("삭제하지 못했습니다", e.message || "잠시 뒤 다시 시도해 주세요", "bad");
+  }
 }
 async function addMySugByCode(){
   const el = $("mysugCode"), err = $("mysugErr");
