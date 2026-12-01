@@ -7,12 +7,36 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v29 (Production, 2026-12-01 15:14 KST, 활성 배포 `https://ce10d105.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://ce10d105.higher-club.pages.dev (v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v29-2026-12-01` |
+| 현재 배포 | v30 (Production, 2026-12-01, 활성 배포 `https://d80208d9.higher-club.pages.dev`, 해시 `c71b3eda…`) |
+| 배포 확인용 주소 | https://d80208d9.higher-club.pages.dev (v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v30-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v29.zip` (검증용 `work/higher-pages-v29-qa.zip` — `anonnote-qa.html`·`appbadge-qa.html`·`live390-qa.html` 포함, 미리보기 `anonred`·`anonbadge`로만 사용 후 배포 4건 삭제) |
-| 검증 | 배포본 `/`·`/sw.js`·`/manifest.json`·`/README.md` sha256 `b9520c9a…` / `1a042921…` / `0400fa65…` / `30e63776…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v29-2026-12-01`, 서비스워커 캐시 `higher-v29-2026-12-01` 생성·활성 확인 |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v30.zip` (검증은 미리보기 `v30live` + QA 하니스 `work/higher-suggestion-webapp/qa/stqa-v30.html`) |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `c71b3eda…` / `75e61570…` / `57fff9cf…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v30-2026-12-01`, 서비스워커 캐시 `higher-v30-2026-12-01` 활성 확인 |
+
+## v30에 들어간 변경 (2026-12-01) — 앱 강제종료 없는 자동 업데이트 · 실시간 갱신 + 스토리 두 번 터치 좋아요
+
+사용자 요청: "변경된 내용을 확인하려면 앱을 백그라운드에서 지웠다가 다시 열어야 업데이트 내용이 확인 되던데" / "하이롤에 새로 올라온 글이나 새 건의 등 새로운 내용이 올라오면 앱 강제종료 없이 실시간으로 확인 되게 부탁해" / "스토리에서 터치 두번하면 이렇게 뜨는데 이렇게 안되게끔 하고 터치 두번하면 좋아요 되게 부탁해" / "갤럭시에서도 동일하게 안뜨도록 하는거지?"
+
+1. **앱 코드 자동 업데이트** — 복귀(`visibilitychange`·`pageshow`·`focus`)와 30분마다(쿨다운 60초) `reg.update()` 로 새 `sw.js` 확인 → `controllerchange`(또는 `caches.keys()` 의 `higher-v…` 이름 변화) 시 `location.reload()` 1회. **무한 반복 가드**는 `sessionStorage.higher.reloadedFor` 에 마지막으로 새로고침한 **버전**을 적어 같은 버전으로는 다시 하지 않는다(다음 버전은 허용).
+2. **작성 중 보호** — 입력칸 포커스·작성 중 글자/사진·편집 모달·사진 크게보기·스토리 뷰어가 있으면 새로고침을 미루고 토스트만 띄운다. 작성이 끝나고 약 10초 뒤(또는 앱이 뒤로 간 사이) 자동 적용.
+3. **HighRoll 실시간** — 앱을 켜 둔 동안 20초마다 새 글·스토리 확인(이름·사진 60초). 새 글은 맨 위에 부분 삽입, 바뀐 글만 `hrRefreshPost`, 스토리 바만 교체. 아래를 읽는 중이면 상단에 `새 글 N · 눌러서 보기` 칩만 띄우고, 맨 위로 올라오거나 칩을 누르면 반영. 작성 중에는 보류 후 완료 시 반영.
+4. **복귀 시 현재 탭 갱신** — 건의함·회원·회계·미납회비·점수·티어·통계·HighRoll 자료를 조용히 다시 받아 달라졌을 때만 다시 그린다(입력 중·모달 열림이면 건드리지 않음). 미읽음 배지는 복귀 시·60초마다.
+5. **스토리 좋아요** — 사진을 두 번 터치(0.32초 내 같은 자리)하면 터치한 자리에 큰 하트가 뜨고 좋아요 등록(취소는 우하단 하트 버튼 ❤️/🤍 + 개수). 한 번 터치의 이전/다음 이동은 0.28초 지연해 더블 탭과 섞이지 않게 했다. 어느 화면 폭에서도 넘침 없음.
+6. **기본 메뉴 차단(아이폰·갤럭시 공통)** — `.hr-sv *` 에 `user-select:none`·`-webkit-touch-callout:none`, 사진 `img` 는 `pointer-events:none`·`-webkit-user-drag:none`, 미디어 영역 `touch-action:none`, 뷰어에서 `contextmenu`·`selectstart`·`dragstart`·`dblclick` 을 `preventDefault`+`stopPropagation`.
+7. **백엔드** — `db/schema_v7_story_likes.sql`: `public.highroll_story_likes`(story_id+user_id 복합 PK, 스토리·계정 삭제 시 cascade) + RLS(로그인 회원은 살아 있는 스토리의 좋아요 조회, 본인 것만 추가/취소). 2026-12-01 적용 확인(정책 3개, 행 0).
+8. **`sw.js`** — `VERSION` `higher-v30-2026-12-01`.
+
+### 검증 (2026-12-01, 미리보기 `v30live` + 임시 QA 계정)
+
+- **새 글 자동 반영 3종** — 임시 회원 두 명으로 실제 앱에서 확인: ①맨 위에서 새 글 → 25초 안에 새로고침 없이 맨 위에 표시 ②아래를 읽는 중 → `새 글 1 · 눌러서 보기` 칩만 표시, 누르면 맨 위로 이동해 반영 ③작성칸에 글을 써 둔 상태 → 25초 동안 화면·입력 글자 그대로 보류, 작성칸을 닫자 즉시 반영.
+- **자동 업데이트** — 미리보기에서 새 버전을 배포한 뒤 앱으로 돌아오는 신호를 보내 확인: 새 워커가 켜지자 `새 버전이 준비됐습니다` 토스트만 뜨고(작성 중 글 보존), 작성칸을 닫은 뒤 자동으로 새 버전으로 새로고침(제목 QA5→QA6). 서비스워커 캐시도 `higher-v30qa6…`으로 교체됨.
+- **스토리 좋아요** — 하니스에서 실제 포인터 이벤트 두 번(0.12초 간격): 큰 하트 표시·버튼 `on`·숫자 0→1·뷰어 유지(이전/다음으로 넘어가지 않음), DB `highroll_story_likes` 1행 생성 확인.
+- **기본 메뉴 차단** — 뷰어에서 `contextmenu`·`selectstart`·`dragstart`·`dblclick` 모두 `defaultPrevented`, 사진 `user-select:none`·`pointer-events:none`·`user-drag:none`, 뷰어 `user-select:none`, 미디어 `touch-action:none` 확인.
+- **운영 반영** — `/` `c71b3eda…`, `/sw.js` `75e61570…`, `/README.md` `57fff9cf…`, `/manifest.json` `0400fa65…` 가 로컬과 4개 모두 같은 바이트, `VERSION` `higher-v30-2026-12-01`, 서비스워커 캐시 `higher-v30-2026-12-01` 활성. GitHub `024f1db` 푸시.
+- **정리** — 임시 계정 2개·글 4건·스토리 1건·좋아요·조회기록·Storage 사진 삭제 → `profiles` 3명(admin·wnsgod7079·lwh7079)·`highroll_posts` 2건·`highroll_stories` 1건(운영진 실제 스토리)·좋아요 0·`highroll-images` 5개로 원상 복구. 운영진 `admin`·`wnsgod7079` 계정은 로그인하지 않았다. 미리보기 `v30live` 최신 배포 삭제(별칭 제거).
+- **남은 것** — 이전 미리보기 배포 13개(해시 주소, 별칭 없음)는 대시보드에서 남아 있다. 삭제 필요 시 Deployments 목록에서 각 행 `More actions → Delete deployment`.
+- **확인하지 못한 것** — 실제 아이폰·갤럭시 기기에서의 자동 새로고침·두 번 터치·기본 메뉴 차단(브라우저 자동화 환경은 탭 전환 때 `visibilitychange` 를 보내지 않아 복귀 신호를 하니스에서 대신 보냈다). 실기기에서 앱을 열어 두고 새 버전을 배포하면 자동 반영되는지 한 번 확인해 주시면 좋다.
 
 ## v29에 들어간 변경 (2026-12-01 15:14) — 익명 건의 안내문 붉은색 강조 + 홈 화면 아이콘 숫자 배지
 
