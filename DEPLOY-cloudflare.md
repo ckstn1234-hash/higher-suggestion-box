@@ -7,12 +7,35 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v26 (Production, 2026-12-01 13:33 KST, 활성 배포 `https://40516b9e.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://40516b9e.higher-club.pages.dev (v25는 `09632d0f`, v24는 `f6d3984b`, v23은 `e2cbcb83`, v22는 `19c757bd`) |
-| 캐시 버전 | `higher-v26-2026-12-01` |
+| 현재 배포 | v27 (Production, 2026-12-01 13:53 KST, 활성 배포 `https://2b41735c.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://2b41735c.higher-club.pages.dev (중간 v27 빌드는 `d8d757b3`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v27-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v26.zip` (검증용 `work/higher-pages-v26-qa.zip`) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `561d48dc…` / `c7ec0a40…` / `9db1bcb3…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v26-2026-12-01`, GitHub Pages 미러도 같은 바이트 |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v27.zip` (검증용 `work/higher-pages-v27-qa.zip`·`work/higher-pages-v27b-qa.zip` — 스토리 QA 하니스 포함, 미리보기 `hrstory`·`hrs2`로만 사용 후 삭제) |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `4a16bae6…` / `db4a7855…` / `31dd4edc…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v27-2026-12-01`, GitHub Pages 미러도 같은 바이트 |
+
+## v27에 들어간 변경 (2026-12-01 13:52) — 인스타 스타일 24시간 스토리 + 사진 1~10장 전부 캐러셀
+
+사용자 요청: "인스타처럼 회원들 스토리 올릴수있게 할수있나?" / "응 인스타 처럼 이쁘고 깔끔하게부탁할게"
+추가 피드백: "10장 올리면 한 화면에서 10장이 다 보이는거야? 옆으로 스크롤이 아니야?" / "인스타처럼 하라니까?"
+
+1. **스토리 바** — HighRoll 제목 바로 아래·피드 위 가로 스크롤 원형 아바타(66px)이고, `+ 새 글 올리기` 버튼은 바 아래 오른쪽으로 내려 인스타 피드처럼 제목→스토리→글 순서로 읽힌다. 맨 앞 `내 스토리`(내 사진+파란 `+` 배지, 올린 스토리가 있으면 링을 눌러 보기·`+`는 추가 올리기), 그 뒤 **안 본 회원(핑크·보라 그라데이션 링) → 다 본 회원(회색 링)** 순·같은 묶음은 최근 순. 68px 칸이라 390·360px에서도 가로 넘침이 없다.
+2. **올리기 모달** — 사진 한 장(카메라·앨범)을 **1600px JPEG로 자동 압축**하고 짧은 글(200자, 선택)을 붙여 올린다. 경로는 `highroll-images/<uid>/story-…`라 기존 Storage 정책(첫 폴더=본인)을 그대로 쓴다.
+3. **전체화면 뷰어** — 그 회원의 스토리 수만큼 나뉜 진행바가 5초씩 자동 진행, **길게 누르면 일시정지**(떼면 이어서), **왼쪽 34% 탭=이전/오른쪽=다음**, 좌우 스와이프·Esc·←·→·×·뒤로가기로 닫기. 작성자 사진·이름·경과시간, 하단 캡션 오버레이, 사진은 `contain` + 같은 사진을 흐리게 깐 배경. 내 스토리는 `👀 N`(본 회원 수) → **본 회원 목록**(이름·사진·시각), 본인·운영진에게 `삭제`(Storage 사진 동시 삭제). 보는 순간 조회 기록이 남아 링이 회색으로 바뀐다.
+4. **사진 표시 통일(피드백 반영)** — 5~10장 3열 그리드를 없애고 **1~10장 전부 인스타그램 피드식 정사각 한 칸 좌우 캐러셀**로 통일했다. 2장 이상이면 우상단 `1 / 10` 장수 배지 + 하단 점 인디케이터(5px 점 10개, 스크롤에 맞춰 갱신), 사진 탭 시 기존 전체화면 보기(`3 / 10`) 그대로.
+5. **백엔드** — `db/schema_v6_stories.sql`: `public.highroll_stories`(사진 1장+캡션, `expires_at`은 BEFORE INSERT 트리거가 `created_at + 24시간`으로 강제 — 클라이언트가 2099년 만료를 보내도 무시), `public.highroll_story_views`(story_id+viewer_id 복합 PK, 다시 봐도 1행), RLS(활성 스토리만 SELECT · 본인만 INSERT · 본인/운영진 DELETE · 조회기록은 본인 것만 SELECT/INSERT), `highroll_story_viewers(uuid)`(작성자·운영진만, 이름·사진 포함, 회원 FORBIDDEN·비로그인 UNAUTHORIZED). Storage 정책 변경 없음.
+6. **`sw.js`** — `VERSION` `higher-v27-2026-12-01`.
+
+### 검증 (2026-12-01)
+
+- **백엔드** `db/stories_e2e_test.py` **28/28 PASS** — 임시 계정 3개(회원2+운영진)로 본인 폴더 업로드/남의 폴더 차단, `expires_at` 24시간 강제(보낸 값 무시), 타인 활성 스토리 조회·비로그인 차단, 중복 조회 무시(1행), 남의 조회기록 INSERT/SELECT 차단, 조회자 RPC 권한 3종, 만료 스토리 비노출·조회기록 차단, 회원의 남의 스토리 삭제 차단/운영진 삭제 허용, 본인 삭제·조회기록 cascade까지 확인 후 계정·스토리·사진 전부 삭제.
+- **레이아웃(미리보기 `hrstory`의 `stories-qa.html`, 같은 오리진 iframe)** — 390×844·360×760·1200×800 실측: 문서 가로 넘침 **0px**(세 폭 모두), 스토리 카드 68px·링 66px·바 폭 347/317/604로 넘침 없음, 정렬 `내 스토리 → 안 본 A(그라데이션) → 본 B(회색)`, 사진 10장 글은 **그리드 없음**·`1 / 10` 배지·점 10개·트랙 스크롤 폭 = 폭×10(3410/3110/5980). 트랙을 4번째로 스크롤하면 `4 / 10`·4번째 점 활성, 끝에서는 `10 / 10`.
+- **앱 동작(임시 회원 C·A)** — C로 A 스토리 열람 → 진행바 2칸 자동 진행 후 B(2시간 전)로 넘어감, ←로 이전 복귀(1칸 완료·2칸 진행 중), 닫은 뒤 A 링이 회색으로 전환(A 스토리 2건·B 1건 조회기록이 DB에 1행씩). A로 로그인해 스토리 올리기 모달에서 사진 선택→캡션→`올리기` → DB 행(`expires_at`=+24h)·Storage `<uid>/story-….jpg` 생성, 내 스토리 뷰어에서 `👀 1`·조회자 목록(하이롤C·1분 전), `삭제` 확인창 → DB 행·Storage 객체 모두 사라짐.
+- **운영 반영** — 위 표의 해시가 로컬과 동일하고 `VERSION` v27, 화면에 `hrStoriesBarHTML`·`highroll_stories`가 있고 `hr-grid`는 없음. GitHub Pages 미러도 같은 바이트.
+- **정리** — 미리보기 배포 `hrstory`·`hrs2` 삭제(`hrstory.higher-club.pages.dev`·`hrs2.higher-club.pages.dev` → **404**), 임시 계정 3개(2회분)·데스크톱 확인용 계정 1개·스토리·글·사진·아바타 전부 삭제. `profiles` 3명·`highroll_posts` 2건·`highroll_comments` 2건·`highroll-images` 5개·`avatars` 1개·`highroll_stories` 0·`highroll_story_views` 0으로 **원상 복구**(운영진 `admin`·`wnsgod7079` 계정은 로그인하지 않았다).
+- **스크린샷** — `work/higher-suggestion-webapp/screenshots/higher-v27-390-stories.png`, `higher-v27-390-story-viewer.png`, `higher-v27-390-carousel-10.png`, `higher-v27-360-stories.png`, `higher-v27-desktop-live.png`(운영 1920), `higher-v27-story-compose.png`, `higher-v27-story-viewer-mine.png`, `higher-v27-story-viewers.png`.
+- **확인하지 못한 것** — 아이폰 실기기에서의 길게 눌러 일시정지 제스처(데스크톱 브라우저·iframe에서만 확인)와 iOS 사진 선택기(HEIC) 동작. 둘 다 기존 사진 올리기와 같은 경로/표준 pointer 이벤트라 차이는 없을 것으로 본다.
+
 
 ## v26에 들어간 변경 (2026-12-01 13:33) — HighRoll 사진 10장 + 5장 이상 그리드·전체화면 보기 + 수정에서 사진 빼기/더하기
 

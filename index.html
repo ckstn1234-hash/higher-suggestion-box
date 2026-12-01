@@ -433,6 +433,7 @@
   .hr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
   .hr-top h2{margin:0}
   .hr-top .sub{margin:3px 0 0}
+  .hr-actions{display:flex;justify-content:flex-end;margin:-4px 0 12px}
   .hr-compose{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;margin-bottom:14px}
   .hr-drop{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed #c3cee4;border-radius:12px;padding:18px 12px;color:#4b5f86;font-size:13px;font-weight:800;cursor:pointer;background:#fbfcff;text-align:center}
   .hr-drop:active{background:#eef3ff}
@@ -3904,9 +3905,9 @@ function hrRender(){
     '<div class="hr">' +
       '<div class="hr-top">' +
         '<div><h2 class="sec">HighRoll</h2><p class="sub">클럽 사진과 이야기를 함께 나눠요.</p></div>' +
-        '<button class="ghost sm accent" type="button" onclick="hrToggleCompose()">' + (S.data.hrCompose ? "작성 닫기" : "+ 새 글 올리기") + '</button>' +
       '</div>' +
       hrStoriesBarHTML() +
+      '<div class="hr-actions"><button class="ghost sm accent" type="button" onclick="hrToggleCompose()">' + (S.data.hrCompose ? "작성 닫기" : "+ 새 글 올리기") + '</button></div>' +
       (S.data.hrCompose ? hrComposerHTML() : "") +
       (posts.length ? posts.map(hrPostHTML).join("") :
         '<div class="hr-empty pad empty"><div>📷</div>아직 올라온 글이 없습니다.<br>첫 글을 올려 보세요.</div>') +
