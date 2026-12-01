@@ -7,12 +7,34 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v23 (Production, 2026-11-29 18:36 KST, 활성 배포 `https://e2cbcb83.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://e2cbcb83.higher-club.pages.dev (v22는 `19c757bd`, v21은 `bba0b7d3`) |
-| 캐시 버전 | `higher-v23-2026-11-29` |
+| 현재 배포 | v25 (Production, 2026-12-01 13:15 KST, 활성 배포 `https://09632d0f.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://09632d0f.higher-club.pages.dev (v24는 `f6d3984b`, v23은 `e2cbcb83`, v22는 `19c757bd`) |
+| 캐시 버전 | `higher-v25-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages.zip` |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `4d64a014…` / `18882b85…` / `17097ef9…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v23-2026-11-29` |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v25.zip` |
+| 검증 | 배포본 `/`·`/sw.js` sha256 `e079d354…` / `0a96e922…` = 로컬과 동일, `VERSION` `higher-v25-2026-12-01`, GitHub Pages 미러도 같은 바이트 |
+
+## v25에 들어간 변경 (2026-12-01 13:15) — HighRoll 탭만 핑크색
+
+사용자 요청: "HighRoll 이 탭만 핑크색으로 바꿔줘"
+
+1. **탭 색** — `renderNav()`가 HighRoll 버튼에만 `hr` 클래스를 붙이고, `nav.tabs button.hr` 규칙이 그 버튼만 핑크로 칠한다. 다른 탭과 나머지 화면 색은 그대로다.
+   - **비활성** — 반투명 핑크 바탕 `rgba(255,45,135,.18)` + 글자 `#ffd3e6`(헤더 남색 위 실제 대비 13.5:1). 테두리는 `inset box-shadow` 1.5px라 다른 칩과 높이·폭이 같고 390px 줄바꿈에서도 어긋나지 않는다.
+   - **활성(`.hr.on`)** — 진한 핑크 그라데이션 `#d81b60 → #c2185b` + 흰 글자(대비 4.96~5.86:1), 핑크 링 `#ff9ecb` + `0 2px 10px rgba(255,45,135,.42)` 그림자. hover는 `#e0206a → #cb1a5f`.
+   - `:focus-visible`은 `#ffbfda` 2px 아웃라인.
+2. **적용 범위** — 탭바는 `nav.tabs` 하나뿐이라 일반 회원·운영진(회원 뷰 포함) 모두 같은 규칙이 적용된다.
+3. **`sw.js`** — `VERSION` `higher-v25-2026-12-01`.
+
+### 검증 (2026-12-01)
+
+- **화면(미리보기 `hrpink`·`hrpinkqa`)** — 임시 회원·임시 운영진 계정으로 실제 앱을 390×844·360×760·1200×800 iframe에 띄워 측정: HighRoll만 핑크(나머지 칩 색 그대로), 칩 높이 30px(모바일)·35px(데스크톱)로 형제와 동일, 문서 가로 넘침 0. HighRoll 활성 상태는 `hr on` + 진한 핑크 그라데이션 + 흰 글자.
+- **운영** — `/`·`/sw.js`가 로컬과 같은 바이트(`e079d354…`/`0a96e922…`), `VERSION` v25. GitHub Pages 미러도 같은 바이트. 운영 사이트에서 임시 회원으로 로그인해 HighRoll 칩이 핑크로 그려지는 것을 확인한 뒤 로그아웃(`scope=local`).
+- **정리** — 미리보기 배포 `hrpink`·`hrpinkqa` 삭제(현재 404), 임시 계정 2개(`navpink_qa_m`·`navpink_qa_a`) 삭제(`profiles` 3명 원복). 운영진 `admin` 계정은 로그인하지 않았다.
+- **스크린샷** — `work/higher-suggestion-webapp/screenshots/higher-v25-nav-desktop-active-1920.png`, `…-inactive-1920.png`, `higher-v25-nav-390-360.png`, `higher-v25-admin-390.png`, `higher-v25-admin-1200.png`, `higher-v25-live-production-1920.png`.
+
+## v24에 들어간 변경 (2026-11-29 22:31) — 회원·점수 삭제 + 양방향 연동 삭제
+
+`회원관리` 회원 삭제, 계정↔회원 양방향 삭제, `점수` 전체·개별 선택 삭제, 모든 삭제 재차 확인, 로딩 화면 없이 제자리 갱신. 자세한 내용은 `work/higher-suggestion-webapp/DEPLOY-cloudflare.md`의 v24 항목 참고.
 
 ## v23에 들어간 변경 (2026-11-29 18:36) — 운영진 티어 탭에 '회원별 티어 현황'
 
