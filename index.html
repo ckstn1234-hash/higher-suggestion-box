@@ -291,7 +291,7 @@
   .toast b{display:block;font-size:13px;margin-bottom:2px}
   @keyframes slidein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-  #modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(9,17,36,.55)}
+  #modal{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(9,17,36,.55)}
   #modal.on{display:flex}
   .sheet{background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
   .sheet h3{margin:0 0 6px;font-size:17px}
@@ -460,11 +460,7 @@
   .hr-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none}
   .hr-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);display:block}
   .hr-dots i.on{background:#fff}
-  /* 5장 이상: 한 번에 다 보이는 3열 정사각 그리드(높이는 10장까지 약 470px) */
-  .hr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:#0b0b0d;padding:3px}
-  .hr-grid button{position:relative;display:block;padding:0;border:0;background:#eef0f4;aspect-ratio:1/1;overflow:hidden;cursor:pointer;font-family:inherit}
-  .hr-grid img{width:100%;height:100%;object-fit:cover;display:block}
-  .hr-grid button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+  /* 1장부터 10장까지 모두 같은 좌우 스와이프 캐러셀(인스타그램 피드 방식) */
   /* 사진 크게 보기(전체 화면 · 좌우 스와이프) */
   .hr-view{position:fixed;inset:0;z-index:120;background:#000;display:flex;align-items:center;justify-content:center}
   .hr-view-track{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -504,6 +500,58 @@
   .hr-ment button:active{background:#eef3ff}
   .hr-ment .hint{margin:0;padding:2px}
   .hr-ment-n{color:#2f6fed;font-weight:800;background:#eef3ff;border-radius:6px;padding:0 3px;word-break:keep-all}
+
+  /* ────────── 24시간 스토리 (인스타그램 스타일) ────────── */
+  .hr-stories{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;margin:0 -2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .hr-stories::-webkit-scrollbar{display:none}
+  .hr-st{flex:0 0 auto;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px;scroll-snap-align:start;border:0;background:none;padding:0;font-family:inherit;cursor:pointer;color:inherit}
+  .hr-st .ringwrap{position:relative;width:66px;height:66px;flex:none}
+  .hr-st .ring{display:block;width:66px;height:66px;padding:2.5px;border-radius:50%;border:0;background:#dfe3ea;cursor:pointer;font-family:inherit}
+  .hr-st.unseen .ring{background:linear-gradient(140deg,#f9ce34 0%,#ee2a7b 45%,#a02be0 78%,#6228d7 100%)}
+  .hr-st .ring .inner{display:block;width:100%;height:100%;padding:2.5px;border-radius:50%;background:#fff}
+  .hr-st .ring .pava{width:100%;height:100%;font-size:22px}
+  .hr-st.seen .ring{background:#d9dee7}
+  .hr-st.seen .pava{filter:saturate(.8)}
+  .hr-st.add .ring{background:#e9edf4}
+  .hr-st .plus{position:absolute;right:-2px;bottom:-2px;width:23px;height:23px;border-radius:50%;border:2.5px solid #fff;background:#2f6fed;color:#fff;font-size:15px;font-weight:900;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;font-family:inherit;box-shadow:0 1px 3px rgba(9,17,36,.25)}
+  .hr-st .plus:active{background:#1f57c8}
+  .hr-st .nm{display:block;width:68px;text-align:center;font-size:11.5px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+  .hr-st.seen .nm{color:#8b94a3;font-weight:700}
+  .hr-st.mine .nm{color:#17305e}
+  /* 사진 장수 배지 · 점 인디케이터(10장까지) */
+  .hr-count{position:absolute;top:9px;right:9px;z-index:2;background:rgba(9,17,36,.62);color:#fff;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;pointer-events:none;letter-spacing:.02em}
+  .hr-dots i{width:5px;height:5px}
+  /* 전체화면 스토리 뷰어 */
+  .hr-sv{position:fixed;inset:0;z-index:130;background:#000;display:flex;align-items:center;justify-content:center}
+  .hr-sv-frame{position:relative;width:min(430px,100%);height:100%;max-height:100dvh;background:#0b0b0d;overflow:hidden;display:flex;flex-direction:column;touch-action:none}
+  @media(min-width:600px){.hr-sv-frame{height:min(88vh,780px);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.55)}}
+  .hr-sv-prog{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:3px;z-index:4}
+  .hr-sv-seg{flex:1 1 0;height:2.5px;border-radius:2px;background:rgba(255,255,255,.34);overflow:hidden}
+  .hr-sv-seg i{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+  .hr-sv-seg.done i{width:100%}
+  .hr-sv-seg.on i{animation:hrSeg 5s linear forwards}
+  .hr-sv-seg.paused i{animation-play-state:paused}
+  @keyframes hrSeg{from{width:0}to{width:100%}}
+  .hr-sv-head{position:absolute;top:calc(19px + env(safe-area-inset-top));left:10px;right:10px;z-index:6;display:flex;align-items:center;gap:8px;color:#fff}
+  .hr-sv-head .who{min-width:0;flex:1;display:flex;align-items:center;gap:8px}
+  .hr-sv-head .pava{width:32px;height:32px;font-size:13px;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}
+  .hr-sv-head .txt{min-width:0;line-height:1.25}
+  .hr-sv-head b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+  .hr-sv-head .when{font-size:11.5px;color:rgba(255,255,255,.72);font-weight:600}
+  .hr-sv-btn{border:0;background:rgba(0,0,0,.38);color:#fff;border-radius:999px;height:32px;min-width:32px;padding:0 10px;font-family:inherit;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer;flex:none}
+  .hr-sv-btn.del{color:#ffd7d7}
+  .hr-sv-btn.x{font-size:19px;padding:0;width:32px;justify-content:center}
+  .hr-sv-media{position:relative;flex:1;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .hr-sv-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(26px) brightness(.42);transform:scale(1.12)}
+  .hr-sv-media img{position:relative;max-width:100%;max-height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .hr-sv-nav{position:absolute;top:0;bottom:0;z-index:3;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .hr-sv-nav.l{left:0;width:34%}
+  .hr-sv-nav.r{right:0;width:66%}
+  .hr-sv-cap{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:16px 16px calc(18px + env(safe-area-inset-bottom));color:#fff;font-size:14px;line-height:1.55;background:linear-gradient(to top,rgba(0,0,0,.74),rgba(0,0,0,0));word-break:break-word;white-space:pre-wrap;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .hr-sv-viewers{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #f1f3f7}
+  .hr-sv-viewers:last-child{border-bottom:0}
+  .hr-sv-viewers .vt{min-width:0;flex:1;font-size:13px;font-weight:800;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hr-sv-viewers .vw{font-size:11.5px;color:#9aa3b2;flex:none}
 
   /* ────────── 🔔 알림(헤더 배지 · 알림함 · 이 기기 푸시 설정) ────────── */
   .ibtn.bell{position:relative;padding:7px 9px}
@@ -704,7 +752,7 @@ function toast(title, body, kind){
   setTimeout(()=>{ el.style.transition="opacity .3s"; el.style.opacity="0"; setTimeout(()=>el.remove(), 320); }, 3800);
 }
 function openModal(html){ $("sheet").innerHTML = html; $("modal").classList.add("on"); }
-function closeModal(){ $("modal").classList.remove("on"); $("sheet").innerHTML=""; }
+function closeModal(){ $("modal").classList.remove("on"); $("sheet").innerHTML=""; if(S.data && S.data.hrStory) hrStoryResume(); }
 const LOADING = '<div class="card pad"><div class="loading">불러오는 중…</div></div>';
 
 /* ────────── 캐시 + 백그라운드 갱신 (Stale-While-Revalidate) ──────────
@@ -3317,18 +3365,20 @@ async function vHighRoll(){
     S.data.hrPosts = hit.posts;
     S.data.hrNames = hit.names || {};
     S.data.hrAvas = hit.avatars || {};
+    S.data.hrStories = Array.isArray(hit.stories) ? hit.stories : [];
     if(S.view === myView) hrRender();
     shown = true;
   }
   if(!shown) setApp(LOADING);
   syncStart();
   try {
-    const both = await Promise.all([hrFetchFeed(), hrFetchNames(), hrEnsureRoster().catch(() => null)]);
-    const next = { posts: both[0], names: both[1].names || {}, avatars: both[1].avatars || {} };
+    const both = await Promise.all([hrFetchFeed(), hrFetchNames(), hrEnsureRoster().catch(() => null), hrFetchStories().catch(() => [])]);
+    const next = { posts: both[0], names: both[1].names || {}, avatars: both[1].avatars || {}, stories: both[3] || [] };
     const changed = !sameData(next, hit);
     S.data.hrPosts = both[0];
     S.data.hrNames = next.names;
     S.data.hrAvas = next.avatars;
+    S.data.hrStories = next.stories;
     cacheSet("highroll", next);
     if(S.view === myView && (!shown || changed)) hrRender();
   } catch(e){
@@ -3336,7 +3386,7 @@ async function vHighRoll(){
     toast("새 글을 받지 못했습니다", e.message || "", "bad");
   } finally { syncStop(); }
 }
-function hrCacheSave(){ cacheSet("highroll", { posts: S.data.hrPosts || [], names: S.data.hrNames || {}, avatars: S.data.hrAvas || {} }); }
+function hrCacheSave(){ cacheSet("highroll", { posts: S.data.hrPosts || [], names: S.data.hrNames || {}, avatars: S.data.hrAvas || {}, stories: S.data.hrStories || [] }); }
 
 /* ── 그리기 ── */
 function hrWhen(created, updated){
@@ -3452,6 +3502,402 @@ function hrInput(e, field){
   }
 }
 
+/* ────────── 24시간 스토리 (인스타그램 스타일) ──────────
+ *  - 사진 1장 + 짧은 캡션. 올린 뒤 24시간이 지나면 서버(RLS)와 화면 모두에서 사라진다.
+ *  - highroll_story_views 조회 기록으로 '안 본 스토리(그라데이션 링) / 본 스토리(회색 링)'를 나누고,
+ *    내 스토리는 본 회원 수·목록(highroll_story_viewers RPC)을 볼 수 있다.
+ *  - 사진 경로는 <uid>/story-… — 기존 highroll-images Storage 정책(첫 폴더=본인)을 그대로 쓴다.
+ */
+const HR_STORY_SEC = 5;          // 한 칸 자동 진행(초)
+async function hrFetchStories(){
+  const now = new Date().toISOString();
+  const rows = await sbFetch("/rest/v1/highroll_stories?select=" + encodeURIComponent("*,highroll_story_views(viewer_id)") +
+    "&expires_at=gt." + encodeURIComponent(now) + "&order=created_at.asc&limit=200");
+  const my = hrMe();
+  return (Array.isArray(rows) ? rows : []).map(s => ({
+    id: s.id, user_id: s.user_id, author_username: s.author_username || "",
+    image_url: s.image_url, caption: s.caption || "",
+    created_at: s.created_at, expires_at: s.expires_at,
+    seen: (s.highroll_story_views || []).some(v => v && v.viewer_id === my)
+  }));
+}
+function hrStoryAlive(s){
+  if(!s || !s.expires_at) return true;
+  const t = new Date(s.expires_at).getTime();
+  return isNaN(t) ? true : t > Date.now();
+}
+/* 사용자별로 묶고, 내 스토리 → 안 본 스토리 → 본 스토리 순으로 정렬한다 */
+function hrStoryGroups(){
+  const my = hrMe();
+  const map = new Map();
+  (S.data.hrStories || []).filter(hrStoryAlive)
+    .slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
+    .forEach(s => {
+      if(!map.has(s.user_id)) map.set(s.user_id, { user_id: s.user_id, username: s.author_username, items: [] });
+      map.get(s.user_id).items.push(s);
+    });
+  const groups = Array.from(map.values()).map(g => {
+    g.mine = !!my && g.user_id === my;
+    g.seen = g.items.every(i => i.seen || g.mine);
+    g.last = g.items[g.items.length - 1].created_at;
+    return g;
+  });
+  groups.sort((a, b) =>
+    (a.mine ? -1 : 0) - (b.mine ? -1 : 0) ||
+    (a.seen ? 1 : 0) - (b.seen ? 1 : 0) ||
+    String(b.last).localeCompare(String(a.last)));
+  return groups;
+}
+function hrStoryTime(iso){
+  const d = new Date(iso); if(isNaN(d.getTime())) return "";
+  const diff = Math.max(0, (Date.now() - d.getTime()) / 1000);
+  if(diff < 60) return "방금";
+  if(diff < 3600) return Math.floor(diff / 60) + "분 전";
+  return Math.floor(diff / 3600) + "시간 전";
+}
+function hrStoriesBarHTML(){
+  const groups = hrStoryGroups();
+  const mine = groups.find(g => g.mine);
+  const others = groups.filter(g => !g.mine);
+  const meName = (S.profile && (hrName(S.profile.username) || S.profile.username)) || "나";
+  const myCls = mine ? "hr-st mine unseen" : "hr-st mine add";
+  const myOpen = mine ? ' onclick="hrStoryOpen(\'' + mine.user_id + '\')"' : ' onclick="hrStoryCompose()"';
+  let html = '<div class="hr-stories" id="hrStories">' +
+    '<div class="' + myCls + '">' +
+      '<div class="ringwrap">' +
+        '<button type="button" class="ring" aria-label="내 스토리"' + myOpen + '>' +
+          '<span class="inner">' + avaBlock(meName, myAvatarUrl(), "pava") + '</span>' +
+        '</button>' +
+        '<button type="button" class="plus" onclick="hrStoryCompose()" aria-label="스토리 올리기">+</button>' +
+      '</div>' +
+      '<span class="nm">내 스토리</span>' +
+    '</div>';
+  others.forEach(g => {
+    const nm = hrName(g.username) || g.username || "회원";
+    html += '<button type="button" class="hr-st ' + (g.seen ? "seen" : "unseen") + '" onclick="hrStoryOpen(\'' + g.user_id + '\')">' +
+      '<span class="ring"><span class="inner">' + avaBlock(nm, hrAva(g.username), "pava") + '</span></span>' +
+      '<span class="nm">' + esc(nm) + '</span>' +
+    '</button>';
+  });
+  return html + '</div>';
+}
+
+/* ── 올리기 ── */
+function hrStoryCompose(){
+  const old = S.data.hrStoryDraft;
+  if(old && old.file){ try { URL.revokeObjectURL(old.file.url); } catch(e){} }
+  S.data.hrStoryDraft = { file: null, caption: "", err: "" };
+  hrStoryComposeRender();
+}
+function hrStoryComposeRender(){
+  const d = S.data.hrStoryDraft;
+  if(!d) return;
+  const capEl = $("hrStoryCap"); if(capEl) d.caption = capEl.value;
+  openModal(
+    '<h3>스토리 올리기</h3>' +
+    '<p>사진 한 장과 짧은 글을 올리면 <b>24시간 뒤 자동으로 사라집니다</b>.</p>' +
+    '<label class="hr-drop" for="hrStoryFile">📷 사진 선택 <span class="hint2">(카메라 · 앨범)</span></label>' +
+    '<input type="file" id="hrStoryFile" accept="image/*" style="display:none" onchange="hrStoryPick(this)">' +
+    (d.file ? '<div class="hr-thumbs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="hr-thumb" style="aspect-ratio:1/1"><img src="' + esc(d.file.url) + '" alt="스토리 사진"><button type="button" onclick="hrStoryClearFile()" aria-label="사진 빼기">×</button></div></div>' : "") +
+    '<div class="field" style="margin-top:12px"><label class="f">짧은 글 (선택)</label>' +
+      '<textarea class="hr-cap-input" id="hrStoryCap" maxlength="200" style="min-height:64px" placeholder="오늘 정기전 한 컷!">' + esc(d.caption || "") + '</textarea></div>' +
+    '<p class="err" id="hrStoryErr">' + esc(d.err || "") + '</p>' +
+    '<div class="row" style="gap:8px"><button class="ghost grow" type="button" style="padding:12px" onclick="hrStoryComposeClose()">취소</button>' +
+      '<button class="primary grow" type="button" id="hrStoryBtn" onclick="hrStoryUpload()">올리기</button></div>'
+  );
+}
+function hrStoryComposeClose(){
+  const d = S.data.hrStoryDraft;
+  if(d && d.file){ try { URL.revokeObjectURL(d.file.url); } catch(e){} }
+  S.data.hrStoryDraft = null;
+  closeModal();
+}
+function hrStoryClearFile(){
+  const d = S.data.hrStoryDraft; if(!d) return;
+  if(d.file){ try { URL.revokeObjectURL(d.file.url); } catch(e){} }
+  d.file = null;
+  hrStoryComposeRender();
+}
+async function hrStoryPick(input){
+  const list = Array.prototype.slice.call((input && input.files) || []);
+  if(input) input.value = "";
+  const d = S.data.hrStoryDraft;
+  if(!d || !list.length) return;
+  const err = $("hrStoryErr"); if(err) err.textContent = "";
+  try {
+    const prep = await hrPrepImage(list[0]);
+    if(d.file){ try { URL.revokeObjectURL(d.file.url); } catch(e){} }
+    d.file = { url: URL.createObjectURL(prep.blob), blob: prep.blob, type: prep.type, ext: prep.ext };
+    d.err = "";
+  } catch(e){ d.err = e.message || "사진을 읽지 못했습니다."; }
+  hrStoryComposeRender();
+}
+async function hrStoryUpload(){
+  const d = S.data.hrStoryDraft; if(!d) return;
+  const capEl = $("hrStoryCap"); if(capEl) d.caption = capEl.value;
+  const btn = $("hrStoryBtn"), err = $("hrStoryErr");
+  const caption = String(d.caption || "").trim().slice(0, 200);
+  if(err) err.textContent = "";
+  if(!d.file){ if(err) err.textContent = "사진을 한 장 골라 주세요."; return; }
+  if(!hrMe()){ if(err) err.textContent = "로그인이 필요합니다."; return; }
+  if(btn){ btn.disabled = true; btn.textContent = "올리는 중…"; }
+  try {
+    const url = await hrUpload(d.file, "story-");
+    if(btn) btn.textContent = "저장 중…";
+    const rows = await sbFetch("/rest/v1/highroll_stories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Prefer": "return=representation" },
+      body: JSON.stringify({ user_id: hrMe(), image_url: url, caption: caption })
+    });
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    if(!row || !row.id) throw new Error("스토리를 저장하지 못했습니다.");
+    S.data.hrStories = (S.data.hrStories || []).concat([{
+      id: row.id, user_id: row.user_id, author_username: row.author_username || "",
+      image_url: row.image_url, caption: row.caption || "", created_at: row.created_at, expires_at: row.expires_at, seen: true
+    }]);
+    try { URL.revokeObjectURL(d.file.url); } catch(e){}
+    S.data.hrStoryDraft = null;
+    closeModal();
+    hrCacheSave();
+    hrRender();
+    toast("스토리를 올렸습니다", "24시간 뒤 자동으로 사라져요");
+  } catch(e){
+    if(err) err.textContent = e.message;
+    toast("스토리를 올리지 못했습니다", e.message, "bad");
+    if(btn){ btn.disabled = false; btn.textContent = "올리기"; }
+  }
+}
+
+/* ── 전체화면 뷰어 ── */
+function hrStoryCurrent(){
+  const st = S.data.hrStory;
+  if(!st) return null;
+  const g = st.groups[st.gi];
+  if(!g || !g.items.length) return null;
+  return { g: g, item: g.items[Math.min(st.ii, g.items.length - 1)], index: st.ii };
+}
+function hrStoryOpen(uid){
+  const groups = hrStoryGroups();
+  if(!groups.length) return;
+  let gi = 0;
+  if(uid){ const i = groups.findIndex(g => g.user_id === uid); gi = i < 0 ? 0 : i; }
+  hrStoryClose();
+  S.data.hrStory = { groups: groups, gi: gi, ii: 0, elapsed: 0, started: 0, paused: false, timer: null, holdTimer: null, down: null };
+  hrStoryPaint();
+}
+function hrStoryPaint(){
+  const st = S.data.hrStory; if(!st) return;
+  const cur = hrStoryCurrent();
+  if(!cur){ hrStoryClose(); return; }
+  const g = cur.g, s = cur.item;
+  const nm = hrName(g.username) || g.username || "회원";
+  const canDel = g.mine || hrIsAdmin();
+  let host = $("hrStoryView");
+  if(!host){
+    host = document.createElement("div");
+    host.className = "hr-sv"; host.id = "hrStoryView";
+    document.body.appendChild(host);
+    document.body.classList.add("hr-lock");
+    history.pushState({ hrStory: true }, "");
+    window.addEventListener("popstate", hrStoryClose);
+    S.data.hrStoryKey = function(e){
+      if(!S.data.hrStory) return;
+      if(e.key === "Escape") hrStoryClose();
+      else if(e.key === "ArrowRight") hrStoryNext();
+      else if(e.key === "ArrowLeft") hrStoryPrev();
+    };
+    document.addEventListener("keydown", S.data.hrStoryKey);
+  }
+  host.innerHTML =
+    '<div class="hr-sv-frame">' +
+      '<div class="hr-sv-prog" id="hrSvProg">' + g.items.map((it, i) =>
+        '<span class="hr-sv-seg' + (i < st.ii ? " done" : (i === st.ii ? " on" : "")) + '"><i></i></span>').join("") + '</div>' +
+      '<div class="hr-sv-head">' +
+        '<div class="who">' + avaBlock(nm, hrAva(g.username), "pava") +
+          '<div class="txt"><b>' + esc(nm) + '</b><span class="when">' + esc(hrStoryTime(s.created_at)) + '</span></div>' +
+        '</div>' +
+        (g.mine ? '<button type="button" class="hr-sv-btn" onclick="hrStoryViewersOpen()" aria-label="본 회원">👀 <span id="hrSvViewN">' + ((S.data["vh-" + s.id] != null) ? S.data["vh-" + s.id] : "0") + '</span></button>' : "") +
+        (canDel ? '<button type="button" class="hr-sv-btn del" onclick="hrStoryDelete()">삭제</button>' : "") +
+        '<button type="button" class="hr-sv-btn x" onclick="hrStoryClose()" aria-label="닫기">×</button>' +
+      '</div>' +
+      '<div class="hr-sv-media" id="hrSvMedia">' +
+        '<div class="hr-sv-bg" style="background-image:url(&quot;' + esc(s.image_url) + '&quot;)"></div>' +
+        '<img src="' + esc(s.image_url) + '" alt="스토리 사진" draggable="false" id="hrSvImg">' +
+      '</div>' +
+      (s.caption ? '<div class="hr-sv-cap">' + esc(s.caption) + '</div>' : "") +
+    '</div>';
+  st.elapsed = 0;
+  st.paused = false;
+  hrStoryBindMedia();
+  hrStoryMarkSeen(g, s);
+  if(g.mine) hrStoryLoadViewers(s);
+  hrStoryStart();
+}
+function hrStoryBindMedia(){
+  const m = $("hrSvMedia");
+  if(!m) return;
+  m.onpointerdown = function(e){
+    const st = S.data.hrStory; if(!st) return;
+    st.down = { x: e.clientX, y: e.clientY, t: Date.now(), held: false };
+    clearTimeout(st.holdTimer);
+    st.holdTimer = setTimeout(function(){
+      const s2 = S.data.hrStory;
+      if(s2 && s2.down){ s2.down.held = true; hrStoryPause(); }
+    }, 280);
+  };
+  m.onpointerup = function(e){
+    const st = S.data.hrStory; if(!st || !st.down) return;
+    clearTimeout(st.holdTimer);
+    const d = st.down; st.down = null;
+    if(d.held){ hrStoryResume(); return; }   // 꾹 눌렀다 떼면 이어서 재생
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)){ if(dx < 0) hrStoryNext(); else hrStoryPrev(); return; }
+    const r = m.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    if(x < r.width * 0.34) hrStoryPrev(); else hrStoryNext();
+  };
+  m.onpointercancel = function(){
+    const st = S.data.hrStory; if(!st) return;
+    clearTimeout(st.holdTimer); st.down = null;
+    if(st.paused) hrStoryResume();
+  };
+}
+function hrStoryStart(){
+  const st = S.data.hrStory; if(!st) return;
+  clearTimeout(st.timer);
+  if(st.paused) return;
+  st.started = Date.now();
+  st.timer = setTimeout(hrStoryNext, Math.max(200, HR_STORY_SEC * 1000 - (st.elapsed || 0)));
+}
+function hrStoryPause(){
+  const st = S.data.hrStory; if(!st || st.paused) return;
+  st.paused = true;
+  clearTimeout(st.timer); st.timer = null;
+  if(st.started){ st.elapsed += Date.now() - st.started; st.started = 0; }
+  const seg = document.querySelector(".hr-sv-seg.on");
+  if(seg){ seg.classList.add("paused"); }
+}
+function hrStoryResume(){
+  const st = S.data.hrStory; if(!st || !st.paused) return;
+  st.paused = false;
+  const seg = document.querySelector(".hr-sv-seg.on");
+  if(seg) seg.classList.remove("paused");
+  hrStoryStart();
+}
+function hrStoryNext(){
+  const st = S.data.hrStory; if(!st) return;
+  if(st.ii < st.groups[st.gi].items.length - 1){ st.ii++; hrStoryPaint(); return; }
+  if(st.gi < st.groups.length - 1){ st.gi++; st.ii = 0; hrStoryPaint(); return; }
+  hrStoryClose();
+}
+function hrStoryPrev(){
+  const st = S.data.hrStory; if(!st) return;
+  if(st.ii > 0){ st.ii--; hrStoryPaint(); return; }
+  if(st.gi > 0){ st.gi--; st.ii = st.groups[st.gi].items.length - 1; hrStoryPaint(); }
+}
+function hrStoryClose(ev){
+  const fromPop = !!(ev && ev.type === "popstate");
+  const st = S.data.hrStory;
+  if(st){ clearTimeout(st.timer); clearTimeout(st.holdTimer); }
+  const host = $("hrStoryView");
+  if(host){ try { host.remove(); } catch(e){} }
+  if(S.data.hrStoryKey){ document.removeEventListener("keydown", S.data.hrStoryKey); S.data.hrStoryKey = null; }
+  window.removeEventListener("popstate", hrStoryClose);
+  document.body.classList.remove("hr-lock");
+  S.data.hrStory = null;
+  if(!fromPop && history.state && history.state.hrStory){ try { history.back(); } catch(e){} }
+  if(S.view === "highroll") hrRender();   // 안 본/본 링 다시 그리기
+}
+function hrStoryMarkSeen(g, s){
+  if(!g || !s || g.mine || s.seen) return;
+  s.seen = true;
+  const my = hrMe(); if(!my) return;
+  sbFetch("/rest/v1/highroll_story_views", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Prefer": "return=representation,resolution=ignore-duplicates" },
+    body: JSON.stringify({ story_id: s.id, viewer_id: my })
+  }).catch(() => {});
+  const st = S.data.hrStory;
+  if(st){
+    const gg = st.groups.find(x => x.user_id === g.user_id);
+    if(gg) gg.seen = gg.items.every(i => i.seen || gg.mine);
+  }
+  hrCacheSave();
+}
+function hrStoryLoadViewers(s){
+  if(!s || S.data["vl-" + s.id] !== undefined) return;
+  rpc("highroll_story_viewers", { p_story_id: s.id }).then(rows => {
+    const list = Array.isArray(rows) ? rows : [];
+    S.data["vl-" + s.id] = list;
+    S.data["vh-" + s.id] = list.length;
+    const el = $("hrSvViewN");
+    if(el) el.textContent = String(list.length);
+  }).catch(() => {});
+}
+function hrStoryViewersOpen(){
+  const cur = hrStoryCurrent(); if(!cur) return;
+  const s = cur.item;
+  const list = S.data["vl-" + s.id];
+  if(list === undefined){
+    hrStoryLoadViewers(s);
+    toast("조회 명단을 불러오는 중", "", "");
+    return;
+  }
+  hrStoryPause();
+  openModal(
+    '<h3>스토리 조회 ' + list.length + '명</h3>' +
+    (list.length
+      ? list.map(v => '<div class="hr-sv-viewers">' + avaBlock(v.member_name || v.username, v.avatar_url, "pava cm") +
+          '<span class="vt">' + esc(v.member_name || v.username || "회원") + '</span>' +
+          '<span class="vw">' + esc(hrStoryTime(v.viewed_at)) + '</span></div>').join("")
+      : '<p class="hint">아직 본 회원이 없습니다.</p>') +
+    '<button class="ghost" type="button" style="width:100%;margin-top:10px;padding:11px" onclick="closeModal()">닫기</button>'
+  );
+}
+async function hrStoryDelete(){
+  const cur = hrStoryCurrent(); if(!cur) return;
+  const s = cur.item;
+  if(!confirm("이 스토리를 삭제할까요? 되돌릴 수 없습니다.")) return;
+  hrStoryPause();
+  try {
+    const path = hrStoragePath(s.image_url);
+    if(path){
+      try {
+        await fetch(SUPABASE_URL + "/storage/v1/object/" + HR_BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"), {
+          method: "DELETE",
+          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token }
+        });
+      } catch(e){}
+    }
+    const rows = await sbFetch("/rest/v1/highroll_stories?id=eq." + encodeURIComponent(s.id), { method: "DELETE", headers: { "Prefer": "return=representation" } });
+    if(!Array.isArray(rows) || !rows.length) throw new Error("삭제 권한이 없거나 이미 삭제된 스토리입니다.");
+    S.data.hrStories = (S.data.hrStories || []).filter(x => x.id !== s.id);
+    delete S.data["vl-" + s.id]; delete S.data["vh-" + s.id];
+    hrCacheSave();
+    const st = S.data.hrStory;
+    const gi = st ? st.groups.findIndex(g => g.user_id === cur.g.user_id) : -1;
+    if(st && gi >= 0){
+      const g = st.groups[gi];
+      g.items = g.items.filter(i => i.id !== s.id);
+      if(!g.items.length){
+        st.groups.splice(gi, 1);
+        if(!st.groups.length){ hrStoryClose(); toast("스토리를 삭제했습니다"); return; }
+        st.gi = Math.min(gi, st.groups.length - 1);
+        st.ii = 0;
+      } else if(gi === st.gi){
+        st.ii = Math.min(st.ii, g.items.length - 1);
+      }
+      hrStoryPaint();
+    } else {
+      hrRender();
+    }
+    toast("스토리를 삭제했습니다");
+  } catch(e){
+    toast("스토리를 삭제하지 못했습니다", e.message, "bad");
+    hrStoryResume();
+  }
+}
+
 function hrRender(){
   const posts = hrVisiblePosts();
   setApp(
@@ -3460,6 +3906,7 @@ function hrRender(){
         '<div><h2 class="sec">HighRoll</h2><p class="sub">클럽 사진과 이야기를 함께 나눠요.</p></div>' +
         '<button class="ghost sm accent" type="button" onclick="hrToggleCompose()">' + (S.data.hrCompose ? "작성 닫기" : "+ 새 글 올리기") + '</button>' +
       '</div>' +
+      hrStoriesBarHTML() +
       (S.data.hrCompose ? hrComposerHTML() : "") +
       (posts.length ? posts.map(hrPostHTML).join("") :
         '<div class="hr-empty pad empty"><div>📷</div>아직 올라온 글이 없습니다.<br>첫 글을 올려 보세요.</div>') +
@@ -3507,16 +3954,15 @@ function hrPostHTML(p){
           '</div>'
         : "") +
     '</div>' +
-    (imgs.length >= 5
-      ? '<div class="hr-grid">' +
-          imgs.map((u, i) => '<button type="button" onclick="hrOpenViewer(\'' + p.id + '\',' + i + ')" aria-label="사진 ' + (i + 1) + ' 크게 보기"><img src="' + esc(u) + '" alt="게시글 사진" loading="lazy"></button>').join("") +
-        '</div>'
-      : imgs.length
+    (imgs.length
       ? '<div class="hr-imgs">' +
           '<div class="hr-track" id="hrt-' + p.id + '" onscroll="hrDots(\'' + p.id + '\')">' +
-            imgs.map((u, i) => '<img src="' + esc(u) + '" alt="게시글 사진" loading="lazy" onclick="hrOpenViewer(\'' + p.id + '\',' + i + ')">').join("") +
+            imgs.map((u, i) => '<img src="' + esc(u) + '" alt="게시글 사진" loading="lazy" draggable="false" onclick="hrOpenViewer(\'' + p.id + '\',' + i + ')">').join("") +
           '</div>' +
-          (imgs.length > 1 ? '<div class="hr-dots" id="hrd-' + p.id + '">' + imgs.map((u, i) => '<i class="' + (i === 0 ? "on" : "") + '"></i>').join("") + '</div>' : "") +
+          (imgs.length > 1
+            ? '<div class="hr-count" id="hrn-' + p.id + '">1 / ' + imgs.length + '</div>' +
+              '<div class="hr-dots" id="hrd-' + p.id + '">' + imgs.map((u, i) => '<i class="' + (i === 0 ? "on" : "") + '"></i>').join("") + '</div>'
+            : "") +
         '</div>'
       : "") +
     '<div class="hr-body">' +
@@ -3554,6 +4000,8 @@ function hrDots(pid){
   const w = t.clientWidth || 1;
   const i = Math.max(0, Math.min(box.children.length - 1, Math.round(t.scrollLeft / w)));
   Array.prototype.forEach.call(box.children, (d, k) => d.classList.toggle("on", k === i));
+  const n = $("hrn-" + pid);
+  if(n) n.textContent = (i + 1) + " / " + box.children.length;
 }
 
 /* ── 사진 크게 보기(전체 화면 · 좌우 스와이프) ──
@@ -3702,10 +4150,10 @@ async function hrPickFiles(input){
   S.data.hrFiles = files;
   hrRenderCompose();
 }
-async function hrUpload(f){
+async function hrUpload(f, prefix){
   const uid = hrMe();
   const ext = f.ext || "jpg";
-  const name = uid + "/" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+  const name = uid + "/" + (prefix || "") + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
   const res = await fetch(SUPABASE_URL + "/storage/v1/object/" + HR_BUCKET + "/" + name, {
     method: "POST",
     headers: {
