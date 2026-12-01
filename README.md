@@ -24,7 +24,8 @@
 | `logo.png` 등 | HIGHER 공식 로고와 아이콘 (192/512/apple-touch) |
 | Supabase `public.profiles` | 계정별 아이디·역할(member/admin). 본인 행만 읽기 가능(RLS) |
 | Supabase `public.my_profile` / `admin_list_accounts` / `admin_set_role` | 역할 확인·계정 목록·역할 변경 RPC |
-| Supabase `public.submit_suggestion` | 익명 건의 제출 + 실시간 텔레그램 알림 |
+| Supabase `public.submit_suggestion` | 익명 건의 제출 + 실시간 텔레그램 알림 + 조회 코드 발급 |
+| Supabase `public.get_my_suggestions` | 조회 코드로 내 건의 + 운영진 댓글 조회(anon 가능, 코드 일치 행만) |
 | Supabase `public.admin_suggestions` / `admin_suggestion_update` | 운영진 건의함 관리 RPC |
 | Supabase `public.suggestion_comments` (+ `admin_suggestion_comment_add` / `admin_suggestion_comment_delete`) | 건의 1건마다 **운영진이 각자 남기는 의견(댓글)**. RLS·권한으로 일반 회원·비로그인은 접근 불가, 작성자 표시명은 저장 시점 `profiles.member_name`(없으면 `username`, 그것도 없으면 `운영진`)으로 서버가 확정 |
 | Supabase `highroll_posts` · `highroll_comments` · `highroll_likes` | HighRoll 게시판(사진·캡션·좋아요·댓글·@태그) |
@@ -57,11 +58,21 @@
 - **발송**: 글·댓글·글 수정이 저장되면 본문에서 `@이름`(명단 기준)을 뽑아 `POST /functions/v1/send-highroll-push`를 호출한다. 알림 호출이 실패해도 글·댓글 등록은 성공으로 둔다.
 - **알림 클릭**: 서비스 워커(`sw.js` v16)가 `notificationclick`에서 `?hrpost=<글 id>#highroll`로 열어 해당 글로 바로 이동한다.
 
+## 익명 건의 · 내 건의함 (조회 코드)
+
+- **익명 유지**: `suggestions` 테이블에는 작성자의 계정·이름·이메일을 **저장하지 않는다**(컬럼 자체가 없다). 로그인 없이도 쓸 수 있다.
+- **조회 코드 발급**: 건의를 보내면 서버(BEFORE INSERT 트리거)가 `HG-XXXXXX` 형식의 중복 없는 코드를 만들어 저장하고, 제출 응답으로 돌려준다. 혼동되는 `I·O·0·1` 을 뺀 32자 알파벳 6자(32^6 ≈ 10.7억 가지)다.
+- **저장**: 제출 성공 시 `{ code, id, created_at }` 만 그 브라우저의 `localStorage`(`higher.mySuggestions.v1`)에 남긴다. 앱을 지우거나 다른 기기에서 보려면 완료 화면의 **복사** 버튼으로 코드를 따로 보관해야 한다(잃어버리면 되찾을 수 없다).
+- **내 건의**: `익명 건의` 화면 오른쪽 위의 **`🗂 내 건의` 버튼**(건의 중에는 `✍️ 건의하기` 로 바뀐다)을 누르면 전환된다. 저장된 코드 배열을 `get_my_suggestions(p_codes text[])` RPC로 보내 **정확히 일치하는 건의만** 받아, 카테고리·내용·작성일시·조회 코드·**진행 상태 배지(접수/검토 중/완료)**·**운영진 처리 내용(댓글, 오래된 순)** 을 보여 준다. 진입할 때·새로고침 버튼·30초마다·앱으로 돌아올 때 최신으로 갱신한다.
+- **추가·빼기**: 다른 기기에서 보낸 건의는 `조회 코드로 내 건의 추가`에 코드를 넣어 불러오고, 카드의 `목록에서 빼기`로 이 기기 목록에서만 뺀다(서버 건의는 그대로). 찾을 수 없는 코드는 `조회 안 됨`으로 표시한다.
+- **권한**: `get_my_suggestions` 는 `SECURITY DEFINER` 이고 anon·authenticated 모두 호출할 수 있지만, 넘긴 코드와 일치하는 건의 외에는 어떤 행도 돌려주지 않는다. 코드는 최대 30개, 형식(`^HG-[A-Z0-9]{4,10}$`)이 다르면 거부한다. `admin_note`·`external_id`·`sheet_row` 같은 운영진 내부 값은 응답에 넣지 않는다. `suggestions`·`suggestion_comments` 테이블 직접 접근은 여전히 전면 차단(RLS).
+- DB: `db/schema_v8_tracking.sql` (컬럼·코드 생성기·트리거·`submit_suggestion`·`get_my_suggestions`).
+
 ## 건의함 관리 · 운영진 의견(댓글)
 
 - `건의함 관리`의 각 건의 카드 아래에 **운영진 의견** 영역이 있다. 운영진은 각자 자기 이름으로 의견을 남기고, 다른 운영진이 남긴 의견도 같은 자리에서 이름·시각과 함께 본다(오래된 순).
 - 입력창은 `Enter` 또는 `등록` 버튼으로 올라가고 `Shift+Enter`는 줄바꿈이다. **본인 의견만** `삭제`(확인창)할 수 있다.
-- 의견은 **운영진에게만** 보인다(일반 회원 화면에는 영역 자체가 없고, API·DB 직접 호출도 RLS로 막힌다).
+- 의견은 **운영진 화면과, 그 건의의 조회 코드를 가진 작성자의 `내 건의함`** 에 보인다(v32). 코드를 모르는 다른 회원에게는 보이지 않고, `suggestion_comments` 테이블 직접 접근도 RLS로 막힌다(조회는 `get_my_suggestions` 경유만).
 - 기존 `suggestions.admin_note`(단일 메모)는 지우지 않고, 값이 있는 건은 의견 영역 아래 `이전 메모(읽기 전용)`로 함께 보여 준다.
 - 20초 자동 갱신이 화면을 다시 그려도 **작성 중인 의견과 커서는 유지**된다.
 - DB: `db/schema_v4_suggestion_comments.sql` (테이블·RLS·트리거·RPC).

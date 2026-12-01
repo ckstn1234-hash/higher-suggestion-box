@@ -296,6 +296,54 @@
     .sugcmt-meta b{font-size:12px}
   }
 
+  /* ── 내 건의 (v32) ──
+     제목 오른쪽 위 전환 버튼, 진행 상태 배지, 조회 코드 줄, 목록에서 빼기.
+     390px 아이폰·갤럭시에서 코드·배지·시간이 한 줄에 다 들어가고,
+     넘치면 flex-wrap 으로 다음 줄로 내려간다(가로 스크롤 없음). */
+  /* ── 익명 건의 머리글: 제목(왼쪽) + 오른쪽 위 '내 건의' 전환 버튼 (v32) ──
+     긴 화면에서도 한 줄을 유지하고, 아주 좁은 화면에서는 글자만 살짝 줄인다. */
+  .sug-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+  .sug-hd h2.sec{margin:0;min-width:0;line-height:1.3}
+  .sug-switch{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid #d5dceb;background:#f7f9fc;color:#243b6b;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;line-height:1.2;transition:.15s}
+  .sug-switch:hover{border-color:#b9c5db;background:#eef2f9}
+  .sug-switch.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .sug-switch .cnt{display:inline-block;min-width:17px;padding:0 5px;border-radius:9px;background:#eef2ff;color:#3b4f8f;font-size:11px;line-height:17px;font-weight:800;text-align:center}
+  .sug-switch.on .cnt{background:rgba(255,255,255,.24);color:#fff}
+  .mysug-bar{margin:0 0 10px}
+  .mysug-count{font-size:12.5px;color:var(--muted);font-weight:700}
+  .mysug-count b{color:var(--ink)}
+  .sbadge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;letter-spacing:-.1px;white-space:nowrap;border:1px solid transparent}
+  .sbadge.received{background:#fff7e8;color:#96650f;border-color:#f3d9a9}
+  .sbadge.reviewing{background:#eef4ff;color:#1d4ed8;border-color:#c9d9fb}
+  .sbadge.done{background:#e9f8f1;color:#0b7a52;border-color:#bfe8d6}
+  .mysug-item .item-del{margin-left:auto}
+  .codebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f7f9fc;border:1px dashed #d6deea;border-radius:9px;padding:7px 10px;margin:0 0 10px}
+  .codebar-lb{font-size:10.5px;font-weight:800;color:#6b7a94;letter-spacing:.01em}
+  .codebar .code,.code.ms{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:800;letter-spacing:.06em;color:#243b6b}
+  .copybtn{flex:none;border:1px solid #cfd8e6;background:#fff;color:#3b4f8f;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer}
+  .copybtn:active{background:#eef2ff}
+  .mysug-empty{background:#fbfbfd;border:1px dashed #dfe4ee;border-radius:12px;padding:22px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.65;word-break:keep-all}
+  .mysug-miss{background:#fcfcfd;border-style:dashed}
+  .mysug-at{font-size:11px;color:var(--muted);text-align:right;margin:4px 2px 0}
+  .sug-load{color:var(--muted);font-size:13px;padding:18px 2px;text-align:center}
+  .mysug-add{margin-top:18px;border-top:1px dashed #e7eaf1;padding-top:14px}
+  .mysug-addrow{display:flex;gap:8px;align-items:center}
+  .mysug-addrow input{flex:1;min-width:0;width:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;font-weight:700;font-size:14px}
+  .mysug-addrow button{flex:none;padding:11px 14px;font-size:13px}
+  .codebox{background:#f2f6ff;border:1px solid #d5e0f7;border-radius:12px;padding:14px 12px;margin:14px 0 16px;text-align:center}
+  .codebox .lb{font-size:11.5px;font-weight:800;color:#3b4f8f;margin-bottom:6px}
+  .codebox-row{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+  .codebox .bigcode{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:23px;letter-spacing:.09em;color:#12224a;line-height:1.2}
+  .codebox .hint{font-size:11.5px;color:#5a6b8c;margin:9px 0 0;line-height:1.55;word-break:keep-all}
+  @media(max-width:400px){
+    .codebox .bigcode{font-size:20px}
+    .codebar{gap:6px;padding:7px 9px}
+    .mysug-item .item-head{gap:6px}
+    .sugcmt-when{font-size:10.5px}
+    .sug-hd h2.sec{font-size:17px}
+    .sug-switch{padding:6px 10px;font-size:12px}
+  }
+
   .empty{text-align:center;padding:38px 18px;color:var(--muted);font-size:13.5px}
   .empty div{font-size:30px;margin-bottom:8px}
   .loading{padding:34px;text-align:center;color:var(--muted);font-size:13.5px}
@@ -1561,6 +1609,7 @@ function go(view){
   S.view = view;
   try { if(location.hash !== "#" + view) history.replaceState(null, "", "#" + view); } catch(e){}
   stopPolling();
+  mySugPollStop();   // '내 건의함' 30초 갱신도 다른 탭으로 가면 멈춘다
   if(view !== "highroll") hrAutoStop();   // HighRoll 을 던나면 20초 갱신을 멈춘다
   closeModal();
   renderNav();
@@ -1593,20 +1642,222 @@ function go(view){
 /* ────────── 1. 익명 건의 ────────── */
 let suggestCat = "";
 const CATS = ["정기전 · 정기벙", "회비 · 운영", "회원 · 분위기", "시설 · 기타"];
+
+/* ── 내 건의함 (v32) ──
+   익명 건의는 작성자 계정을 저장하지 않으므로, '내 건의'를 가리키는 것은 발급받은 조회 코드뿐이다.
+   이 브라우저의 localStorage 에는 코드와 건의 id·작성시각만 남긴다(이름·계정·user_id 없음). */
+const MY_SUG_KEY = "higher.mySuggestions.v1";
+const MY_SUG_RE = /^HG-[A-Z0-9]{4,10}$/;
+const SUG_STATUS = { received: "접수", reviewing: "검토 중", done: "완료" };
+let mySugSeq = 0, mySugTimer = null;
+
+function mySugList(){
+  let a = null;
+  try { a = JSON.parse(localStorage.getItem(MY_SUG_KEY) || "[]"); } catch(e){ a = null; }
+  if(!Array.isArray(a)) return [];
+  const seen = {}, out = [];
+  a.forEach(x => {
+    const c = String((x && (x.code || x.tracking_code)) || "").toUpperCase().replace(/\s+/g, "");
+    if(!MY_SUG_RE.test(c) || seen[c]) return;
+    seen[c] = 1;
+    out.push({ code: c, id: String((x && x.id) || ""), created_at: String((x && x.created_at) || "") });
+  });
+  return out;
+}
+function mySugSave(list){
+  try { localStorage.setItem(MY_SUG_KEY, JSON.stringify(list.slice(-30))); } catch(e){}
+}
+function mySugHas(code){ return mySugList().some(x => x.code === code); }
+function mySugAdd(code, id, createdAt){
+  const c = String(code || "").toUpperCase().replace(/\s+/g, "");
+  if(!MY_SUG_RE.test(c)) return false;
+  if(mySugHas(c)) return false;
+  const list = mySugList();
+  list.push({ code: c, id: String(id || ""), created_at: String(createdAt || "") });
+  mySugSave(list);
+  return true;
+}
+function mySugRemove(code){
+  mySugSave(mySugList().filter(x => x.code !== code));
+  S.data.mySug = null;
+  vSuggest();
+}
+function mySugPollStart(){
+  if(mySugTimer) return;
+  mySugTimer = setInterval(() => {
+    if(S.view !== "suggest" || S.data.sgTab !== "mine"){ mySugPollStop(); return; }
+    if(document.visibilityState === "visible") loadMySug(true);
+  }, 30000);
+}
+function mySugPollStop(){ if(mySugTimer){ clearInterval(mySugTimer); mySugTimer = null; } }
+
 function vSuggest(){
+  const mine = S.data.sgTab === "mine";
+  const n = mySugList().length;
   $("app").innerHTML =
     '<div class="card pad">' +
-      '<h2 class="sec">익명 건의함 🎳</h2>' +
+      '<div class="sug-hd">' +
+        '<h2 class="sec">익명 건의함 🎳</h2>' +
+        '<button type="button" id="sgTabMine" class="sug-switch' + (mine ? " on" : "") + '" onclick="setSgTab(\'' + (mine ? "write" : "mine") + '\')" aria-label="' + (mine ? "건의하기로 돌아가기" : "내 건의 보기") + '">' +
+          (mine ? '✍️ 건의하기' : '🗂 내 건의' + (n ? '<span class="cnt">' + n + '</span>' : '')) +
+        '</button>' +
+      '</div>' +
       '<div class="anon-note">로그인 없이도 쓸 수 있고, 이름·계정은 어디에도 저장되지 않습니다.</div>' +
-      '<div class="chips" id="chips">' + CATS.map(c => '<button class="chip' + (suggestCat === c ? " on" : "") + '" onclick="pickCat(\'' + esc(c) + '\')">' + esc(c) + '</button>').join("") + '</div>' +
-      '<label class="f">건의 내용</label>' +
-      '<textarea id="sgContent" maxlength="2000" placeholder="하고 싶은 말을 편하게 남겨 주세요. (정기전·회비·분위기·시설 등)"></textarea>' +
-      '<p class="err" id="sgErr"></p>' +
-      '<button class="primary" id="sgBtn" onclick="submitSuggestion()">익명으로 보내기</button>' +
-      '<div class="note"><span>🔒</span><div><b>완전 익명</b> — 작성자 정보는 저장하지 않습니다. 운영진에게는 실시간 알림으로 바로 전달됩니다.</div></div>' +
+      (mine ? mySugShellHTML(n) : suggestFormHTML()) +
     '</div>';
+  if(mine){ mySugPollStart(); loadMySug(); } else { mySugPollStop(); }
+}
+function setSgTab(t){ S.data.sgTab = (t === "mine" ? "mine" : "write"); vSuggest(); }
+function openMySug(){ S.data.sgTab = "mine"; if(S.view === "suggest") vSuggest(); else go("suggest"); }
+
+function suggestFormHTML(){
+  return '<div class="chips" id="chips">' + CATS.map(c => '<button class="chip' + (suggestCat === c ? " on" : "") + '" onclick="pickCat(\'' + esc(c) + '\')">' + esc(c) + '</button>').join("") + '</div>' +
+    '<label class="f">건의 내용</label>' +
+    '<textarea id="sgContent" maxlength="2000" placeholder="하고 싶은 말을 편하게 남겨 주세요. (정기전·회비·분위기·시설 등)"></textarea>' +
+    '<p class="err" id="sgErr"></p>' +
+    '<button class="primary" id="sgBtn" onclick="submitSuggestion()">익명으로 보내기</button>' +
+    '<p class="hint" style="text-align:center">보내고 나면 <b>조회 코드</b>가 발급됩니다. 그 코드로 내 건의함에서 진행 상태와 운영진 답변을 확인하세요.</p>' +
+    '<div class="note"><span>🔒</span><div><b>완전 익명</b> — 작성자 정보는 저장하지 않습니다. 운영진에게는 실시간 알림으로 바로 전달됩니다.</div></div>';
 }
 function pickCat(c){ suggestCat = (suggestCat === c ? "" : c); vSuggest(); }
+
+function mySugShellHTML(n){
+  return '<div class="row spread mysug-bar"><span class="mysug-count">내가 보낸 건의 <b>' + n + '</b>건</span>' +
+      '<button type="button" class="ghost sm" onclick="loadMySug()">새로고침</button></div>' +
+    '<div id="mysugBody"><div class="sug-load">불러오는 중…</div></div>' +
+    '<div class="mysug-add">' +
+      '<label class="f">조회 코드로 내 건의 추가</label>' +
+      '<div class="mysug-addrow">' +
+        '<input type="text" id="mysugCode" maxlength="13" placeholder="예: HG-4829AB" autocapitalize="characters" autocomplete="off" spellcheck="false" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addMySugByCode();}">' +
+        '<button type="button" class="ghost" onclick="addMySugByCode()">추가</button>' +
+      '</div>' +
+      '<p class="err" id="mysugErr"></p>' +
+      '<div class="note" style="margin-top:6px"><span>🔑</span><div>다른 기기에서 보낸 건의는 <b>조회 코드</b>를 넣으면 여기로 불러옵니다. 코드를 잃어버리면 되찾을 수 없으니 캡처해 두세요.</div></div>' +
+    '</div>';
+}
+
+function mySugCommentHTML(cm){
+  const name = String(cm.author_name || "운영진");
+  return '<div class="sugcmt-row">' +
+    avaBlock(name, cm.author_avatar_url || "", "pava sug") +
+    '<div class="sugcmt-main">' +
+      '<div class="sugcmt-meta"><b>' + esc(name) + '</b><span class="sugcmt-when">' + kst(cm.created_at) + '</span></div>' +
+      '<div class="sugcmt-body">' + esc(cm.content) + '</div>' +
+    '</div>' +
+  '</div>';
+}
+function mySugCard(it){
+  const cmts = Array.isArray(it.comments) ? it.comments : [];
+  const st = it.status || "received";
+  const code = String(it.tracking_code || "");
+  return '<div class="item mysug-item">' +
+    '<div class="item-head">' +
+      '<span class="tag">' + esc(it.category) + '</span>' +
+      '<span class="sbadge ' + esc(st) + '">' + esc(SUG_STATUS[st] || "접수") + '</span>' +
+      '<span class="when">' + kst(it.created_at) + '</span>' +
+      '<button type="button" class="item-del" onclick="dropMySug(\'' + esc(code) + '\')">목록에서 빼기</button>' +
+    '</div>' +
+    '<div class="content">' + esc(it.content) + '</div>' +
+    '<div class="codebar"><span class="codebar-lb">조회 코드</span><span class="code">' + esc(code) + '</span>' +
+      '<button type="button" class="copybtn" onclick="copySugCode(\'' + esc(code) + '\', this)">복사</button></div>' +
+    '<div class="sugcmt">' +
+      '<div class="sugcmt-hd">💬 운영진 처리 내용 <span class="n">' + cmts.length + '</span></div>' +
+      (cmts.length ? cmts.map(mySugCommentHTML).join("") : '<div class="sugcmt-empty">아직 운영진이 남긴 내용이 없습니다. 상태가 바뀌면 여기에 바로 보입니다.</div>') +
+    '</div>' +
+  '</div>';
+}
+function renderMySug(items, missing, at){
+  const box = $("mysugBody"); if(!box) return;
+  if(!items.length && !missing.length){
+    box.innerHTML = '<div class="mysug-empty">아직 내 건의가 없습니다.<br>건의를 보내면 조회 코드가 발급되고, 그 코드로 진행 상태와 운영진 답변을 여기에서 볼 수 있습니다.</div>';
+    return;
+  }
+  const miss = (missing || []).map(c => '<div class="item mysug-item mysug-miss">' +
+      '<div class="item-head"><span class="tag off">조회 안 됨</span><span class="code ms">' + esc(c) + '</span>' +
+        '<button type="button" class="item-del" onclick="dropMySug(\'' + esc(c) + '\')">목록에서 빼기</button></div>' +
+      '<div class="sugcmt-empty">이 코드의 건의를 찾을 수 없습니다. 운영진이 삭제했거나 코드가 바뀐 것 같습니다.</div></div>').join("");
+  box.innerHTML = items.map(mySugCard).join("") + miss +
+    (at ? '<div class="mysug-at">기준 ' + kst(new Date(at).toISOString()) + ' · 30초마다 자동으로 새로 확인합니다</div>' : '');
+}
+async function loadMySug(silent){
+  const box = $("mysugBody"); if(!box) return;
+  const list = mySugList();
+  if(!list.length){
+    mySugSeq++;
+    box.innerHTML = '<div class="mysug-empty">아직 내 건의가 없습니다.<br>건의를 보내면 조회 코드가 발급되고, 그 코드로 진행 상태와 운영진 답변을 여기에서 볼 수 있습니다.</div>';
+    return;
+  }
+  const seq = ++mySugSeq;
+  const cached = S.data.mySug;
+  if(cached && cached.items && !silent) renderMySug(cached.items, cached.missing, cached.at);
+  else if(!cached) box.innerHTML = '<div class="sug-load">불러오는 중…</div>';
+  try {
+    const d = await rpc("get_my_suggestions", { p_codes: list.map(x => x.code) }, false);
+    if(seq !== mySugSeq) return;
+    const items = (d && d.items) || [], missing = (d && d.missing) || [];
+    S.data.mySug = { items: items, missing: missing, at: Date.now() };
+    renderMySug(items, missing, Date.now());
+  } catch(e){
+    if(seq !== mySugSeq) return;
+    if(!(cached && cached.items)){
+      box.innerHTML = '<div class="mysug-empty">' + esc(e.message || "불러오지 못했습니다.") +
+        '<br><button type="button" class="ghost sm" style="margin-top:8px" onclick="loadMySug()">다시 시도</button></div>';
+    } else {
+      toast("최신 상태를 받지 못했습니다", e.message || "", "bad");
+    }
+  }
+}
+function dropMySug(code){
+  if(!confirm("이 건의를 내 건의함 목록에서 뺄까요?\n서버의 건의는 지워지지 않고, 조회 코드를 다시 넣으면 볼 수 있습니다.")) return;
+  mySugRemove(code);
+  toast("목록에서 뺐습니다", code);
+}
+async function addMySugByCode(){
+  const el = $("mysugCode"), err = $("mysugErr");
+  if(!el || !err) return;
+  const code = String(el.value || "").toUpperCase().replace(/\s+/g, "");
+  err.textContent = "";
+  if(!MY_SUG_RE.test(code)){ err.textContent = "조회 코드 형식이 올바르지 않습니다. (예: HG-4829AB)"; el.focus(); return; }
+  if(mySugHas(code)){ err.textContent = "이미 내 건의함에 있는 코드입니다."; return; }
+  el.disabled = true;
+  try {
+    const d = await rpc("get_my_suggestions", { p_codes: [code] }, false);
+    const it = (d && d.items && d.items[0]) || null;
+    if(!it){ err.textContent = "이 조회 코드의 건의를 찾을 수 없습니다. 코드를 다시 확인해 주세요."; el.disabled = false; return; }
+    mySugAdd(it.tracking_code, it.id, it.created_at);
+    el.value = "";
+    S.data.mySug = null;
+    vSuggest();
+    toast("내 건의함에 추가했습니다", code, "ok");
+  } catch(e){
+    err.textContent = e.message || "추가하지 못했습니다.";
+    el.disabled = false;
+  }
+}
+function copyText(t){
+  return new Promise(async resolve => {
+    try {
+      if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(t); return resolve(true); }
+    } catch(e){}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = t; ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:-1000px;left:0;opacity:0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      resolve(!!ok);
+    } catch(e){ resolve(false); }
+  });
+}
+async function copySugCode(code, btn){
+  const ok = await copyText(code);
+  toast(ok ? "조회 코드를 복사했습니다" : "복사하지 못했습니다", code, ok ? "ok" : "bad");
+  if(ok && btn){
+    const t = btn.textContent; btn.textContent = "복사됨";
+    setTimeout(() => { if(btn) btn.textContent = t; }, 1600);
+  }
+}
 async function submitSuggestion(){
   const box = $("sgContent"), err = $("sgErr"), btn = $("sgBtn");
   const content = box.value.trim();
@@ -1619,12 +1870,21 @@ async function submitSuggestion(){
     // 접수 직후 운영진 폰 알림 요청(비로그인 포함). 실패해도 접수 자체는 성공으로 둔다.
     const sid = sent && (sent.id || (sent.data && sent.data.id));
     if(sid) hrNotifyNewSuggestion(sid);
+    /* 발급된 조회 코드를 이 브라우저에 저장한다 — 다음부터 '내 건의함'에서 바로 보인다 */
+    const code = String((sent && sent.tracking_code) || "").toUpperCase();
+    if(code) mySugAdd(code, sid || "", (sent && sent.created_at) || "");
+    S.data.mySug = null;
     $("app").innerHTML =
-      '<div class="card pad" style="text-align:center;padding:38px 20px">' +
+      '<div class="card pad" style="text-align:center;padding:34px 20px">' +
         '<div style="width:62px;height:62px;margin:0 auto 16px;border-radius:50%;background:#e8f8f1;color:#0f9d6b;display:grid;place-items:center;font-size:28px">✓</div>' +
         '<h2 class="sec" style="justify-content:center">건의가 접수되었습니다</h2>' +
-        '<p class="sub">소중한 의견 감사합니다. 운영진이 확인 후 처리합니다.</p>' +
-        '<button class="primary" onclick="suggestCat=\'\';go(\'suggest\')">한 건 더 쓰기</button>' +
+        '<p class="sub" style="margin-bottom:4px">소중한 의견 감사합니다. 운영진이 확인 후 처리합니다.</p>' +
+        (code ? '<div class="codebox"><div class="lb">내 건의 조회 코드</div>' +
+          '<div class="codebox-row"><b class="bigcode">' + esc(code) + '</b>' +
+          '<button type="button" class="copybtn" onclick="copySugCode(\'' + esc(code) + '\', this)">복사</button></div>' +
+          '<p class="hint">이 코드를 저장해 두면 다른 기기에서도 진행 상태와 운영진 답변을 볼 수 있습니다.<br>코드를 잃어버리면 되찾을 수 없으니 캡처해 두세요.</p></div>' : '') +
+        '<button class="primary" onclick="openMySug()">내 건의에서 확인</button>' +
+        '<button class="ghost" style="width:100%;margin-top:8px" onclick="suggestCat=\'\';S.data.sgTab=\'write\';go(\'suggest\')">한 건 더 쓰기</button>' +
       '</div>';
   } catch(e){
     err.textContent = e.message || "전송하지 못했습니다.";
@@ -1932,7 +2192,7 @@ function renderAdminSuggest(){
   $("app").innerHTML =
     '<div class="card pad">' +
       '<div class="row spread"><h2 class="sec">건의함 관리</h2><span class="tag">익명</span></div>' +
-      '<p class="sub">20초마다 자동 갱신됩니다. 운영진 의견은 운영진에게만 보이고, 회원에게는 보이지 않습니다.</p>' +
+      '<p class="sub">20초마다 자동 갱신됩니다. 여기서 남긴 운영진 의견은 작성자도 <b>조회 코드</b>를 넣은 <b>내 건의함</b>에서 그대로 봅니다.</p>' +
       '<div class="stats">' +
         ['all', 'received', 'reviewing', 'done'].map((k, i) => '<div class="stat' + (st.filter === k ? " on" : "") + '" style="cursor:pointer" onclick="setSuggestFilter(\'' + k + '\')"><b>' + c[k] + '</b><span>' + ["전체", "접수", "검토 중", "완료"][i] + '</span></div>').join("") +
       '</div>' +
@@ -5202,7 +5462,7 @@ function appResume(force){
 async function appRefreshView(){
   if(resumeBusy || !S.session || !S.profile) return;
   const v = S.view;
-  if(!v || v === "suggest" || v === "login"){ hrRefreshUnread(); return; }
+  if(!v || v === "suggest" || v === "login"){ if(v === "suggest" && S.data.sgTab === "mine") loadMySug(true); hrRefreshUnread(); return; }
   resumeBusy = true;
   try {
     if(v === "highroll"){ await hrAutoTick(); }

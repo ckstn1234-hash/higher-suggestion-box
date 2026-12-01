@@ -7,12 +7,37 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v31 (Production, 2026-12-01 16:04, 활성 배포 `https://709f5c78.higher-club.pages.dev`, 해시 `963b755a…`) |
-| 배포 확인용 주소 | https://709f5c78.higher-club.pages.dev (v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v31-2026-12-01` |
+| 현재 배포 | v32 (Production, 2026-12-01 23:26, 활성 배포 `https://38bffe78.higher-club.pages.dev`, 해시 `609f55c2…`) |
+| 배포 확인용 주소 | https://38bffe78.higher-club.pages.dev (v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v32-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v31.zip` (검증은 미리보기 `v31qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v31qa.html`·`tab31.html`) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `963b755a…` / `c30a2e24…` / `e81ba6cf…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v31-2026-12-01` |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v32.zip` (검증은 미리보기 `v32qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v32qa.html`) |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `609f55c2…` / `ad0730da…` / `875697c3…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v32-2026-12-01` |
+
+## v32에 들어간 변경 (2026-12-01 23:26) — '내 건의': 조회 코드로 진행 상태·운영진 댓글 확인
+
+사용자 요청: "회원 입장에서 본인 익명 건의의 진행 상태와 운영진 댓글을 확인할 수 있는 '내 건의함' 기능" + 추가 UI: "제목 오른쪽 상단에 '내 건의' 탭/버튼"
+
+1. **조회 코드 발급(서버)** — `suggestions.tracking_code` 추가(`db/schema_v8_tracking.sql`). `private_admin.new_tracking_code()`가 혼동되는 `I·O·0·1`을 뺀 32자 알파벳 6자로 `HG-XXXXXX`를 만들고(32^6 ≈ 10.7억), BEFORE INSERT 트리거가 웹앱·구글 시트 어느 쪽으로 들어온 건의든 코드를 붙인다. 기존 건의 1건도 마이그레이션 때 코드를 받았고(`HG-KYREDY`), `NOT NULL` + UNIQUE 로 열쇠 구실을 하게 했다. `submit_suggestion` 은 응답에 `tracking_code` 를 더해 돌려준다.
+2. **조회 RPC** — `get_my_suggestions(p_codes text[])` (SECURITY DEFINER, anon·authenticated 실행 가능). 코드를 대문자로 정규화해 **정확히 일치하는 건의만** 돌려주고, 카테고리·내용·상태·작성/수정시각·운영진 댓글(작성자 이름·사진·시각, 오래된 순)을 담는다. `admin_note`·`external_id`·`sheet_row` 는 내보내지 않는다. 코드는 한 번에 30개까지, 형식(`^HG-[A-Z0-9]{4,10}$`)이 다르면 `22023` 으로 거부. `suggestions`·`suggestion_comments` 직접 접근은 여전히 RLS 로 전면 차단.
+3. **화면** — `익명 건의` 카드의 **제목 오른쪽 위에 `🗂 내 건의` 버튼**(목록이 있으면 숫자 배지). 누르면 `✍️ 건의하기` 로 바뀌며 같은 카드 안에서 내 건의 목록을 보여 준다. 카드마다 카테고리·**진행 상태 배지(접수/검토 중/완료)**·작성일시·내용·**조회 코드 + 복사 버튼**·**운영진 처리 내용(댓글)**·`목록에서 빼기`. 아래 `조회 코드로 내 건의 추가` 입력칸으로 다른 기기에서 보낸 건의를 불러오고, 찾을 수 없는 코드는 `조회 안 됨`으로 표시한다.
+4. **자동 갱신** — 내 건의 진입 시·새로고침 버튼·30초마다·앱으로 돌아올 때(`appRefreshView`) 서버에서 최신 상태·댓글을 받아 다시 그린다. 30초 자동 갱신은 다른 탭으로 가면 멈춘다.
+5. **제출 완료 화면** — 발급된 조회 코드를 크게 보여 주고 `복사` 버튼과 `내 건의에서 확인` 버튼을 둔다. 제출 성공 시 `{ code, id, created_at }` 만 `localStorage`(`higher.mySuggestions.v1`, 최대 30개)에 저장하며 이름·계정·user_id 는 어디에도 남기지 않는다.
+6. **기존 기능** — `건의함 관리`의 상태 변경·운영진 댓글·삭제, 구글 시트 양방향 동기화, 운영진 푸시 알림은 그대로. 안내문도 "운영진 의견은 작성자도 조회 코드를 넣은 내 건의에서 본다"로 고쳤다. 익명 안내문(붉은색)은 유지.
+7. **`sw.js`** — `VERSION` `higher-v32-2026-12-01`.
+
+### 검증 (2026-12-01, 미리보기 `v32qa` + 임시 운영진·회원 계정)
+
+- **레이아웃(하니스 `v32qa.html`, 같은 오리진 iframe 390×844·768×1024·1024×768)** — 세 폭 모두 문서 가로 넘침 **0px**, 화면 밖 요소 0개, 제목과 오른쪽 위 `내 건의` 버튼이 **한 줄**이고 카드 오른쪽 안에 들어옴(390: 제목 r=202 / 버튼 l=243~r=340, 카드 r=357).
+- **익명 제출(390 실제 UI)** — 비로그인으로 `시설 · 기타` 선택 → 내용 입력 → `익명으로 보내기` → `건의가 접수되었습니다` 화면에 `HG-63P3FD` 표시·복사 버튼, DB 행 생성(`source=web`)과 `localStorage` 저장 확인.
+- **운영진 처리** — 임시 운영진(`QA운영진32`)으로 `건의함 관리`에서 상태 `접수 → 검토 중 → 완료`, 의견 2건 등록. 시트 `HIGHER 건의사항`에 같은 건의가 `웹앱` 출처·KEY uuid·상태 `완료`·의견 2줄로 동기화되는 것을 확인.
+- **회원 내 건의(390)** — 임시 회원(`QA브이삼이`)으로 `익명 건의 → 내 건의`: 상태 배지 `검토 중` → `완료`, 운영진 댓글 2건(이름·시각·내용) 표시. 30초 자동 갱신으로 새로고침 없이 `완료`로 바뀌는 것도 확인.
+- **코드 동작** — 잘못된 코드 `HG-ZZZZZZ` → "이 조회 코드의 건의를 찾을 수 없습니다", 형식 오류 `ABC` → "조회 코드 형식이 올바르지 않습니다", 소문자 `hg-63p3fd` 입력 → 대문자로 정규화해 추가, 같은 코드 재입력 → "이미 내 건의함에 있는 코드입니다". `목록에서 빼기`(확인창) 후 코드를 다시 넣어 복원. 운영진이 건의를 삭제한 뒤에는 그 코드가 `조회 안 됨`으로 표시됨.
+- **권한** — anon 키로 `get_my_suggestions(['HG-JP28A2'])` 200(해당 1건만), 없는 코드는 `missing`, 형식 오류는 400 `22023`, 빈 배열은 빈 목록. `suggestions` 테이블 직접 REST 조회는 여전히 0행(권한 회수). `submit_suggestion` 응답에 `tracking_code` 포함.
+- **운영 반영** — `/` `609f55c2…`, `/sw.js` `ad0730da…`, `/README.md` `875697c3…`, `/manifest.json` `0400fa65…` 가 로컬과 4개 모두 같은 바이트, `VERSION` `higher-v32-2026-12-01`, 활성 배포 `https://38bffe78.higher-club.pages.dev`. GitHub 푸시(커밋 해시는 README·보고서 참고).
+- **정리** — 임시 계정 2명(auth.users·profiles)·임시 건의 1건·운영진 댓글 2건 삭제 → `profiles 3 · auth.users 3 · suggestions 1(실제 11-14 건의) · suggestion_comments 0 · highroll_posts 2` 로 원상 복구. 시트에서는 웹앱이 삭제를 전파해 QA 행이 사라지고 원래 행 1개만 남은 것을 확인. 미리보기 `v32qa` 배포 2개 삭제 → `v32qa.higher-club.pages.dev` **404**. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `browser/v32-success-390-2026-12-01-232127.png`(제출 완료·코드), `browser/v32-mine-390-before-2026-12-01-232134.png`(접수 상태), `browser/v32-mine-390-member-2026-12-01-232319.png`(회원·검토 중·댓글 1), `browser/v32-mine-390-done-2026-12-01-232502.png`(완료·댓글 2), `browser/v32-mine-768-2026-12-01-232325.png`(768), `browser/v32-write-390-2026-12-01-232511.png`·`v32-write-1024-2026-12-01-232512.png`(오른쪽 위 버튼), `browser/v32-live-desktop-2026-12-01-232707.png`(운영).
+- **알아 둘 것** — QA 중 텔레그램 알림이 실제 클럽 방으로 가지 않도록 `submit_suggestion` 을 알림 없는 판으로 잠시 바꿔 검증했고, 검증 직후 원래 정의(텔레그램 포함)로 되돌렸다(`has_tg=true` 확인). 브라우저 푸시는 QA 페이지에서 `hrNotifyNewSuggestion` 을 비워 보냈다. 다만 구현 전 RPC 확인용으로 `submit_suggestion` 을 한 번 직접 호출해 **[HIGHER 익명 건의함] 새 건의** 텔레그램이 1건 갔을 수 있다(내용은 'v32 submit 테스트 (곧 삭제)').
 
 ## v31에 들어간 변경 (2026-12-01 16:04) — 내 스토리에서도 두 번 터치 하트·좋아요 + 태블릿 9탭 한 줄
 
