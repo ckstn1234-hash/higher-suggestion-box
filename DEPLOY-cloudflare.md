@@ -7,12 +7,32 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v28 (Production, 2026-12-01 14:51 KST, 활성 배포 `https://c4d2b210.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://c4d2b210.higher-club.pages.dev (v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v28-2026-12-01` |
+| 현재 배포 | v29 (Production, 2026-12-01 15:14 KST, 활성 배포 `https://ce10d105.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://ce10d105.higher-club.pages.dev (v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v29-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v28.zip` (검증용 `work/higher-pages-v28-qa.zip` — 레이아웃 QA 하니스 `navorder-qa.html` 포함, 미리보기 프로젝트 `higher-navqa`로만 사용 후 삭제) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `0675e913…` / `97c5e3e6…` / `93268dd6…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v28-2026-12-01`, 활성 별칭 `c4d2b210`도 같은 바이트 |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v29.zip` (검증용 `work/higher-pages-v29-qa.zip` — `anonnote-qa.html`·`appbadge-qa.html`·`live390-qa.html` 포함, 미리보기 `anonred`·`anonbadge`로만 사용 후 배포 4건 삭제) |
+| 검증 | 배포본 `/`·`/sw.js`·`/manifest.json`·`/README.md` sha256 `b9520c9a…` / `1a042921…` / `0400fa65…` / `30e63776…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v29-2026-12-01`, 서비스워커 캐시 `higher-v29-2026-12-01` 생성·활성 확인 |
+
+## v29에 들어간 변경 (2026-12-01 15:14) — 익명 건의 안내문 붉은색 강조 + 홈 화면 아이콘 숫자 배지
+
+사용자 요청: "익명건의 탭에 로그인 없이도 쓸 수 있고, 이름·계정은 어디에도 저장되지 않습니다. 이 안내문 붉은 색으로 강조해줘" / "응 숫자배지 뜨게 부탁해"(홈 화면에 추가한 앱 아이콘에 안 읽은 알림 수 배지)
+
+1. **안내문 붉은색 강조** — `vSuggest()`의 `p.sub`를 배지형 안내판 `.anon-note`로 교체. 글자 `#b91c1c`(700, 13.5px), 바탕 `#fef2f2`, 테두리 `#f3cccc`, 왼쪽 기둥 3px `#dc2626`. 대비 5.91:1(흰 카드 위 6.47:1)로 AA 이상, `word-break:keep-all`로 어절 단위 줄바꿈. 비로그인·회원·운영진 모두 같은 함수가 그린다.
+2. **홈 화면 아이콘 배지(프론트)** — `hrPaintBadge()`가 `hrSetAppBadge()`를 통해 `navigator.setAppBadge(v)`/`clearAppBadge()`를 함께 호출(미지원·거부는 조용히 무시). 모두 읽음·개별 읽음·로그아웃·세션 만료(`clearSession()`)에서 0으로 지운다.
+3. **서비스 워커** — 푸시 수신 시 `registration.setAppBadge`(없으면 `navigator.setAppBadge`)로 아이콘 숫자 갱신. 페이로드 `unread`(또는 `badgeCount`)가 있으면 그 값, 없으면 `getAppBadge()`+1. 알림 표시(`showNotification`)와 배지를 `Promise.all`로 함께 기다린다.
+4. **Edge Function `send-highroll-push` v6** — @멘션 푸시에 수신자별 미읽음 `highroll_notifications` 수를 `unread`로 실어 보낸다(한 번의 조회, 실패하면 필드 생략 → 서비스 워커가 +1). 익명 건의 푸시는 종전과 동일(배지는 앱을 열 때 정확해진다).
+5. **`sw.js`** — `VERSION` `higher-v29-2026-12-01`.
+
+### 검증 (2026-12-01)
+
+- **레이아웃** — `anonnote-qa.html`(같은 오리진 iframe, 비로그인) 390×844·360×760·1200×800: 안내문 색 `rgb(185,28,28)`·굵기 700·바탕 `rgb(254,242,242)`·왼쪽 기둥 3px, 390·360에서 2줄, 1200에서 1줄, 카드 안에 들어오고 문서 가로 넘침 **0px**, 아래 칩까지 간격 16px.
+- **배지 연결** — `appbadge-qa.html`에서 iframe의 Badging API를 스텁으로 바꾸고 실제 함수를 호출: `hrPaintBadge(3)`→`set(3)`, `(0)`→`clear`, `('7')`→`set(7)`, `(150)`→`set(150)`+🔔 `99+`, `(-2)`→`clear`, API를 지운 상태에서도 예외 없음. 서비스워커 등록 활성, `sw.js`에 `paintAppBadge`·`push → Promise.all` 포함.
+- **백엔드** — `db/push_e2e_test.py` **37/37 PASS**(멘션 알림 생성·암호문 복호화·payload·중복·권한·RLS·만료 구독 정리), `?action=selftest` 200, `send-highroll-push` v6 ACTIVE. 미읽음 조회 쿼리(`highroll_notifications?recipient_user_id=in.(…)&is_read=eq.false&select=recipient_user_id`)는 PostgREST 200 확인. 테스트 계정·테이블·함수는 스크립트가 스스로 정리.
+- **운영 반영** — 위 표의 해시가 로컬과 동일, `/`에서 `.anon-note`·`hrSetAppBadge` 존재, 모바일 390·360은 운영 사이트를 iframe으로 띄운 `live390-qa.html`에서 촬영.
+- **정리** — 미리보기 `anonred`·`anonbadge` 배포 4건 삭제(두 주소 모두 404 확인). 운영진 `admin`·`wnsgod7079` 로그인 없음, 임시 회원 계정도 만들지 않았다(기존 회원 이름을 빌리지 않기 위해).
+- **스크린샷** — `work/higher-suggestion-webapp/screenshots/higher-v29-390-notice-live.png`, `higher-v29-360-notice-live.png`, `higher-v29-desktop-notice-live.png`, `higher-v29-qa-390-360-1200.png`.
+- **확인하지 못한 것** — 실제 아이폰·안드로이드 홈 화면 아이콘의 배지 표시(기기 없음). iOS 16.4+ 홈 화면 앱에서만 뜨고, iOS는 서비스워커 배지 API 지원이 제한적이라 앱을 열 때 정확한 숫자로 맞춰진다.
 
 ## v28에 들어간 변경 (2026-12-01 14:51) — 회원모드 메인 탭 = HighRoll · 탭 순서·간격
 

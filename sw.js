@@ -66,18 +66,23 @@ self.addEventListener("fetch", event => {
 async function paintAppBadge(payload, data) {
   try {
     const reg = self.registration;
-    if (!reg || typeof reg.setAppBadge !== "function") return;
+    const regSet = reg && typeof reg.setAppBadge === "function" ? reg.setAppBadge.bind(reg) : null;
+    const navSet = self.navigator && typeof self.navigator.setAppBadge === "function"
+      ? self.navigator.setAppBadge.bind(self.navigator) : null;
+    const setFn = regSet || navSet;
+    if (!setFn) return;
     const raw = payload.unread ?? data.unread ?? payload.badgeCount ?? data.badgeCount;
     const given = Number(raw);
     let v = Number.isFinite(given) && given > 0 ? Math.round(given) : 0;
     if (!v) {
       let cur = 0;
       try {
-        if (typeof reg.getAppBadge === "function") cur = Number(await reg.getAppBadge()) || 0;
+        if (reg && typeof reg.getAppBadge === "function") cur = Number(await reg.getAppBadge()) || 0;
+        else if (self.navigator && typeof self.navigator.getAppBadge === "function") cur = Number(await self.navigator.getAppBadge()) || 0;
       } catch (e) {}
       v = cur + 1;
     }
-    await reg.setAppBadge(v);
+    await setFn(v);
   } catch (e) {}
 }
 
