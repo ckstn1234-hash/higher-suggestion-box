@@ -80,6 +80,16 @@
   nav.tabs button.hr.on:hover{background:linear-gradient(160deg,#e0206a 0%,#cb1a5f 100%)}
   nav.tabs button.hr:focus-visible{outline:2px solid #ffbfda;outline-offset:2px}
   nav.tabs button.hr .dot{background:#fff;color:var(--pink-deep)}
+  /* ── HighRoll 메인 탭 간격(회원 모드) ──
+     바로 뒤 탭과의 사이만 살짝 띄운다: 기본 gap 6px + 추가 여백.
+     줄바꿈될 때도 마지막 항목의 margin이라 다음 줄 배치를 밀지 않고,
+     줄 끝에 남는 여백은 폭 계산에만 쓰이고 넘침을 만들지 않는다.
+     같은 이름의 카드 클래스(.hr{margin:0 auto})가 같이 걸려 생기는 가운데 자동 여백은
+     메인 탭으로 맨 앞에 올 때만 지워, 회원 모드 탭 줄이 HighRoll부터 왼쪽에서 순서대로 읽힌다.
+     (운영진 모드는 탭 순서·배치를 그대로 둔다) */
+  nav.tabs button.hr.lead{margin-left:0;max-width:none}
+  nav.tabs button.lead{margin-right:8px}
+  @media(min-width:641px){ nav.tabs button.lead{margin-right:18px} }
 
   main{flex:1;padding:calc(var(--hdr,124px) + 6px) 0 44px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -695,13 +705,14 @@ const NAV = {
     { k: "suggest", t: "익명 건의" },
     { k: "login", t: "로그인" }
   ],
+  /* 회원 모드: HighRoll이 메인 탭(맨 앞) — 뒤에 살짝 간격을 두고 나머지가 이어진다 */
   member: [
-    { k: "suggest", t: "익명 건의" },
+    { k: "highroll", t: "HighRoll" },
     { k: "roster", t: "회원 명단" },
     { k: "scores", t: "점수" },
     { k: "tiers", t: "티어" },
     { k: "acc-summary", t: "회계" },
-    { k: "highroll", t: "HighRoll" }
+    { k: "suggest", t: "익명 건의" }
   ],
   admin: [
     { k: "admin-suggest", t: "건의함 관리" },
@@ -1170,7 +1181,7 @@ async function afterAuth(){
     S.profile = profileOf(await rpc("my_profile", {}));
   } catch(e){ S.profile = profileOf(null); }
   S.data = {};
-  go(S.profile && S.profile.role === "admin" ? "admin-suggest" : "roster");
+  go(defaultView());   // 회원 → HighRoll(메인 탭), 운영진 → 건의함 관리
   renderHeader();
   hrStartUnread();
   setTimeout(() => { prefetchRole(); }, 800);   // 첫 화면을 그린 뒤 나머지 탭 자료를 미리 받아 둔다
@@ -1429,13 +1440,14 @@ function toggleViewMode(){
 }
 function renderNav(){
   const list = NAV[role()] || NAV.guest;
-  $("nav").innerHTML = list.map(n => {
+  $("nav").innerHTML = list.map((n, i) => {
     let dot = "";
     if(n.k === "admin-suggest" && S.data.adminSuggest && S.data.adminSuggest.items){
       const c = S.data.adminSuggest.items.filter(i => i.status === "received").length;
       if(c) dot = '<span class="dot">' + c + '</span>';
     }
-    const cls = (n.k === "highroll" ? "hr " : "") + (S.view === n.k ? "on" : "");
+    /* HighRoll이 뒤에 탭을 두고 있으면(회원 모드) 메인 탭처럼 살짝 띄우는 lead 클래스를 붙인다 */
+    const cls = (n.k === "highroll" ? "hr" + (i < list.length - 1 ? " lead" : "") + " " : "") + (S.view === n.k ? "on" : "");
     return '<button class="' + cls.trim() + '" onclick="go(\'' + n.k + '\')">' + esc(n.t) + dot + '</button>';
   }).join("");
   syncHeaderHeight();
@@ -1474,7 +1486,7 @@ function applyAdminDeepLink(){
 function defaultView(){
   const r = role();
   if(r === "admin") return "admin-suggest";
-  if(r === "member") return "roster";
+  if(r === "member") return "highroll";   // 회원 모드 첫 화면 = HighRoll(메인 탭)
   return "suggest";
 }
 function go(view){

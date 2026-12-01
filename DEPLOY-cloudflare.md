@@ -7,12 +7,31 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v27 (Production, 2026-12-01 13:53 KST, 활성 배포 `https://2b41735c.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://2b41735c.higher-club.pages.dev (중간 v27 빌드는 `d8d757b3`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v27-2026-12-01` |
+| 현재 배포 | v28 (Production, 2026-12-01 14:51 KST, 활성 배포 `https://c4d2b210.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://c4d2b210.higher-club.pages.dev (v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v28-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v27.zip` (검증용 `work/higher-pages-v27-qa.zip`·`work/higher-pages-v27b-qa.zip` — 스토리 QA 하니스 포함, 미리보기 `hrstory`·`hrs2`로만 사용 후 삭제) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `4a16bae6…` / `db4a7855…` / `31dd4edc…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v27-2026-12-01`, GitHub Pages 미러도 같은 바이트 |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v28.zip` (검증용 `work/higher-pages-v28-qa.zip` — 레이아웃 QA 하니스 `navorder-qa.html` 포함, 미리보기 프로젝트 `higher-navqa`로만 사용 후 삭제) |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `0675e913…` / `97c5e3e6…` / `93268dd6…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v28-2026-12-01`, 활성 별칭 `c4d2b210`도 같은 바이트 |
+
+## v28에 들어간 변경 (2026-12-01 14:51) — 회원모드 메인 탭 = HighRoll · 탭 순서·간격
+
+사용자 요청: "회원모드에서 하이롤 탭을 맨 메인으로 둘수있어? 그리고 익명건의를 맨 뒤 회계 옆으로 옮기고 하이롤이랑 다른탭이랑 살짝 띄어줘"
+
+1. **회원 모드 탭 순서** — `NAV.member`를 `HighRoll · 회원 명단 · 점수 · 티어 · 회계 · 익명 건의`로 바꿔 HighRoll을 맨 앞(메인)에, 익명 건의를 맨 뒤(회계 옆)로 옮겼다.
+2. **회원 첫 화면 = HighRoll** — `defaultView()`가 `member`면 `highroll`을 돌려주고, 로그인 직후 이동(`afterAuth()`)도 `defaultView()`를 쓴다. 해시 없이 들어오면 HighRoll, `#roster`처럼 해시를 지정하면 그 탭. 운영진은 첫 화면(건의함 관리)·순서 그대로.
+3. **HighRoll과 다른 탭 사이 간격** — HighRoll 탭에 뒤 탭이 있을 때만 `lead` 클래스를 붙이고 `margin-right` 8px(≤640px)·18px(>640px)을 기본 gap 6px 위에 더한다. 회원 모드에서만 적용되고(운영진은 HighRoll이 맨 뒤라 `lead` 없음) 줄바꿈 시에도 넘치지 않는다.
+4. **CSS 클래스 충돌 정리** — HighRoll 탭은 같은 이름의 카드 클래스 `.hr{max-width:600px;margin:0 auto}`가 함께 걸려 데스크톱에서 이 탭만 오른쪽으로 밀려 있었다(v25~v27). `nav.tabs button.hr.lead{margin-left:0;max-width:none}`으로 메인 탭일 때 그 자동 여백만 지워, 회원 모드 탭 줄이 HighRoll부터 왼쪽에서 순서대로 읽힌다. 운영진 모드의 배치는 그대로(스크린샷으로 확인).
+5. **`sw.js`** — `VERSION` `higher-v28-2026-12-01`.
+
+### 검증 (2026-12-01)
+
+- **레이아웃(미리보기 `higher-navqa`의 `navorder-qa.html`)** — 같은 오리진 iframe(해시 없이 진입) 390×844·360×760·1200×800 실측: 세 폭 모두 첫 화면 `#highroll`, 탭 순서 `HighRoll → 회원 명단 → 점수 → 티어 → 회계 → 익명 건의`, 문서 가로 넘침 **0px**. 390·360은 1줄 5개 + 2줄 `익명 건의`(첫 줄 HighRoll↔회원 명단 **13px**, 다른 이웃 5px, 최우측 317px ≤ 390-16/360-16), 1200은 한 줄(HighRoll 뒤 **24px**, 나머지 6px).
+- **앱 동작(임시 회원 계정)** — 미리보기에서 로그인 → `#highroll`로 진입(첫 화면 HighRoll), 탭 6개 순서 위와 동일. 운영 사이트(`higher-club.pages.dev`)에서도 같은 계정으로 로그인해 `#highroll`·같은 순서·간격 24/6px를 확인하고 로그아웃. 계정을 잠시 운영진으로 바꿔 운영진 화면이 기존과 같은지(첫 화면 건의함 관리, 순서 그대로, HighRoll은 맨 뒤)도 확인 후 원복.
+- **운영 반영** — 위 표의 해시가 로컬과 동일, `VERSION` v28, 라이브 HTML에 `lead` 클래스·`if(r === "member") return "highroll"` 존재.
+- **정리** — 미리보기 프로젝트 `higher-navqa` 삭제(`higher-navqa.pages.dev` → 응답 없음), 임시 회원 계정 1개 삭제 → `profiles 3 · auth.users 3 · highroll_posts 2 · highroll_comments 2`로 원상 복구(운영진 `admin`·`wnsgod7079` 계정은 로그인하지 않았다).
+- **스크린샷** — `work/higher-suggestion-webapp/screenshots/higher-v28-390-member.png`, `higher-v28-360-member.png`, `higher-v28-desktop-member.png`, `higher-v28-390-nav-closeup.png`, `higher-v28-live-desktop.png`(운영 1920), `higher-v28-admin-desktop.png`(운영진 화면 그대로).
+- **확인하지 못한 것** — 아이폰 실기기에서의 표시(브라우저 iframe·데스크톱 브라우저로만 확인). 폭 계산·줄바꿈은 CSS flex 그대로라 기기 차이는 없을 것으로 본다.
 
 ## v27에 들어간 변경 (2026-12-01 13:52) — 인스타 스타일 24시간 스토리 + 사진 1~10장 전부 캐러셀
 
