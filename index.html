@@ -90,6 +90,15 @@
   nav.tabs button.hr.lead{margin-left:0;max-width:none}
   nav.tabs button.lead{margin-right:8px}
   @media(min-width:641px){ nav.tabs button.lead{margin-right:18px} }
+  /* ── 태블릿(641~900px) 탭 한 줄 유지 (v31) ──
+     운영진 9탭(건의함 관리·회원관리·회계장부·미납회비·점수·티어·통계요약·익명 건의·HighRoll)이
+     768px 세로에서 1~2px 차이로 마지막 HighRoll만 다음 줄로 떨어져 헤더가 두 줄이 되던 것을 막는다.
+     글자 13→12.5px, 좌우 여백 13→11px, 간격 6→5px 로 줄여 9탭 합계에 40px 이상 여유를 둔다. */
+  @media(min-width:641px) and (max-width:900px){
+    nav.tabs{gap:5px}
+    nav.tabs button{padding:8px 11px;font-size:12.5px}
+    nav.tabs button.lead{margin-right:12px}
+  }
 
   main{flex:1;padding:calc(var(--hdr,124px) + 6px) 0 44px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -604,7 +613,7 @@
   .hr-sv-like:active{transform:scale(.96)}
   /* 두 번 터치하면 터치한 자리에 크게 떴다가 사라지는 하트 */
   .hr-sv-heart{
-    position:absolute;z-index:8;left:50%;top:50%;pointer-events:none;
+    position:absolute;z-index:20;left:50%;top:50%;pointer-events:none;will-change:transform,opacity;
     font-size:84px;line-height:1;transform:translate(-50%,-50%) scale(.3);opacity:0;
     filter:drop-shadow(0 8px 20px rgba(0,0,0,.45));animation:hrHeart .92s ease-out forwards;
   }
@@ -3810,7 +3819,8 @@ function hrStoryPaint(){
         '<img src="' + esc(s.image_url) + '" alt="스토리 사진" draggable="false" id="hrSvImg">' +
       '</div>' +
       (s.caption ? '<div class="hr-sv-cap">' + esc(s.caption) + '</div>' : "") +
-      (!g.mine ? '<button type="button" class="hr-sv-like' + (s.liked ? " on" : "") + '" id="hrSvLike" onclick="hrStoryLikeToggle(event)" aria-label="좋아요"><span class="ic" id="hrSvLikeIc">' + (s.liked ? "❤️" : "🤍") + '</span><b id="hrSvLikeN">' + (s.like_count || 0) + '</b></button>' : "") +
+      /* v31 — 내 스토리에서도 좋아요 버튼·두 번 터치 하트가 똑같이 동작한다(내 스토리에 내가 남기는 좋아요도 허용) */
+      '<button type="button" class="hr-sv-like' + (s.liked ? " on" : "") + '" id="hrSvLike" onclick="hrStoryLikeToggle(event)" aria-label="좋아요"><span class="ic" id="hrSvLikeIc">' + (s.liked ? "❤️" : "🤍") + '</span><b id="hrSvLikeN">' + (s.like_count || 0) + '</b></button>' +
     '</div>';
   st.elapsed = 0;
   st.paused = false;
@@ -3841,12 +3851,14 @@ function hrStoryBindMedia(){
     if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)){ if(dx < 0) hrStoryNext(); else hrStoryPrev(); return; }
     const now = Date.now();
     const lt = st.lastTap;
-    /* 두 번 터치(0.32초 안에 가까운 자리) = 좋아요. 큰 하트가 터치한 자리에 뜬다 */
-    if(lt && now - lt.t <= 320 && Math.abs(e.clientX - lt.x) < 44 && Math.abs(e.clientY - lt.y) < 44){
+    /* 두 번 터치(0.38초 안에 가까운 자리) = 좋아요. 큰 하트가 터치한 자리에 뜬다.
+       v31 — 엄지 터치는 0.32초·44px 를 자주 넘겨서 임계값을 조금 넉넉히 잡았다.
+       내 스토리(g.mine)라도 두 번 터치하면 하트가 뜨고 좋아요가 남는다. */
+    if(lt && now - lt.t <= 380 && Math.abs(e.clientX - lt.x) < 64 && Math.abs(e.clientY - lt.y) < 64){
       clearTimeout(lt.timer);
       st.lastTap = null;
       const cur = hrStoryCurrent();
-      if(cur && !cur.g.mine){
+      if(cur){
         hrStoryHeartPop(e.clientX, e.clientY);
         if(!cur.item.liked) hrStoryLikeSet(true); else hrStoryPaintLike();
       }
@@ -3854,12 +3866,13 @@ function hrStoryBindMedia(){
     }
     const r = m.getBoundingClientRect();
     const x = e.clientX - r.left;
-    /* 한 번 터치는 0.28초 기다렸다가 이전/다음 — 그 사이 두 번째 터치가 오면 좋아요가 된다(기본 두 번 탭 확대 대신) */
+    /* 한 번 터치는 0.42초 기다렸다가 이전/다음 — 그 사이 두 번째 터치가 오면 좋아요가 된다(기본 두 번 탭 확대 대신).
+       대기 시간은 두 번 터치 인정 시간(0.38초)보다 길어야 느린 두 번째 터치가 이동으로 새지 않는다. */
     st.lastTap = { t: now, x: e.clientX, y: e.clientY, timer: setTimeout(function(){
       const s2 = S.data.hrStory; if(!s2) return;
       s2.lastTap = null;
       if(x < r.width * 0.34) hrStoryPrev(); else hrStoryNext();
-    }, 280) };
+    }, 420) };
   };
   m.onpointercancel = function(){
     const st = S.data.hrStory; if(!st) return;
@@ -3921,14 +3934,13 @@ function hrStoryClose(ev){
 function hrStoryLikeToggle(ev){
   if(ev && ev.stopPropagation) ev.stopPropagation();
   const cur = hrStoryCurrent(); if(!cur) return;
-  if(cur.g.mine){ toast("내 스토리에는 좋아요를 누를 수 없어요"); return; }
   hrStoryLikeSet(!cur.item.liked);
 }
 async function hrStoryLikeSet(on){
   const cur = hrStoryCurrent(); if(!cur) return;
   const s = cur.item; if(!s) return;
   const my = hrMe();
-  if(!my || cur.g.mine) return;
+  if(!my) return;
   const before = !!s.liked;
   if(before === !!on) return;
   const prevLikes = Array.isArray(s.likes) ? s.likes.slice() : [];
@@ -3969,8 +3981,12 @@ function hrStoryHeartPop(cx, cy){
   const el = document.createElement("div");
   el.className = "hr-sv-heart";
   el.textContent = "❤️";
-  const x = (typeof cx === "number" ? cx : r.left + r.width / 2) - r.left;
-  const y = (typeof cy === "number" ? cy : r.top + r.height / 2) - r.top;
+  /* 손끝이 화면 가장자리여도 하트가 잘리지 않게 중심을 안쪽으로 붙잡아 둔다 */
+  const half = 48;
+  let x = (typeof cx === "number" ? cx : r.left + r.width / 2) - r.left;
+  let y = (typeof cy === "number" ? cy : r.top + r.height / 2) - r.top;
+  if(r.width > half * 2) x = Math.min(Math.max(x, half), r.width - half);
+  if(r.height > half * 2) y = Math.min(Math.max(y, half), r.height - half);
   el.style.left = x + "px";
   el.style.top = y + "px";
   m.appendChild(el);
