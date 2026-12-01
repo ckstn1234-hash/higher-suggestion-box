@@ -460,6 +460,22 @@
   .hr-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none}
   .hr-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);display:block}
   .hr-dots i.on{background:#fff}
+  /* 5장 이상: 한 번에 다 보이는 3열 정사각 그리드(높이는 10장까지 약 470px) */
+  .hr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:#0b0b0d;padding:3px}
+  .hr-grid button{position:relative;display:block;padding:0;border:0;background:#eef0f4;aspect-ratio:1/1;overflow:hidden;cursor:pointer;font-family:inherit}
+  .hr-grid img{width:100%;height:100%;object-fit:cover;display:block}
+  .hr-grid button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+  /* 사진 크게 보기(전체 화면 · 좌우 스와이프) */
+  .hr-view{position:fixed;inset:0;z-index:120;background:#000;display:flex;align-items:center;justify-content:center}
+  .hr-view-track{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .hr-view-track::-webkit-scrollbar{display:none}
+  .hr-view-slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:start}
+  .hr-view-slide img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .hr-view-x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
+  .hr-view-x:active{background:rgba(255,255,255,.3)}
+  .hr-view-n{position:absolute;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;font-size:13px;font-weight:800;background:rgba(0,0,0,.45);padding:4px 11px;border-radius:999px;pointer-events:none;letter-spacing:.02em}
+  body.hr-lock{overflow:hidden}
+  .hr-thumb-new{box-shadow:inset 0 0 0 2px #2563eb}
   .hr-body{padding:10px 12px 12px}
   .hr-cap{font-size:14px;line-height:1.6;color:#1f2937;white-space:pre-wrap;word-break:break-word}
   .hr-bar{display:flex;align-items:center;gap:16px;margin-top:9px}
@@ -3235,7 +3251,7 @@ async function vStats(){
  *  - 이미지: Storage 버킷 highroll-images, 경로 <user_id>/<파일명>
  */
 const HR_BUCKET = "highroll-images";
-const HR_MAX_FILES = 4;
+const HR_MAX_FILES = 10;
 const HR_MAX_SIDE = 1600;
 const HR_SELECT = "*,highroll_likes(user_id),highroll_comments(id,user_id,author_username,content,created_at)";
 
@@ -3456,7 +3472,7 @@ function hrComposerHTML(){
   const files = S.data.hrFiles || [];
   return '<div class="hr-compose">' +
     '<label class="f">사진 (선택 · 최대 ' + HR_MAX_FILES + '장)</label>' +
-    '<label class="hr-drop" for="hrFile">📷 사진 추가 <span class="hint2">(카메라 · 앨범)</span></label>' +
+    '<label class="hr-drop" for="hrFile">📷 사진 추가 <span class="hint2">(' + files.length + '/' + HR_MAX_FILES + ' · 카메라 · 앨범)</span></label>' +
     '<input type="file" id="hrFile" accept="image/*" multiple style="display:none" onchange="hrPickFiles(this)">' +
     (files.length ? '<div class="hr-thumbs">' + files.map((f, i) =>
       '<div class="hr-thumb"><img src="' + esc(f.url) + '" alt="선택한 사진"><button type="button" onclick="hrRemoveFile(' + i + ')" aria-label="사진 빼기">×</button></div>'
@@ -3491,10 +3507,14 @@ function hrPostHTML(p){
           '</div>'
         : "") +
     '</div>' +
-    (imgs.length
+    (imgs.length >= 5
+      ? '<div class="hr-grid">' +
+          imgs.map((u, i) => '<button type="button" onclick="hrOpenViewer(\'' + p.id + '\',' + i + ')" aria-label="사진 ' + (i + 1) + ' 크게 보기"><img src="' + esc(u) + '" alt="게시글 사진" loading="lazy"></button>').join("") +
+        '</div>'
+      : imgs.length
       ? '<div class="hr-imgs">' +
           '<div class="hr-track" id="hrt-' + p.id + '" onscroll="hrDots(\'' + p.id + '\')">' +
-            imgs.map(u => '<img src="' + esc(u) + '" alt="게시글 사진" loading="lazy">').join("") +
+            imgs.map((u, i) => '<img src="' + esc(u) + '" alt="게시글 사진" loading="lazy" onclick="hrOpenViewer(\'' + p.id + '\',' + i + ')">').join("") +
           '</div>' +
           (imgs.length > 1 ? '<div class="hr-dots" id="hrd-' + p.id + '">' + imgs.map((u, i) => '<i class="' + (i === 0 ? "on" : "") + '"></i>').join("") + '</div>' : "") +
         '</div>'
@@ -3534,6 +3554,58 @@ function hrDots(pid){
   const w = t.clientWidth || 1;
   const i = Math.max(0, Math.min(box.children.length - 1, Math.round(t.scrollLeft / w)));
   Array.prototype.forEach.call(box.children, (d, k) => d.classList.toggle("on", k === i));
+}
+
+/* ── 사진 크게 보기(전체 화면 · 좌우 스와이프) ──
+ * 그리드·캐러셀에서 사진을 누르면 열린다. 닫기는 ×, Esc, 브라우저 뒤로가기.
+ */
+function hrOpenViewer(pid, idx){
+  const p = hrVisiblePosts().find(x => x.id === pid);
+  const imgs = p ? hrImages(p) : [];
+  if(!imgs.length) return;
+  hrCloseViewer();
+  const i = Math.max(0, Math.min(imgs.length - 1, Number(idx) || 0));
+  S.data.hrView = { pid: pid, idx: i, imgs: imgs };
+  const host = document.createElement("div");
+  host.className = "hr-view";
+  host.id = "hrView";
+  host.innerHTML =
+    '<button type="button" class="hr-view-x" onclick="hrCloseViewer()" aria-label="닫기">×</button>' +
+    '<div class="hr-view-n" id="hrViewN">' + (i + 1) + ' / ' + imgs.length + '</div>' +
+    '<div class="hr-view-track" id="hrViewTrack" onscroll="hrViewCount()">' +
+      imgs.map(u => '<div class="hr-view-slide"><img src="' + esc(u) + '" alt="게시글 사진"></div>').join("") +
+    '</div>';
+  document.body.appendChild(host);
+  document.body.classList.add("hr-lock");
+  const tr = $("hrViewTrack");
+  if(tr){
+    const go = () => { tr.scrollLeft = i * (tr.clientWidth || 1); };
+    go();
+    setTimeout(go, 30);
+    setTimeout(go, 120);
+  }
+  S.data.hrViewKey = function(e){ if(e.key === "Escape"){ hrCloseViewer(); } };
+  document.addEventListener("keydown", S.data.hrViewKey);
+  history.pushState({ hrView: true }, "");
+  window.addEventListener("popstate", hrCloseViewer);
+}
+function hrViewCount(){
+  const tr = $("hrViewTrack"), n = $("hrViewN"), st = S.data.hrView;
+  if(!tr || !n || !st) return;
+  const w = tr.clientWidth || 1;
+  const i = Math.max(0, Math.min(st.imgs.length - 1, Math.round(tr.scrollLeft / w)));
+  n.textContent = (i + 1) + " / " + st.imgs.length;
+}
+function hrCloseViewer(ev){
+  const fromPop = !!(ev && ev.type === "popstate");
+  const host = $("hrView");
+  if(host){ try { host.remove(); } catch(e){} }
+  if(S.data.hrViewKey){ document.removeEventListener("keydown", S.data.hrViewKey); S.data.hrViewKey = null; }
+  window.removeEventListener("popstate", hrCloseViewer);
+  document.body.classList.remove("hr-lock");
+  S.data.hrView = null;
+  S.data.hrViewScroll = null;
+  if(!fromPop && history.state && history.state.hrView){ try { history.back(); } catch(e){} }
 }
 function hrRefreshPost(pid){
   const p = hrVisiblePosts().find(x => x.id === pid);
@@ -3774,40 +3846,152 @@ async function hrDelComment(pid, cid){
   } catch(e){ toast("삭제하지 못했습니다", e.message, "bad"); }
 }
 
-/* ── 수정(작성자 본인만) · 삭제(본인 또는 운영진) ── */
+/* ── 수정: 글(캡션) + 사진 빼기·더하기 ──
+ *  - 기존 사진은 썸네일로 보여 주고 ×로 뺀다. 새 사진은 다시 골라 더한다(합계 최대 HR_MAX_FILES).
+ *  - 저장할 때 남은 사진 + 새로 올린 사진을 image_urls 로 통째 교체하고, 빠진 사진의 Storage 파일은
+ *    저장이 끝난 뒤에 지운다(지우기 실패해도 글 수정은 성공).
+ */
 function hrEditPost(pid){
   const p = hrVisiblePosts().find(x => x.id === pid);
   if(!p) return;
+  const imgs = hrImages(p);
+  S.data.hrEdit = { pid: pid, orig: imgs.slice(), keep: imgs.slice(), files: [], caption: p.caption || "" };
+  hrEditRender();
+}
+function hrEditThumbsHTML(){
+  const st = S.data.hrEdit || { keep: [], files: [] };
+  const out = [];
+  (st.keep || []).forEach((u, i) => {
+    out.push('<div class="hr-thumb"><img src="' + esc(u) + '" alt="올린 사진"><button type="button" onclick="hrEditRemoveKeep(' + i + ')" aria-label="이 사진 빼기">×</button></div>');
+  });
+  (st.files || []).forEach((f, i) => {
+    out.push('<div class="hr-thumb hr-thumb-new"><img src="' + esc(f.url) + '" alt="새로 고른 사진"><button type="button" onclick="hrEditRemoveFile(' + i + ')" aria-label="새 사진 빼기">×</button></div>');
+  });
+  return out.length ? '<div class="hr-thumbs">' + out.join("") + '</div>' : "";
+}
+function hrEditRender(){
+  const st = S.data.hrEdit;
+  if(!st) return;
+  const capEl = $("hrEditCap"), sel = capEl ? capEl.selectionStart : null;
+  if(capEl) st.caption = capEl.value;
+  const n = (st.keep || []).length + (st.files || []).length;
   openModal(
     '<h3>글 수정</h3>' +
-    '<p>글(캡션)만 고칠 수 있습니다.</p>' +
-    '<div class="field"><textarea class="hr-cap-input" id="hrEditCap" maxlength="2000" style="min-height:120px">' + esc(p.caption || "") + '</textarea></div>' +
+    '<p>사진을 빼거나 더할 수 있고, 글도 고칠 수 있습니다.</p>' +
+    '<div><label class="f">사진 (선택 · 최대 ' + HR_MAX_FILES + '장)</label>' +
+      '<label class="hr-drop" for="hrEditFile">📷 사진 추가 <span class="hint2">(' + n + '/' + HR_MAX_FILES + ' · 카메라 · 앨범)</span></label>' +
+      '<input type="file" id="hrEditFile" accept="image/*" multiple style="display:none" onchange="hrEditPickFiles(this)">' +
+      hrEditThumbsHTML() +
+    '</div>' +
+    '<div class="field" style="margin-top:12px"><label class="f">글</label>' +
+      '<textarea class="hr-cap-input" id="hrEditCap" maxlength="2000" style="min-height:96px">' + esc(st.caption || "") + '</textarea></div>' +
     '<p class="err" id="hrEditErr"></p>' +
-    '<div class="row" style="gap:8px"><button class="ghost grow" type="button" style="padding:12px" onclick="closeModal()">취소</button>' +
-    '<button class="primary grow" type="button" id="hrEditBtn" onclick="hrSaveEdit(\'' + pid + '\')">저장</button></div>'
+    '<div class="row" style="gap:8px"><button class="ghost grow" type="button" style="padding:12px" onclick="hrEditClose()">취소</button>' +
+    '<button class="primary grow" type="button" id="hrEditBtn" onclick="hrSaveEdit(\'' + st.pid + '\')">저장</button></div>'
   );
+  const cap2 = $("hrEditCap");
+  if(cap2 && sel != null){ try { cap2.setSelectionRange(sel, sel); } catch(e){} }
+}
+function hrEditClose(){
+  const st = S.data.hrEdit;
+  if(st) (st.files || []).forEach(f => { try { URL.revokeObjectURL(f.url); } catch(e){} });
+  S.data.hrEdit = null;
+  closeModal();
+}
+async function hrEditPickFiles(input){
+  const st = S.data.hrEdit;
+  if(!st) return;
+  const list = Array.prototype.slice.call((input && input.files) || []);
+  if(!list.length) return;
+  input.value = "";   // 같은 사진을 다시 고를 수 있게 비운다
+  const err = $("hrEditErr"); if(err) err.textContent = "";
+  for(let i = 0; i < list.length; i++){
+    if((st.keep || []).length + (st.files || []).length >= HR_MAX_FILES){ toast("사진은 최대 " + HR_MAX_FILES + "장까지", "", "bad"); break; }
+    try {
+      const prep = await hrPrepImage(list[i]);
+      if(!st.files) st.files = [];
+      st.files.push({ url: URL.createObjectURL(prep.blob), blob: prep.blob, type: prep.type, ext: prep.ext });
+    } catch(e){
+      const er = $("hrEditErr"); if(er) er.textContent = e.message || "사진을 읽지 못했습니다.";
+    }
+  }
+  hrEditRender();
+}
+function hrEditRemoveKeep(i){
+  const st = S.data.hrEdit;
+  if(!st || !(st.keep || [])[i]) return;
+  st.keep.splice(i, 1);
+  hrEditRender();
+}
+function hrEditRemoveFile(i){
+  const st = S.data.hrEdit;
+  if(!st) return;
+  const f = (st.files || [])[i];
+  if(f){ try { URL.revokeObjectURL(f.url); } catch(e){} }
+  st.files.splice(i, 1);
+  hrEditRender();
+}
+/* 빠진 사진의 Storage 파일을 지운다(본인 파일만 · 실패해도 무시) */
+async function hrPurgeImages(urls){
+  if(!S.session) return 0;
+  let ok = 0;
+  for(let i = 0; i < (urls || []).length; i++){
+    const path = hrStoragePath(urls[i]);
+    if(!path) continue;
+    try {
+      const r = await fetch(SUPABASE_URL + "/storage/v1/object/" + HR_BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"), {
+        method: "DELETE",
+        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token }
+      });
+      if(r.ok) ok++;
+    } catch(e){}
+  }
+  return ok;
 }
 async function hrSaveEdit(pid){
-  const el = $("hrEditCap"), err = $("hrEditErr"), btn = $("hrEditBtn");
+  const st = S.data.hrEdit, err = $("hrEditErr"), btn = $("hrEditBtn");
   if(err) err.textContent = "";
+  if(!st || (pid && st.pid !== pid)) return;
+  const capEl = $("hrEditCap"); if(capEl) st.caption = capEl.value;
+  const caption = String(st.caption || "").trim();
+  const p = hrVisiblePosts().find(x => x.id === st.pid);
+  if(!p){ hrEditClose(); return; }
+  if(!caption && !(st.keep || []).length && !(st.files || []).length){
+    if(err) err.textContent = "글을 쓰거나 사진을 한 장 남겨 주세요.";
+    return;
+  }
   if(btn){ btn.disabled = true; btn.textContent = "저장 중…"; }
+  const files = (st.files || []).slice();
+  const urls = (st.keep || []).slice();
   try {
-    const rows = await sbFetch("/rest/v1/highroll_posts?id=eq." + encodeURIComponent(pid), {
+    for(let i = 0; i < files.length; i++){
+      if(btn) btn.textContent = "사진 " + (i + 1) + "/" + files.length + " 올리는 중…";
+      urls.push(await hrUpload(files[i]));
+    }
+    if(btn) btn.textContent = "저장 중…";
+    const rows = await sbFetch("/rest/v1/highroll_posts?id=eq." + encodeURIComponent(st.pid), {
       method: "PATCH",
       headers: { "Content-Type": "application/json", "Prefer": "return=representation" },
-      body: JSON.stringify({ caption: el ? el.value : "" })
+      body: JSON.stringify({ caption: caption, image_url: urls[0] || null, image_urls: urls })
     });
     if(!Array.isArray(rows) || !rows.length) throw new Error("수정하지 못했습니다. 본인 글만 수정할 수 있습니다.");
-    const p = hrVisiblePosts().find(x => x.id === pid);
-    if(p){ p.caption = rows[0].caption; p.updated_at = rows[0].updated_at || p.updated_at; }
+    p.caption = rows[0].caption;
+    p.image_url = rows[0].image_url;
+    p.image_urls = rows[0].image_urls;
+    p.updated_at = rows[0].updated_at || p.updated_at;
+    const removed = (st.orig || []).filter(u => urls.indexOf(u) < 0);
+    files.forEach(f => { try { URL.revokeObjectURL(f.url); } catch(e){} });
+    S.data.hrEdit = null;
     closeModal();
     hrCacheSave();
-    hrRefreshPost(pid);
-    toast("글을 수정했습니다");
-    hrNotifyMentions("post_mention", pid, null, rows[0].caption, rows[0].caption);
+    hrRefreshPost(st.pid);
+    toast("글을 수정했습니다", removed.length ? "사진 " + removed.length + "장을 뺐습니다" : (urls.length ? "사진 " + urls.length + "장" : ""));
+    hrNotifyMentions("post_mention", st.pid, null, rows[0].caption, rows[0].caption);
+    hrPurgeImages(removed);   // 저장 성공 뒤에 빠진 사진 파일 정리(실패해도 그대로 둔다)
   } catch(e){
     if(err) err.textContent = e.message;
     if(btn){ btn.disabled = false; btn.textContent = "저장"; }
+    toast("글을 수정하지 못했습니다", e.message, "bad");
   }
 }
 function hrStoragePath(url){
