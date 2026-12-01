@@ -91,9 +91,8 @@
   nav.tabs button.lead{margin-right:8px}
   @media(min-width:641px){ nav.tabs button.lead{margin-right:18px} }
   /* ── 태블릿(641~900px) 탭 한 줄 유지 (v31) ──
-     운영진 9탭(건의함 관리·회원관리·회계장부·미납회비·점수·티어·통계요약·익명 건의·HighRoll)이
-     768px 세로에서 1~2px 차이로 마지막 HighRoll만 다음 줄로 떨어져 헤더가 두 줄이 되던 것을 막는다.
-     글자 13→12.5px, 좌우 여백 13→11px, 간격 6→5px 로 줄여 9탭 합계에 40px 이상 여유를 둔다. */
+     v34 — 탭이 줄어(운영진 4탭·회원 3탭) 이 규칙은 예전 9탭 시절의 여유를 그대로 둔 안전장치다.
+     글자 13→12.5px, 좌우 여백 13→11px, 간격 6→5px 로 줄여 어떤 폭에서도 탭이 한 줄에 들어가게 한다. */
   @media(min-width:641px) and (max-width:900px){
     nav.tabs{gap:5px}
     nav.tabs button{padding:8px 11px;font-size:12.5px}
@@ -823,23 +822,17 @@ const NAV = {
     { k: "suggest", t: "익명 건의" },
     { k: "login", t: "로그인" }
   ],
-  /* 회원 모드: HighRoll이 메인 탭(맨 앞) — 뒤에 살짝 간격을 두고 나머지가 이어진다 */
+  /* 회원 모드: HighRoll이 메인 탭(맨 앞) — 뒤에 살짝 간격을 두고 나머지가 이어진다
+     v34 — 회계·미납회비·점수·티어·통계요약 탭 제거 */
   member: [
     { k: "highroll", t: "HighRoll" },
     { k: "roster", t: "회원 명단" },
-    { k: "scores", t: "점수" },
-    { k: "tiers", t: "티어" },
-    { k: "acc-summary", t: "회계" },
     { k: "suggest", t: "익명 건의" }
   ],
+  /* v34 — 회계장부·미납회비·점수·티어·통계요약 탭 제거(화면만 내리고 자료·시트는 그대로 둔다) */
   admin: [
     { k: "admin-suggest", t: "건의함 관리" },
     { k: "members", t: "회원관리" },
-    { k: "accounting", t: "회계장부" },
-    { k: "dues", t: "미납회비" },
-    { k: "scores-admin", t: "점수" },
-    { k: "tiers-admin", t: "티어" },
-    { k: "stats", t: "통계요약" },
     { k: "suggest", t: "익명 건의" },
     { k: "highroll", t: "HighRoll" }
   ]
@@ -1018,9 +1011,10 @@ async function prefetchRole(){
   if(!S.session || !S.profile || prefetching) return;
   prefetching = true;
   const admin = S.profile.role === "admin";
+  /* v34 — 회계·미납회비·점수·티어·통계요약 탭이 없어져 미리 받지 않는다(남은 탭 자료만) */
   const parts = admin
-    ? ["roster", "scores", "tiers", "members", "accounting", "acc_summary", "dues", "stats"]
-    : ["roster", "scores", "tiers", "acc_summary"];
+    ? ["roster", "members"]
+    : ["roster"];
   try {
     const d = await fetchParts(parts);
     parts.forEach(k => {
@@ -1041,8 +1035,7 @@ async function prefetchRole(){
 }
 /* 탭별 캐시 키(탭을 열기 전에 캐시가 있는지 볼 때 쓴다) */
 function viewCacheKey(view){
-  const fixed = { roster: "roster", scores: "scores", tiers: "tiers", "tiers-admin": "tiers", "scores-admin": "scores", "admin-suggest": "adminSuggest", members: "members", accounting: "accounting", "acc-summary": "acc_summary", stats: "stats", highroll: "highroll" };
-  if(view === "dues") return "dues:" + (S.data.duesMonth || thisMonth());
+  const fixed = { roster: "roster", "admin-suggest": "adminSuggest", members: "members", highroll: "highroll" };
   return fixed[view] || "";
 }
 
@@ -1550,7 +1543,7 @@ function toggleViewMode(){
   try { sessionStorage.setItem("higher.viewAs", S.viewAs); } catch(e){}
   renderHeader();
   const allowed = (NAV[role()] || NAV.guest).map(n => n.k);
-  const twin = { tiers: "tiers-admin", "tiers-admin": "tiers", scores: "scores-admin", "scores-admin": "scores", roster: "members", members: "roster" }[S.view];
+  const twin = { roster: "members", members: "roster" }[S.view];
   const next = (twin && allowed.indexOf(twin) >= 0) ? twin : (allowed.indexOf(S.view) >= 0 ? S.view : defaultView());
   go(next);
   toast(S.viewAs === "member" ? "회원 뷰로 전환했습니다" : "운영진 뷰로 돌아왔습니다",
@@ -1630,16 +1623,8 @@ function go(view){
     "suggest": vSuggest,
     "login": vLogin,
     "roster": vRoster,
-    "scores": vScores,
-    "tiers": vTiers,
     "admin-suggest": vAdminSuggest,
     "members": vMembers,
-    "accounting": vAccounting,
-    "acc-summary": vAccSummary,
-    "dues": vDues,
-    "scores-admin": vScoresAdmin,
-    "tiers-admin": vTiersAdmin,
-    "stats": vStats,
     "highroll": vHighRoll
   }[view];
   Promise.resolve(render ? render() : "").catch(err => {
@@ -1987,7 +1972,7 @@ function vLogin(){
     '<div class="card login-card">' +
       '<div class="full-logo"><img src="./logo.png" alt="HIGHER BOWLING CLUB"></div>' +
       '<h2>HIGHER 볼링클럽</h2>' +
-      '<p class="sub">' + (signup ? "가입 후 명단·점수·티어와 HighRoll을 쓸 수 있습니다." : "아이디와 비밀번호로 로그인해 주세요.") + '</p>' +
+      '<p class="sub">' + (signup ? "가입 후 회원 명단과 HighRoll을 쓸 수 있습니다." : "아이디와 비밀번호로 로그인해 주세요.") + '</p>' +
       (signup
         ? '<div class="seg2">' +
             '<button type="button" id="suB1" class="' + (mode === "existing" ? "on" : "") + '" onclick="setSignupMode(\'existing\')">① 기존 회원이에요</button>' +
@@ -5560,9 +5545,7 @@ async function appRefreshView(){
       /* 입력 중·모달이 열려 있으면 화면을 건드리지 않는다(다음 복귀 때 반영) */
       if(!(m && m.classList.contains("on")) && !typing){
         const fn = {
-          "admin-suggest": vAdminSuggest, roster: vRoster, scores: vScores, tiers: vTiers,
-          members: vMembers, accounting: vAccounting, "acc-summary": vAccSummary, dues: vDues,
-          "scores-admin": vScoresAdmin, "tiers-admin": vTiersAdmin, stats: vStats
+          "admin-suggest": vAdminSuggest, roster: vRoster, members: vMembers
         }[v];
         if(fn) await fn();
       }
@@ -5778,9 +5761,7 @@ window.addEventListener("scroll", () => {
   try {
     window.matchMedia("(max-width:640px)").addEventListener("change", () => {
       /* 폭이 바뀌면 표 ↔ 카드 레이아웃을 다시 고른다(자료는 그대로 두고 화면만 다시 그림) */
-      if(S.view === "tiers-admin"){ if(S.data.tiers) renderTiersAdmin(); else vTiersAdmin().catch(()=>{}); }
-      else if(S.view === "tiers"){ if(S.data.tiers) renderTiers(); else vTiers().catch(()=>{}); }
-      else if(S.view === "members" && S.data.members) renderMembers();
+      if(S.view === "members" && S.data.members) renderMembers();
     });
   } catch(e){ }
   S.session = loadSession();
