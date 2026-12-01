@@ -7,12 +7,37 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v25 (Production, 2026-12-01 13:15 KST, 활성 배포 `https://09632d0f.higher-club.pages.dev`) |
-| 배포 확인용 주소 | https://09632d0f.higher-club.pages.dev (v24는 `f6d3984b`, v23은 `e2cbcb83`, v22는 `19c757bd`) |
-| 캐시 버전 | `higher-v25-2026-12-01` |
+| 현재 배포 | v26 (Production, 2026-12-01 13:33 KST, 활성 배포 `https://40516b9e.higher-club.pages.dev`) |
+| 배포 확인용 주소 | https://40516b9e.higher-club.pages.dev (v25는 `09632d0f`, v24는 `f6d3984b`, v23은 `e2cbcb83`, v22는 `19c757bd`) |
+| 캐시 버전 | `higher-v26-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v25.zip` |
-| 검증 | 배포본 `/`·`/sw.js` sha256 `e079d354…` / `0a96e922…` = 로컬과 동일, `VERSION` `higher-v25-2026-12-01`, GitHub Pages 미러도 같은 바이트 |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v26.zip` (검증용 `work/higher-pages-v26-qa.zip`) |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `561d48dc…` / `c7ec0a40…` / `9db1bcb3…` / `0400fa65…` = 로컬과 동일, `VERSION` `higher-v26-2026-12-01`, GitHub Pages 미러도 같은 바이트 |
+
+## v26에 들어간 변경 (2026-12-01 13:33) — HighRoll 사진 10장 + 5장 이상 그리드·전체화면 보기 + 수정에서 사진 빼기/더하기
+
+사용자 요청: "사진 10장까지 가능하게끔 부탁해" / 추가: "수정 버튼 누르면 올린 사진도 삭제하거나 추가 할수있게 부탁해"
+
+1. **업로드 한도 10장** — `HR_MAX_FILES`를 `4` → `10`으로 올렸다. 작성칸·수정창 문구는 `사진 (선택 · 최대 10장)`이고, 사진 추가 버튼 옆에 `(3/10)`처럼 현재 장수가 보인다. 11장째를 고르면 `사진은 최대 10장까지` 토스트로 막고, 이미 고른 사진은 그대로 둔다. 업로드는 1600px JPEG로 줄여 한 장씩 차례로 올리고 버튼에 `사진 3/10 올리는 중…`을 표시한다.
+2. **5장 이상은 3열 그리드** — 1~4장은 기존과 똑같이 좌우 스와이프 캐러셀(정사각 1장 + 점)을 쓰고, **5장부터는 `.hr-grid` 3열 정사각 그리드**로 한눈에 보여 준다. 390px에서 그리드 폭 341px·10장일 때 높이 454px(4줄)이라 세로로 과하게 길어지지 않고, 360px(폭 311px)·1200px(폭 598px)에서도 가로 넘침이 0이다.
+3. **전체화면 사진 보기** — 그리드·캐러셀의 사진을 누르면 `.hr-view`가 열린다. 좌우 스와이프 + `3 / 10` 장수 표시, ×·Esc·브라우저 뒤로가기로 닫는다(뒤로가기는 `history.pushState` 한 칸만 되돌려 앱 기록을 망가지 않는다).
+4. **수정에서 사진 빼기·더하기** — 내 글의 `수정`이 글(캐션)만 아니라 사진도 다룬다. 기존 사진은 썬네일로 나오고 각 사진의 `×`로 빼며, `📷 사진 추가`로 새 사진을 더한다(새로 고른 사진은 파란 테두리). 남은 사진 + 새 사진 합계 **10장**까지고, 저장 시 새 사진을 먼저 올린 뒤 `image_urls`(전체 배열)·`image_url`(첫 장, 없으면 null)을 함께 PATCH한다. 사진을 모두 빼고 글도 비우면 저장을 막는다.
+5. **Storage 정리** — 저장이 **성공한 뒤에** 뺸 사진의 `highroll-images` 파일을 지운다. 지우기가 실패해도 글 수정은 성공으로 두고, 지운 사진의 URL은 `image_urls`에서 먼저 사라지므로 화면에는 남지 않는다.
+6. **`sw.js`** — `VERSION` `higher-v26-2026-12-01`.
+
+### 바뀌지 않은 것 (백엔드)
+
+- 라이브 `public.highroll_posts` 제약은 `highroll_posts_image_urls_is_array`(`jsonb_typeof(image_urls) = 'array'`) **하나뿐**이다. RLS는 SELECT `true`, INSERT/UPDATE/DELETE 모두 `auth.uid() = user_id`(또는 `is_admin()`)이고, `image_urls` 길이를 막는 CHECK·트리거·RPC는 없다. **10장 저장·수정에 DB 변경은 필요 없었다.**
+- Storage `highroll-images` 정책도 그대로(공개 읽기 · 본인 폴더 쓰기/삭제 · 운영진 삭제).
+
+### 검증 (2026-12-01)
+
+- **레이아웃(미리보기 `hrphotos`의 `photos-qa.html`)** — 같은 오리진 iframe 390×844·360×760·1200×800에서 실제 앱을 띄우고 재었다. 사진 10장 글: 그리드 341×454(셀 110px, 3열)·311×414(셀 100px, 3열)·598×796(셀 195px, 3열), 문서 가로 넘침 **0px**(세 폭 모두). 사진 3장·4장·1장 글은 그대로 캐러셀(점이 3개·4개, `scrollWidth` = 폭×장수)과 단일 사진이었다 → **1~4장 기존 느낌 유지**. 수정창(390px)은 사진 9장이 4열 썬네일 3줄 + `×(9/10)`로 모달 안에 다 들어갔다.
+- **앱에서 10장 업로드** — 임시 회원 계정으로 실제 앱에서 사진 10장을 한 장씩 골라(10/10) 글을 올렸다. 11번째를 고르면 `사진은 최대 10장까지` 토스트로 막혔다. DB `image_urls` 10개·`image_url` = 첫 장, Storage `highroll-images/<uid>/`에 10개 추가됨을 확인.
+- **수정(사진 빼기 + 더하기)** — 같은 글의 `수정`에서 기존 사진 2장을 ×로 빼고 새 사진 1장을 더해 저장 → `image_urls` 10개 → **9개**, `image_url` = 남은 첫 장, Storage는 20개 → **19개**(-2+1). 참조 URL 19 · 실제 객체 19 · **고아 파일 0 · 빠진 파일 0**으로 확인해 삭제된 두 장이 Storage에서도 지워졌다.
+- **정리** — 미리보기 `hrphotos` 배포 삭제(지금 `hrphotos.higher-club.pages.dev` → 404), 임시 계정 `photosqa641b29`·글 3건·사진 19개 삭제 후 `profiles` 3명·`highroll_posts` 2건·`highroll-images` 5개(기존 글 사진)로 원상 복구. 운영진 `admin`·`wnsgod7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `work/higher-suggestion-webapp/screenshots/higher-v26-desktop-10photos.png`, `higher-v26-390-10photos.png`, `higher-v26-360-10photos.png`, `higher-v26-viewer-desktop.png`, `higher-v26-390-viewer.png`, `higher-v26-edit-desktop.png`, `higher-v26-390-edit-modal.png`.
+- **확인하지 못한 것** — 아이폰 실기기에서 사진 10장을 한 번에 고르는 동작(개발자 도구 iframe으로만 확인). iOS 선택기에서 10장을 고르면 앱이 한 장씩 같은 경로로 처리하므로 차이는 없을 것으로 보지만 실기기 실측은 하지 않았다.
 
 ## v25에 들어간 변경 (2026-12-01 13:15) — HighRoll 탭만 핑크색
 
