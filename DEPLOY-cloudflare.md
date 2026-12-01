@@ -7,12 +7,43 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v30 (Production, 2026-12-01, 활성 배포 `https://d80208d9.higher-club.pages.dev`, 해시 `c71b3eda…`) |
-| 배포 확인용 주소 | https://d80208d9.higher-club.pages.dev (v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v30-2026-12-01` |
+| 현재 배포 | v31 (Production, 2026-12-01 16:04, 활성 배포 `https://709f5c78.higher-club.pages.dev`, 해시 `963b755a…`) |
+| 배포 확인용 주소 | https://709f5c78.higher-club.pages.dev (v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v31-2026-12-01` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v30.zip` (검증은 미리보기 `v30live` + QA 하니스 `work/higher-suggestion-webapp/qa/stqa-v30.html`) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `c71b3eda…` / `75e61570…` / `57fff9cf…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v30-2026-12-01`, 서비스워커 캐시 `higher-v30-2026-12-01` 활성 확인 |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v31.zip` (검증은 미리보기 `v31qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v31qa.html`·`tab31.html`) |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `963b755a…` / `c30a2e24…` / `e81ba6cf…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v31-2026-12-01` |
+
+## v31에 들어간 변경 (2026-12-01 16:04) — 내 스토리에서도 두 번 터치 하트·좋아요 + 태블릿 9탭 한 줄
+
+사용자 요청: "스토리 보는중에 사진 두번 터치하면 좋아요 되면서 하트가 안뜨는데..?" / "태블릿 환경에서도 웹앱 탭들이 잘 보여지게 부탁해"
+
+1. **본인 스토리에서도 두 번 터치 = 좋아요** — `hrStoryBindMedia`의 `if(cur && !cur.g.mine)` 조건을 없애 본인 스토리에서도 큰 하트(`hrStoryHeartPop`)가 뜨고 `hrStoryLikeSet(true)`가 실행된다. 하단 좋아요 버튼(`#hrSvLike`)도 `!g.mine` 조건을 없애 모든 스토리에 그린다. `hrStoryLikeToggle`의 "내 스토리에는 좋아요를 누를 수 없어요" 안내와 `hrStoryLikeSet`의 `cur.g.mine` 반환도 제거.
+2. **백엔드** — `highroll_story_likes` RLS는 수정하지 않았다. 원래 정책(select=살아 있는 스토리, insert=`user_id=auth.uid()` + 살아 있는 스토리, delete=본인 것)이 본인 스토리에 본인이 남기는 좋아요를 이미 허용한다(2026-12-01 임시 계정으로 실제 행 생성 확인).
+3. **엄지 터치 감도** — 두 번 터치 인정 0.38초·64px(`now - lt.t <= 380`, 거리 `< 64`). 한 번 터치의 이전/다음 이동 지연은 0.28→0.42초로 늘려, 느린 두 번째 터치가 이동으로 새지 않게 했다(지연 > 인정 시간).
+4. **하트 가시성** — `.hr-sv-heart` `z-index` 8→20(머리글 6·좋아요 7보다 위), `will-change:transform,opacity`, 터치 지점이 화면 가장자리여도 잘리지 않게 중심을 미디어 안쪽 48px로 붙잡음.
+5. **태블릿 한 줄 탭** — `@media(min-width:641px) and (max-width:900px)` 에서 `nav.tabs` 간격 6→5px, 탭 여백 13→11px, 글자 13→12.5px, `lead` 여백 18→12px. 768px 세로에서 운영진 9탭 합계가 1~2px 차이로 마지막 `HighRoll` 만 다음 줄로 떨어져 헤더가 160px 두 줄이 되던 것을 막았다(지금 117px 한 줄).
+6. **`sw.js`** — `VERSION` `higher-v31-2026-12-01`. GitHub `500c5d8` 푸시.
+
+### 검증 (2026-12-01, 미리보기 `v31qa` + 임시 회원 1명·그 계정의 스토리 1건)
+
+- **본인 스토리 두 번 터치** — 실제 앱(390×844 iframe)에서 임시 회원으로 `HighRoll` → `내 스토리` 열기: 머리글에 👀·삭제, 하단에 ❤️ 버튼 표시. 0.12초 간격 두 번 터치 → 큰 하트 DOM 표시(`.hr-sv-heart`), 버튼 `on`, 숫자 0→1, 뷰어 유지(다음으로 넘어가지 않음). DB `highroll_story_likes`에 `self_like=true` 행 1개 생성 확인.
+- **느린 두 번 터치(0.30초)** — 같은 결과(하트·좋아요). **0.5초 간격**은 두 번 터치로 보지 않고 첫 터치가 다음 스토리로 넘김. **한 번 터치**는 좋아요 변화 없이 다음 스토리로 이동.
+- **다른 회원 스토리** — 종전과 동일하게 하트·좋아요 동작(회귀 없음).
+- **태블릿 측정(하니스 `tab31.html`, 2026-12-01)** — 세 폭 모두 문서 가로 넘침 0px·탭 안쪽 넘침 0px·탭 1줄·화면 밖 요소 0개(사진 캐러셀 내부 제외). 스토리 바 604px, 피드 600px 중앙 정렬, 카드 2장.
+
+| 폭(CSS) | 헤더 | 탭 | 스토리 바 | 피드 |
+| --- | --- | --- | --- | --- |
+| 768 세로 (753) | 117px | 9탭 1줄 / 43px · 768에선 736 여유 | 604px | 600px |
+| 768 직전(수정 전) | 160px | 9탭 2줄 (HighRoll만 다음 줄) | 604px | 600px |
+| 820 세로 (805) | 117px | 9탭 1줄 / 43px | 604px | 600px |
+| 1024 가로 (1009) | 119px | 9탭 1줄 / 45px | 604px | 600px |
+
+- **스크린샷** — `work/higher-suggestion-box-live/screenshots/v31-tablet-768-member-2026-12-01-160555.png`(768 세로·회원 6탭), `v31-tablet-768-admin-2026-12-01-160606.png`(768 세로·운영진 9탭), `v31-tablet-1024-member-2026-12-01-160617.png`(1024 가로·회원 6탭), `v31-tablet-1024-admin-2026-12-01-160632.png`(1024 가로·운영진 9탭).
+- **운영 반영** — `/` `963b755a…`, `/sw.js` `c30a2e24…`, `/README.md` `e81ba6cf…`, `/manifest.json` `0400fa65…` 가 로컬과 4개 모두 같은 바이트, `VERSION` `higher-v31-2026-12-01`. 활성 배포 `https://709f5c78.higher-club.pages.dev`.
+- **정리** — 임시 회원 1명·스토리 1건·좋아요·조회기록·Storage 사진 삭제 → `profiles` 3명·`highroll_posts` 2건·`highroll_stories` 1건(운영진 `admin` 실제 스토리)·좋아요 0·조회 0·`highroll-images` 5개·`auth.users` 3명으로 원상 복구. 운영진 `admin`·`wnsgod7079` 계정은 로그인하지 않았다. 미리보기 6개(`v31qa` 5개, `v31own` 1개) 삭제 → `v31qa.higher-club.pages.dev`·`v31own.higher-club.pages.dev` **404**.
+- **남은 것** — 이전 실행들이 남긴 `v30live` 등 미리보기 배포가 대시보드에 남아 있다(해시 주소·별칭 없음, v31 이전 실행분). 홈 화면 앱은 다음 실행 때 새 서비스워커(v31)로 자동 갱신된다.
+- **확인하지 못한 것** — 실제 아이폰·아이패드 기기에서의 엄지 두 번 터치 감도(브라우저 하니스는 PointerEvent로 같은 코드를 태워 확인). 실기기에서 스토리를 열어 두 번 터치해 보시면 최종 확인이 된다.
 
 ## v30에 들어간 변경 (2026-12-01) — 앱 강제종료 없는 자동 업데이트 · 실시간 갱신 + 스토리 두 번 터치 좋아요
 
