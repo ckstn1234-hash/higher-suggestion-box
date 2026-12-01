@@ -304,6 +304,19 @@
   #syncPill i{width:9px;height:9px;border-radius:50%;background:var(--amber);display:block;animation:pulse 1s infinite}
   @keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
   @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  /* HighRoll 새 글·새 스토리 알림 — 위쪽 가운데에 떠 있다가 누르면 그 자리에서 보여 준다.
+     (아래를 읽는 중에는 화면을 밀지 않고 이 칩만 띄운다) */
+  #newPill{
+    position:fixed;top:calc(var(--hdr,124px) + 8px);left:50%;z-index:26;
+    display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border:0;border-radius:999px;
+    background:linear-gradient(160deg,var(--pink-deep) 0%,var(--pink-deep2) 100%);color:#fff;
+    font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.1px;cursor:pointer;
+    box-shadow:0 8px 22px rgba(216,27,96,.4);white-space:nowrap;
+    transform:translate(-50%,-6px);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+  }
+  #newPill.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  #newPill[hidden]{display:none}
+  #newPill:focus-visible{outline:2px solid #ffbfda;outline-offset:2px}
 
   #toasts{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;width:calc(100% - 26px);max-width:420px;pointer-events:none}
   .toast{background:var(--navy);color:#fff;border-radius:13px;padding:12px 14px;box-shadow:0 10px 30px rgba(15,30,61,.3);font-size:13px;animation:slidein .25s ease}
@@ -569,7 +582,39 @@
   .hr-sv-nav{position:absolute;top:0;bottom:0;z-index:3;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .hr-sv-nav.l{left:0;width:34%}
   .hr-sv-nav.r{right:0;width:66%}
-  .hr-sv-cap{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:16px 16px calc(18px + env(safe-area-inset-bottom));color:#fff;font-size:14px;line-height:1.55;background:linear-gradient(to top,rgba(0,0,0,.74),rgba(0,0,0,0));word-break:break-word;white-space:pre-wrap;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .hr-sv-cap{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:16px 74px calc(18px + env(safe-area-inset-bottom)) 16px;color:#fff;font-size:14px;line-height:1.55;background:linear-gradient(to top,rgba(0,0,0,.74),rgba(0,0,0,0));word-break:break-word;white-space:pre-wrap;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  /* ── 스토리: 꾹 누르기·두 번 터치해도 브라우저 기본 메뉴(복사하기·찾아보기·이미지 저장·번역)가 뜨지 않게 ──
+     아이폰(Safari)은 -webkit-touch-callout, 안드로이드(크롬·삼성 인터넷)는 contextmenu·이미지 길게 누르기를 함께 막는다.
+     사진은 pointer-events:none 이라 길게 눌러도 이미지 자체가 잡히지 않고, 터치는 미디어 영역이 받는다.
+     같은 두 번 터치를 좋아요로 쓰기 때문에 기본 두 번 탭 확대도 막힌다(touch-action). */
+  .hr-sv, .hr-sv *{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  .hr-sv-media, .hr-sv-media *{touch-action:none}
+  .hr-sv-head, .hr-sv-head *, .hr-sv-cap{touch-action:manipulation}
+  .hr-sv img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+  /* 좋아요 버튼(오른쪽 아래) — 한 번 탭으로 현재 상태를 보고 취소할 수 있다 */
+  .hr-sv-like{
+    position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:7;
+    display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 13px;border:0;border-radius:999px;
+    background:rgba(9,17,36,.55);color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:manipulation;
+  }
+  .hr-sv-like .ic{font-size:16px;line-height:1}
+  .hr-sv-like b{font-weight:900;font-variant-numeric:tabular-nums}
+  .hr-sv-like.on{background:rgba(216,27,96,.9)}
+  .hr-sv-like:active{transform:scale(.96)}
+  /* 두 번 터치하면 터치한 자리에 크게 떴다가 사라지는 하트 */
+  .hr-sv-heart{
+    position:absolute;z-index:8;left:50%;top:50%;pointer-events:none;
+    font-size:84px;line-height:1;transform:translate(-50%,-50%) scale(.3);opacity:0;
+    filter:drop-shadow(0 8px 20px rgba(0,0,0,.45));animation:hrHeart .92s ease-out forwards;
+  }
+  @keyframes hrHeart{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+    18%{opacity:1;transform:translate(-50%,-50%) scale(1.16)}
+    32%{transform:translate(-50%,-50%) scale(1)}
+    70%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-52%) scale(1.05)}
+  }
   .hr-sv-viewers{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #f1f3f7}
   .hr-sv-viewers:last-child{border-bottom:0}
   .hr-sv-viewers .vt{min-width:0;flex:1;font-size:13px;font-weight:800;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -661,6 +706,7 @@
 </header>
 <main><div class="wrap" id="app"></div></main>
 <div id="syncPill" hidden><i></i><span>최신 자료 확인 중</span></div>
+<button id="newPill" type="button" hidden onclick="hrShowPending(1)" aria-live="polite"><b id="newPillTx">새 글</b><span>· 눌러서 보기</span></button>
 <footer class="foot">
   <img src="./logo.png" alt="HIGHER BOWLING CLUB">
   © 2026 HIGHER. All rights reserved.<br>
@@ -775,7 +821,7 @@ function toast(title, body, kind){
   setTimeout(()=>{ el.style.transition="opacity .3s"; el.style.opacity="0"; setTimeout(()=>el.remove(), 320); }, 3800);
 }
 function openModal(html){ $("sheet").innerHTML = html; $("modal").classList.add("on"); }
-function closeModal(){ $("modal").classList.remove("on"); $("sheet").innerHTML=""; if(S.data && S.data.hrStory) hrStoryResume(); }
+function closeModal(){ $("modal").classList.remove("on"); $("sheet").innerHTML=""; if(S.data && S.data.hrStory) hrStoryResume(); hrFlushPending(); }
 const LOADING = '<div class="card pad"><div class="loading">불러오는 중…</div></div>';
 
 /* ────────── 캐시 + 백그라운드 갱신 (Stale-While-Revalidate) ──────────
@@ -1206,7 +1252,7 @@ function profileOf(p){
 async function logout(){
   closeModal();
   try { if(S.session) await fetch(SUPABASE_URL + "/auth/v1/logout?scope=local", { method:"POST", headers:{ "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token } }); } catch(e){}
-  clearSession(); S.data = {}; cacheClear(); stopPolling(); hrStopUnread(); go("suggest"); renderHeader(); toast("로그아웃되었습니다");
+  clearSession(); S.data = {}; cacheClear(); stopPolling(); hrAutoStop(); hrStopUnread(); go("suggest"); renderHeader(); toast("로그아웃되었습니다");
 }
 
 function onUserClick(){
@@ -1506,6 +1552,7 @@ function go(view){
   S.view = view;
   try { if(location.hash !== "#" + view) history.replaceState(null, "", "#" + view); } catch(e){}
   stopPolling();
+  if(view !== "highroll") hrAutoStop();   // HighRoll 을 던나면 20초 갱신을 멈춘다
   closeModal();
   renderNav();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3383,6 +3430,7 @@ async function hrFetchNames(){
 async function vHighRoll(){
   const myView = S.view;
   hrRefreshUnread();   // HighRoll 을 열 때마다 안 읽은 알림 수를 맞힌다
+  hrAutoStart();       // 앱을 켜 둔 동안 새 글·새 스토리를 20초마다 확인한다
   const hit = cacheGet("highroll");
   let shown = false;
   if(hit && Array.isArray(hit.posts)){
@@ -3535,15 +3583,19 @@ function hrInput(e, field){
 const HR_STORY_SEC = 5;          // 한 칸 자동 진행(초)
 async function hrFetchStories(){
   const now = new Date().toISOString();
-  const rows = await sbFetch("/rest/v1/highroll_stories?select=" + encodeURIComponent("*,highroll_story_views(viewer_id)") +
+  const rows = await sbFetch("/rest/v1/highroll_stories?select=" + encodeURIComponent("*,highroll_story_views(viewer_id),highroll_story_likes(user_id)") +
     "&expires_at=gt." + encodeURIComponent(now) + "&order=created_at.asc&limit=200");
   const my = hrMe();
-  return (Array.isArray(rows) ? rows : []).map(s => ({
-    id: s.id, user_id: s.user_id, author_username: s.author_username || "",
-    image_url: s.image_url, caption: s.caption || "",
-    created_at: s.created_at, expires_at: s.expires_at,
-    seen: (s.highroll_story_views || []).some(v => v && v.viewer_id === my)
-  }));
+  return (Array.isArray(rows) ? rows : []).map(s => {
+    const likes = (s.highroll_story_likes || []).map(l => l && l.user_id).filter(Boolean);
+    return {
+      id: s.id, user_id: s.user_id, author_username: s.author_username || "",
+      image_url: s.image_url, caption: s.caption || "",
+      created_at: s.created_at, expires_at: s.expires_at,
+      seen: (s.highroll_story_views || []).some(v => v && v.viewer_id === my),
+      likes: likes, like_count: likes.length, liked: !!my && likes.indexOf(my) >= 0
+    };
+  });
 }
 function hrStoryAlive(s){
   if(!s || !s.expires_at) return true;
@@ -3706,11 +3758,13 @@ function hrStoryOpen(uid){
   let gi = 0;
   if(uid){ const i = groups.findIndex(g => g.user_id === uid); gi = i < 0 ? 0 : i; }
   hrStoryClose();
-  S.data.hrStory = { groups: groups, gi: gi, ii: 0, elapsed: 0, started: 0, paused: false, timer: null, holdTimer: null, down: null };
+  S.data.hrStory = { groups: groups, gi: gi, ii: 0, elapsed: 0, started: 0, paused: false, timer: null, holdTimer: null, down: null, lastTap: null };
   hrStoryPaint();
 }
 function hrStoryPaint(){
   const st = S.data.hrStory; if(!st) return;
+  if(st.lastTap && st.lastTap.timer) clearTimeout(st.lastTap.timer);
+  st.lastTap = null;
   const cur = hrStoryCurrent();
   if(!cur){ hrStoryClose(); return; }
   const g = cur.g, s = cur.item;
@@ -3722,6 +3776,13 @@ function hrStoryPaint(){
     host.className = "hr-sv"; host.id = "hrStoryView";
     document.body.appendChild(host);
     document.body.classList.add("hr-lock");
+    /* 아이폰·안드로이드(갤럭시) 공통 — 꾹 누르기·두 번 터치에 브라우저 기본 메뉴(복사하기·찾아보기·이미지 저장·번역)가 뜨지 않게 */
+    ["contextmenu", "selectstart", "dragstart", "dblclick"].forEach(t => {
+      host.addEventListener(t, e => {
+        if(e.cancelable) e.preventDefault();
+        e.stopPropagation();
+      }, { passive: false });
+    });
     history.pushState({ hrStory: true }, "");
     window.addEventListener("popstate", hrStoryClose);
     S.data.hrStoryKey = function(e){
@@ -3749,6 +3810,7 @@ function hrStoryPaint(){
         '<img src="' + esc(s.image_url) + '" alt="스토리 사진" draggable="false" id="hrSvImg">' +
       '</div>' +
       (s.caption ? '<div class="hr-sv-cap">' + esc(s.caption) + '</div>' : "") +
+      (!g.mine ? '<button type="button" class="hr-sv-like' + (s.liked ? " on" : "") + '" id="hrSvLike" onclick="hrStoryLikeToggle(event)" aria-label="좋아요"><span class="ic" id="hrSvLikeIc">' + (s.liked ? "❤️" : "🤍") + '</span><b id="hrSvLikeN">' + (s.like_count || 0) + '</b></button>' : "") +
     '</div>';
   st.elapsed = 0;
   st.paused = false;
@@ -3760,6 +3822,7 @@ function hrStoryPaint(){
 function hrStoryBindMedia(){
   const m = $("hrSvMedia");
   if(!m) return;
+  m.oncontextmenu = function(e){ e.preventDefault(); return false; };   // 길게 눌러도 이미지 메뉴가 안 뜨게
   m.onpointerdown = function(e){
     const st = S.data.hrStory; if(!st) return;
     st.down = { x: e.clientX, y: e.clientY, t: Date.now(), held: false };
@@ -3776,9 +3839,27 @@ function hrStoryBindMedia(){
     if(d.held){ hrStoryResume(); return; }   // 꾹 눌렀다 떼면 이어서 재생
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)){ if(dx < 0) hrStoryNext(); else hrStoryPrev(); return; }
+    const now = Date.now();
+    const lt = st.lastTap;
+    /* 두 번 터치(0.32초 안에 가까운 자리) = 좋아요. 큰 하트가 터치한 자리에 뜬다 */
+    if(lt && now - lt.t <= 320 && Math.abs(e.clientX - lt.x) < 44 && Math.abs(e.clientY - lt.y) < 44){
+      clearTimeout(lt.timer);
+      st.lastTap = null;
+      const cur = hrStoryCurrent();
+      if(cur && !cur.g.mine){
+        hrStoryHeartPop(e.clientX, e.clientY);
+        if(!cur.item.liked) hrStoryLikeSet(true); else hrStoryPaintLike();
+      }
+      return;
+    }
     const r = m.getBoundingClientRect();
     const x = e.clientX - r.left;
-    if(x < r.width * 0.34) hrStoryPrev(); else hrStoryNext();
+    /* 한 번 터치는 0.28초 기다렸다가 이전/다음 — 그 사이 두 번째 터치가 오면 좋아요가 된다(기본 두 번 탭 확대 대신) */
+    st.lastTap = { t: now, x: e.clientX, y: e.clientY, timer: setTimeout(function(){
+      const s2 = S.data.hrStory; if(!s2) return;
+      s2.lastTap = null;
+      if(x < r.width * 0.34) hrStoryPrev(); else hrStoryNext();
+    }, 280) };
   };
   m.onpointercancel = function(){
     const st = S.data.hrStory; if(!st) return;
@@ -3822,7 +3903,7 @@ function hrStoryPrev(){
 function hrStoryClose(ev){
   const fromPop = !!(ev && ev.type === "popstate");
   const st = S.data.hrStory;
-  if(st){ clearTimeout(st.timer); clearTimeout(st.holdTimer); }
+  if(st){ clearTimeout(st.timer); clearTimeout(st.holdTimer); if(st.lastTap && st.lastTap.timer) clearTimeout(st.lastTap.timer); }
   const host = $("hrStoryView");
   if(host){ try { host.remove(); } catch(e){} }
   if(S.data.hrStoryKey){ document.removeEventListener("keydown", S.data.hrStoryKey); S.data.hrStoryKey = null; }
@@ -3830,7 +3911,70 @@ function hrStoryClose(ev){
   document.body.classList.remove("hr-lock");
   S.data.hrStory = null;
   if(!fromPop && history.state && history.state.hrStory){ try { history.back(); } catch(e){} }
+  hrFlushPending();
   if(S.view === "highroll") hrRender();   // 안 본/본 링 다시 그리기
+}
+/* ── 스토리 좋아요 ──
+ * 보는 사람은 사진을 두 번 터치하거나 오른쪽 아래 하트를 눌러 좋아요를 남긴다.
+ * 두 번 터치는 '좋아요 남기기'만 하고(인스타와 같다) 취소는 하트 버튼으로 한다.
+ * 눌린 순간 화면부터 바꾸고 서버 저장이 실패하면 되돌린다. */
+function hrStoryLikeToggle(ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  const cur = hrStoryCurrent(); if(!cur) return;
+  if(cur.g.mine){ toast("내 스토리에는 좋아요를 누를 수 없어요"); return; }
+  hrStoryLikeSet(!cur.item.liked);
+}
+async function hrStoryLikeSet(on){
+  const cur = hrStoryCurrent(); if(!cur) return;
+  const s = cur.item; if(!s) return;
+  const my = hrMe();
+  if(!my || cur.g.mine) return;
+  const before = !!s.liked;
+  if(before === !!on) return;
+  const prevLikes = Array.isArray(s.likes) ? s.likes.slice() : [];
+  s.liked = !!on;
+  s.likes = on ? prevLikes.concat([my]) : prevLikes.filter(u => u !== my);
+  s.like_count = s.likes.length;
+  hrStoryPaintLike();
+  try {
+    if(on){
+      await sbFetch("/rest/v1/highroll_story_likes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Prefer": "return=representation,resolution=ignore-duplicates" },
+        body: JSON.stringify({ story_id: s.id, user_id: my })
+      });
+    } else {
+      await sbFetch("/rest/v1/highroll_story_likes?story_id=eq." + encodeURIComponent(s.id) + "&user_id=eq." + encodeURIComponent(my), { method: "DELETE" });
+    }
+  } catch(e){
+    s.liked = before; s.likes = prevLikes; s.like_count = prevLikes.length;
+    hrStoryPaintLike();
+    toast("좋아요를 저장하지 못했습니다", e.message || "", "bad");
+  }
+}
+/* 하트 버튼만 그 자리에서 갱신한다(진행바·타이머를 다시 시작하지 않게) */
+function hrStoryPaintLike(){
+  const cur = hrStoryCurrent(); if(!cur) return;
+  const s = cur.item;
+  const btn = $("hrSvLike");
+  if(!btn) return;
+  btn.classList.toggle("on", !!s.liked);
+  const ic = $("hrSvLikeIc"); if(ic) ic.textContent = s.liked ? "❤️" : "🤍";
+  const n = $("hrSvLikeN"); if(n) n.textContent = String(s.like_count || 0);
+}
+/* 두 번 터치한 자리에 큰 하트가 떴다가 사라진다 */
+function hrStoryHeartPop(cx, cy){
+  const m = $("hrSvMedia"); if(!m) return;
+  const r = m.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "hr-sv-heart";
+  el.textContent = "❤️";
+  const x = (typeof cx === "number" ? cx : r.left + r.width / 2) - r.left;
+  const y = (typeof cy === "number" ? cy : r.top + r.height / 2) - r.top;
+  el.style.left = x + "px";
+  el.style.top = y + "px";
+  m.appendChild(el);
+  setTimeout(function(){ try { el.remove(); } catch(e){} }, 950);
 }
 function hrStoryMarkSeen(g, s){
   if(!g || !s || g.mine || s.seen) return;
@@ -4078,6 +4222,7 @@ function hrCloseViewer(ev){
   S.data.hrView = null;
   S.data.hrViewScroll = null;
   if(!fromPop && history.state && history.state.hrView){ try { history.back(); } catch(e){} }
+  hrFlushPending();
 }
 function hrRefreshPost(pid){
   const p = hrVisiblePosts().find(x => x.id === pid);
@@ -4098,6 +4243,7 @@ function hrToggleCompose(){
     S.data.hrFiles = [];
   }
   hrRender();
+  hrFlushPending();
 }
 function hrRenderCompose(){
   const box = document.querySelector(".hr-compose");
@@ -4906,11 +5052,338 @@ function showInstallHelp(){
   );
 }
 
+/* ────────── 자동 업데이트 · 실시간 갱신 ──────────
+ * 앱을 백그라운드에서 지웠다 다시 열지 않아도 새 버전과 새 내용이 바로 보이게 한다.
+ *  ① 새 서비스워커 확인 — 앱으로 돌아올 때(visibilitychange·pageshow·focus)와 30분마다 reg.update()
+ *  ② 새 워커가 화면을 넘겨받으면(controllerchange) 한 번만 새로고침(무한 반복 방지).
+ *     글·댓글·스토리를 쓰는 중이거나 모달·사진 뷰어가 열려 있으면 방해하지 않고,
+ *     작성이 끝난 뒤(또는 앱이 뒤로 간 사이)에 새로고침한다.
+ *  ③ 보고 있는 탭의 자료를 앱으로 돌아올 때·HighRoll은 20초마다 조용히 다시 받아,
+ *     달라진 부분만 그 자리에서 고친다. 입력 중인 글·커서·스크롤 위치는 건드리지 않는다.
+ */
+const BOOT_AT = Date.now();
+let swReg = null, swHadController = false, swLastCheck = 0, swCacheAt = "";
+let swPendingReload = false, swReloading = false, swRetryTimer = null, swIdleTicks = 0, swToastDone = false;
+const SW_CHECK_GAP = 60 * 1000;          // 버전 확인 최소 간격(쿨다운)
+const SW_HEARTBEAT = 30 * 60 * 1000;     // 앱을 켜 둔 동안의 주기 확인
+
+function swSetup(){
+  if(!("serviceWorker" in navigator)) return;
+  swHadController = !!navigator.serviceWorker.controller;
+  try {
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
+      swReg = reg;
+      swCacheVersion().then(v => { if(v && !swCacheAt) swCacheAt = v; });
+      swCheck(true);
+    }).catch(() => {});
+  } catch(e){}
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    /* 첫 설치 때는 페이지가 워커에 넘겨받기만 한다 — 새로고침하지 않는다 */
+    if(!swHadController){ swHadController = true; return; }
+    swNewVersion();
+  });
+  setInterval(() => swCheck(), SW_HEARTBEAT);
+}
+
+/* 지금 켜져 있는 서비스워커의 버전 — 캐시 이름(`higher-v…`)이 곷 VERSION 이다.
+   controllerchange 가 오지 않는 환경(iOS 일부·안에 들어 있는 화면)에서도 새 버전을 알아차리게 하는 두 번째 신호. */
+async function swCacheVersion(){
+  try {
+    const keys = await caches.keys();
+    return keys.filter(k => String(k).indexOf("higher-v") === 0).sort().join("|");
+  } catch(e){ return ""; }
+}
+async function swVerifyLive(){
+  const v = await swCacheVersion();
+  if(!v) return;
+  if(!swCacheAt){ swCacheAt = v; return; }
+  if(v !== swCacheAt){ swCacheAt = v; swNewVersion(); }
+}
+
+/* 새 sw.js 가 있는지 확인한다. 버전 확인은 작성 중에도 해 두고(받아만 둔다),
+   화면을 새로 고치는 것만 작성이 끝난 뒤로 미룬다. */
+function swCheck(force){
+  if(!swReg || document.visibilityState !== "visible") return;
+  const now = Date.now();
+  if(!force && now - swLastCheck < SW_CHECK_GAP) return;
+  swLastCheck = now;
+  try {
+    Promise.resolve(swReg.update()).then(() => {
+      setTimeout(swVerifyLive, 500);
+      setTimeout(swVerifyLive, 2500);
+    }).catch(() => {});
+  } catch(e){}
+}
+
+/* 새 버전의 워커가 넘겨받았다 → 평상시에는 바로 한 번 새로고침 */
+function swNewVersion(){
+  swPendingReload = true;
+  if(swBusyNow()){
+    swRetryWatch();
+    if(!swToastDone){ swToastDone = true; toast("새 버전이 준비됐습니다", "작성 중인 글을 마치면 자동으로 새로고침됩니다"); }
+    return;
+  }
+  swReload();
+}
+
+function swReload(){
+  if(swReloading) return;
+  /* 새로고침 반복 방지 — 같은 버전으로 이미 자동 새로고침했다면 다시 하지 않는다(다음 버전은 다시 허용) */
+  let doneFor = "";
+  try { doneFor = sessionStorage.getItem("higher.reloadedFor") || ""; } catch(e){}
+  const cur = swCacheAt || "";
+  if(cur && doneFor === cur){ swPendingReload = false; return; }
+  swReloading = true;
+  try { sessionStorage.setItem("higher.reloadedFor", cur || ("t" + Date.now())); } catch(e){}
+  location.reload();
+}
+
+/* 작성이 끝나기를 기다렸다가 새로고침한다. 앱이 뒤로 간 사이에는 조용히 적용한다. */
+function swRetryWatch(){
+  if(swRetryTimer) return;
+  swIdleTicks = 0;
+  swRetryTimer = setInterval(() => {
+    if(!swPendingReload){ clearInterval(swRetryTimer); swRetryTimer = null; return; }
+    if(swBusyNow()){ swIdleTicks = 0; return; }
+    if(document.visibilityState !== "visible"){ swReload(); return; }
+    if(++swIdleTicks >= 2) swReload();      // 작성이 끝나고 10초쯤 지나면 적용
+  }, 5000);
+}
+
+/* 지금 화면에서 손대면 안 되는 일(작성·뷰어·모달)이 있는지 */
+function swBusyNow(){
+  const m = $("modal"); if(m && m.classList.contains("on")) return true;
+  if($("hrView") || $("hrStoryView")) return true;
+  const a = document.activeElement;
+  if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
+  return !!unsavedDraft();
+}
+/* 아직 저장하지 않은 글·댓글·스토리가 남아 있는지 */
+function unsavedDraft(){
+  if(S.data.hrCompose || S.data.hrEdit) return true;
+  if(String(S.data.hrCap || "").trim() || (S.data.hrFiles || []).length) return true;
+  const dr = S.data.hrDrafts || {};
+  for(const k in dr){ if(String(dr[k] || "").trim()) return true; }
+  const sd = S.data.sugDraft || {};
+  for(const k in sd){ if(String(sd[k] || "").trim()) return true; }
+  const sg = $("sgContent"); if(sg && String(sg.value || "").trim()) return true;
+  const sc = document.querySelector('textarea[id^="scm-"]'); if(sc && String(sc.value || "").trim()) return true;
+  if(S.editingMember) return true;
+  return false;
+}
+
+/* ── 앱으로 돌아오기: 보고 있던 탭 자료를 조용히 다시 받는다 ── */
+let resumeAt = 0, resumeBusy = false;
+function appResume(force){
+  if(document.visibilityState !== "visible" || !S.session) return;
+  const now = Date.now();
+  if(!force && now - resumeAt < 3000) return;
+  if(now - BOOT_AT < 4000) return;      // 앱을 처음 여는 중에는 부팅 로직이 이미 받는다
+  resumeAt = now;
+  hrFlushPending();
+  appRefreshView();
+}
+async function appRefreshView(){
+  if(resumeBusy || !S.session || !S.profile) return;
+  const v = S.view;
+  if(!v || v === "suggest" || v === "login"){ hrRefreshUnread(); return; }
+  resumeBusy = true;
+  try {
+    if(v === "highroll"){ await hrAutoTick(); }
+    else {
+      const m = $("modal");
+      const a = document.activeElement;
+      const typing = !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable));
+      /* 입력 중·모달이 열려 있으면 화면을 건드리지 않는다(다음 복귀 때 반영) */
+      if(!(m && m.classList.contains("on")) && !typing){
+        const fn = {
+          "admin-suggest": vAdminSuggest, roster: vRoster, scores: vScores, tiers: vTiers,
+          members: vMembers, accounting: vAccounting, "acc-summary": vAccSummary, dues: vDues,
+          "scores-admin": vScoresAdmin, "tiers-admin": vTiersAdmin, stats: vStats
+        }[v];
+        if(fn) await fn();
+      }
+    }
+    hrRefreshUnread();
+  } catch(e){}
+  finally { resumeBusy = false; }
+}
+
+/* ── HighRoll 새 글·새 스토리 (20초 주기 · 앱 복귀 시) ── */
+let hrLiveTimer = null, hrLiveBusy = false, hrLiveTick = 0;
+let hrPendingData = null, hrPendingText = "", hrScrollT = null;
+
+function hrAutoStart(){
+  if(hrLiveTimer) return;
+  hrLiveTick = 0;
+  hrLiveTimer = setInterval(() => { hrAutoTick(); }, 20000);
+}
+function hrAutoStop(){
+  if(hrLiveTimer){ clearInterval(hrLiveTimer); hrLiveTimer = null; }
+  hrPendingData = null; hrPendingText = "";
+  hrPillShow(false);
+}
+async function hrAutoTick(){
+  if(hrLiveBusy || !S.session || !S.profile) return;
+  if(S.view !== "highroll" || document.visibilityState !== "visible") return;
+  hrLiveBusy = true;
+  try {
+    hrLiveTick++;
+    /* 글은 20초마다, 스토리는 20초마다, 이름·사진은 60초마다(거의 바뀌지 않는다) */
+    const res = await Promise.all([
+      hrFetchFeed(),
+      (hrLiveTick % 3 === 1) ? hrFetchNames() : Promise.resolve(null),
+      hrFetchStories().catch(() => null)
+    ]);
+    if(S.view !== "highroll") return;
+    hrConsiderFresh(res[0], res[1], res[2]);
+  } catch(e){ /* 다음 차례에 다시 시도한다 */ }
+  finally { hrLiveBusy = false; }
+}
+function hrFreshText(fresh, freshS){
+  const bits = [];
+  if(fresh && fresh.length) bits.push("새 글 " + fresh.length);
+  if(freshS && freshS.length) bits.push("새 스토리 " + freshS.length);
+  return bits.join(" · ");
+}
+function hrConsiderFresh(posts, names, stories){
+  const prev = { posts: S.data.hrPosts || [], names: S.data.hrNames || {}, avatars: S.data.hrAvas || {}, stories: S.data.hrStories || [] };
+  const next = {
+    posts: Array.isArray(posts) ? posts : prev.posts,
+    /* 이름 조회가 잠시실패해 빈 값이 오면 이전 이름을 그대로 둔다(이름이 아이디로 바뀌지 않게) */
+    names: (names && names.names && Object.keys(names.names).length) ? names.names : prev.names,
+    avatars: (names && names.names && Object.keys(names.names).length) ? (names.avatars || {}) : prev.avatars,
+    stories: Array.isArray(stories) ? stories : prev.stories
+  };
+  if(sameData(next, prev)) return;
+  const fresh = next.posts.filter(p => !prev.posts.some(o => o.id === p.id));
+  const freshS = next.stories.filter(s => !prev.stories.some(o => o.id === s.id) && s.user_id !== hrMe());
+  const text = hrFreshText(fresh, freshS);
+  if(hrEditBlocked()){
+    /* 작성 중이거나 뷰어·모달이 열려 있으면 화면을 건드리지 않고, 그 일이 끝나면 반영한다 */
+    hrPendingData = next; hrPendingText = text; hrPillShow(false);
+    return;
+  }
+  if(fresh.length && (window.scrollY || 0) > 200 && !S.data.hrJump){
+    /* 아래를 읽는 중이면 화면을 밀지 않고 위쪽에 알림만 띄운다 */
+    hrPendingData = next; hrPendingText = text || "새 소식";
+    hrPillShow(true, hrPendingText || "새 소식");
+    return;
+  }
+  hrCommitFresh(prev, next, fresh, freshS);
+}
+/* 새 내용을 지금 화면에 반영한다 — 새 글은 맨 위에 붙이고, 바뀐 글만 그 자리에서 다시 그린다 */
+function hrCommitFresh(prev, next, fresh, freshS){
+  S.data.hrPosts = next.posts;
+  S.data.hrNames = next.names;
+  S.data.hrAvas = next.avatars;
+  S.data.hrStories = next.stories;
+  hrCacheSave();
+  hrPendingData = null; hrPendingText = ""; hrPillShow(false);
+  if(S.view !== "highroll") return;
+  const root = document.querySelector("#app .hr");
+  if(!root){ hrRender(); return; }
+
+  /* 스토리 바 — 늘어난 스토리 링만 다시 그린다 */
+  if(!sameData(prev.stories, next.stories)){
+    const old = root.querySelector("#hrStories");
+    if(old){
+      const sl = old.scrollLeft || 0;
+      const box = document.createElement("div");
+      box.innerHTML = hrStoriesBarHTML();
+      const nb = box.firstElementChild;
+      if(nb){ old.replaceWith(nb); try { nb.scrollLeft = sl; } catch(e){} }
+    }
+  }
+
+  /* 사라진 글 */
+  const nowIds = new Set(next.posts.map(p => p.id));
+  prev.posts.forEach(p => {
+    if(nowIds.has(p.id)) return;
+    const el = $("hrp-" + p.id);
+    if(el && !hrPostBusy(p.id)) el.remove();
+  });
+
+  /* 새 글 — 맨 위에 붙인다(아래를 읽는 중이면 이 경로로 오지 않는다) */
+  if(fresh && fresh.length){
+    const html = fresh.map(hrPostHTML).join("");
+    const first = root.querySelector(".hr-post");
+    const empty = root.querySelector(".hr-empty");
+    if(first) first.insertAdjacentHTML("beforebegin", html);
+    else if(empty) empty.insertAdjacentHTML("beforebegin", html);
+    else root.insertAdjacentHTML("beforeend", html);
+    if(empty) empty.remove();
+    if(S.data.hrJump) setTimeout(hrJumpGo, 40);
+  }
+
+  /* 내용이 바뀐 글(새 댓글·좋아요·수정)만 그 글 자리에서 다시 그린다 */
+  const prevMap = new Map(prev.posts.map(p => [p.id, p]));
+  next.posts.forEach(p => {
+    const old = prevMap.get(p.id);
+    if(!old || sameData(old, p) || hrPostBusy(p.id)) return;
+    hrRefreshPost(p.id);
+  });
+}
+/* 그 글 안에서 입력 중이면 다시 그리지 않는다(커서·입력 보호) */
+function hrPostBusy(pid){
+  const a = document.activeElement;
+  if(!a) return false;
+  if(a.id === "hrc-" + pid) return true;
+  const art = $("hrp-" + pid);
+  return !!(art && art.contains(a));
+}
+/* 작성·뷰어·모달이 열려 있으면 자동 갱신을 미룬다 */
+function hrEditBlocked(){
+  const m = $("modal"); if(m && m.classList.contains("on")) return true;
+  if($("hrView") || $("hrStoryView")) return true;
+  if(S.data.hrCompose || S.data.hrEdit || S.data.hrStory) return true;
+  const a = document.activeElement;
+  if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
+  const dr = S.data.hrDrafts || {};
+  for(const k in dr){ if(String(dr[k] || "").trim()) return true; }
+  return false;
+}
+function hrPillShow(on, text){
+  const el = $("newPill"); if(!el) return;
+  const tx = $("newPillTx");
+  if(on && text && tx) tx.textContent = text;
+  if(on){ el.hidden = false; requestAnimationFrame(() => el.classList.add("on")); }
+  else { el.classList.remove("on"); el.hidden = true; }
+}
+function hrShowPending(scrollTop){
+  const d = hrPendingData;
+  if(!d){ hrPillShow(false); return; }
+  const prev = { posts: S.data.hrPosts || [], names: S.data.hrNames || {}, avatars: S.data.hrAvas || {}, stories: S.data.hrStories || [] };
+  const fresh = d.posts.filter(p => !prev.posts.some(o => o.id === p.id));
+  const freshS = d.stories.filter(s => !prev.stories.some(o => o.id === s.id) && s.user_id !== hrMe());
+  hrPillShow(false);
+  if(scrollTop){ try { window.scrollTo(0, 0); } catch(e){} }
+  hrCommitFresh(prev, d, fresh, freshS);
+}
+/* 작성·열람이 끝나면 밀려 있던 새 내용을 반영한다(아래를 읽는 중이면 칩으로 남긴다) */
+function hrFlushPending(){
+  if(!hrPendingData || hrEditBlocked()) return;
+  if(S.view !== "highroll") return;
+  if(!document.querySelector("#app .hr")) return;   // HighRoll 화면이 아직 그려지기 전
+  if((window.scrollY || 0) > 200){ hrPillShow(true, hrPendingText || "새 소식"); return; }
+  hrShowPending(1);
+}
+/* 맨 위로 올라오면 밀려 있던 새 내용을 바로 반영한다 */
+window.addEventListener("scroll", () => {
+  if(!hrPendingData) return;
+  const pill = $("newPill");
+  if(!pill || pill.hidden) return;
+  if(hrScrollT) return;
+  hrScrollT = setTimeout(() => {
+    hrScrollT = null;
+    if(!hrPendingData) return;
+    if((window.scrollY || 0) < 120 && !hrEditBlocked()) hrShowPending(1);
+  }, 250);
+}, { passive: true });
+
 /* ────────── 부팅 ────────── */
 (function boot(){
-  if("serviceWorker" in navigator){
-    window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(()=>{}); });
-  }
+  swSetup();                 // 서비스워커 등록·새 버전 감시(자동 업데이트)
   window.addEventListener("resize", syncHeaderHeight);
   window.addEventListener("hashchange", () => {
     if(applyAdminDeepLink()) return;
@@ -4920,12 +5393,21 @@ function showInstallHelp(){
     if(allowed.indexOf(h) >= 0 && h !== S.view) go(h);
   });
   document.addEventListener("visibilitychange", () => {
-    if(document.visibilityState !== "visible" || !S.session) return;
-    /* 앱으로 돌아오면 만료 임박/만료된 액세스 토큰을 먼저 조용히 갱신한 뒤 알림 배지를 확인한다(단일 lock) */
+    if(document.visibilityState !== "visible") return;
+    swCheck(true);                                    // 새 sw.js 가 있는지 확인
+    if(swPendingReload && !swBusyNow()){ swReload(); return; }
+    if(swPendingReload) swRetryWatch();
+    if(!S.session) return;
+    /* 앱으로 돌아오면 만료 임박/만료된 액세스 토큰을 먼저 조용히 갱신한 뒤,
+       알림 배지와 보고 있던 탭의 자료를 새로 받는다(갱신은 단일 lock) */
     ensureFresh()
-      .then(() => { if(S.session) hrRefreshUnread(); })
+      .then(() => { if(S.session) appResume(true); })
       .catch(() => {});
   });
+  /* 사파리가 뒤로 가기로 되살린 화면(bfcache)에서도 같은 일을 한다 */
+  window.addEventListener("pageshow", e => { swCheck(true); if(e && e.persisted) appResume(true); });
+  /* 앱 창이 다시 앞으로 나올 때(탭 전환·알림에서 복귀) — 짧은 간격으로 여러 번 와도 마지막 한 번만 받는다 */
+  window.addEventListener("focus", () => { swCheck(); appResume(); });
   /* 15분마다 로그인 상태면 토큰을 선제 점검한다. 만료되기 전에 갱신해 두면 앱을 열 때 로그인이 끊기지 않는다 */
   setInterval(() => { if(S.session) ensureFresh().catch(() => {}); }, 15 * 60 * 1000);
   window.addEventListener("orientationchange", () => setTimeout(syncHeaderHeight, 120));
