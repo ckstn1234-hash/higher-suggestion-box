@@ -1092,7 +1092,7 @@
   }
 
   /* ── 토스트 ── */
-  #toasts{bottom:calc(18px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:400px;gap:8px;z-index:90}
+  #toasts{bottom:calc(18px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:400px;gap:8px;z-index:250}
   @media(max-width:760px){ #toasts{bottom:calc(82px + env(safe-area-inset-bottom,0px))} }
   .toast{
     background:rgba(16,24,40,.97);color:#fff;border-radius:14px;padding:12px 15px;font-size:12.5px;line-height:1.5;
@@ -1598,8 +1598,9 @@
   .pl-hintline{font-size:11.5px;color:#98a2b3;font-weight:700;margin:11px 2px 7px}
   .pl-tip{font-size:11px;color:#98a2b3;font-weight:600;margin:8px 2px 0}
   .pl-closednote{font-size:11.8px;color:#98a2b3;font-weight:700;margin-top:11px;padding-top:11px;border-top:1px solid #f1f4f9}
-  .pl-owner{display:flex;justify-content:flex-end;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #f1f4f9}
+  .pl-owner{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #f1f4f9}
   .pl-owner button{border:1px solid #e3e8f1;background:#fff;color:#475467;border-radius:9px;padding:6px 11px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+  .pl-owner button.remind{color:#5a3fc4;border-color:#d8cff7;background:#faf8ff}
   .pl-owner button.del{color:#b42318;border-color:#f0d0d0}
 
   /* 투표 만들기 모달 */
@@ -5965,7 +5966,9 @@ function hrDecodeImage(file){
   });
 }
 async function hrPrepImage(file){
-  if(!file || !/^image\//i.test(file.type || "")) throw new Error("사진 파일만 올릴 수 있습니다.");
+  if(!file) throw new Error("사진 파일이 없습니다.");
+  const isImg = /^image\//i.test(file.type || "") || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(file.name || "");
+  if(!isImg) throw new Error("사진 파일만 올릴 수 있습니다.");
   if(file.size > 25 * 1024 * 1024) throw new Error("사진이 너무 큽니다(25MB 이하).");
   let dec = null;
   try { dec = await hrDecodeImage(file); } catch(e){ dec = null; }
@@ -7995,7 +7998,9 @@ function plCardHTML(p){
   }
 
   const owner = can
-    ? '<div class="pl-owner">' + (closed ? '' : '<button type="button" onclick="plCloseAsk(\'' + p.id + '\')">마감하기</button>') +
+    ? '<div class="pl-owner">' +
+        (plIsAdmin() && !closed ? '<button type="button" class="remind" onclick="plRemindAsk(\'' + p.id + '\')">아직 투표하지 않은 회원 알림</button>' : '') +
+        (closed ? '' : '<button type="button" onclick="plCloseAsk(\'' + p.id + '\')">마감하기</button>') +
         '<button type="button" class="del" onclick="plDeleteAsk(\'' + p.id + '\')">삭제</button></div>'
     : '';
   const when = p.closes_at ? kst(p.closes_at) + ' 마감' : '상시 진행';
@@ -8124,6 +8129,44 @@ function plCloseAsk(id){
     '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="closeModal()">취소</button>' +
     '<button class="primary" type="button" onclick="plCloseDo(\'' + id + '\')">마감하기</button></div>');
 }
+function plRemindAsk(id){
+  if(!plIsAdmin()){ toast("운영진만 보낼 수 있어요", "", "bad"); return; }
+  const p = plFind(id); if(!p) return;
+  openModal(
+    '<h3>아직 투표하지 않은 회원에게 푸시 알림을 보내시겠어요?</h3>' +
+    '<p><b>' + esc(p.title || "투표") + '</b></p>' +
+    '<p style="color:#667085;font-size:12.5px">아직 투표하지 않은 회원들에게만 푸시 알림이 발송됩니다. 정말 푸시 알림을 보내시겠어요?</p>' +
+    '<div class="rc-modal-acts">' +
+      '<button type="button" class="ghost" onclick="closeModal()">취소</button>' +
+      '<button type="button" class="primary" id="plRemindBtn" onclick="plRemindDo(\'' + p.id + '\')">보내기</button>' +
+    '</div>'
+  );
+}
+async function plRemindDo(id){
+  if(!plIsAdmin()) return;
+  const btn = $("plRemindBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "보내는 중…"; }
+  try{
+    await ensureFresh();
+    if(!S.session) throw new Error("로그인이 필요합니다");
+    const res = await fetch(SUPABASE_URL + HR_PUSH_FN, {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token, "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "poll_remind", poll_id: id })
+    });
+    const j = await res.json().catch(() => ({}));
+    if(!res.ok || !j.ok) throw new Error(j.note || j.error || "발송하지 못했습니다");
+    closeModal();
+    if(j.recipients === 0){
+      toast("보낼 회원이 없습니다", "아직 투표하지 않은 다른 회원이 없어요");
+    } else {
+      toast("푸시 알림을 보냈습니다", "아직 투표하지 않은 회원 " + j.recipients + "명 대상", "ok");
+    }
+  } catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = "보내기"; }
+    toast("알림을 보내지 못했습니다", e.message || "", "bad");
+  }
+}
 async function plCloseDo(id){
   try{
     const rows = await sbFetch(POLL_TB + "?id=eq." + encodeURIComponent(id) + "&select=*", {
@@ -8176,10 +8219,11 @@ function plFormHTML(){
   const opts = f.options || [];
   const rows = opts.map((o, i) =>
     '<div class="plf-opt">' +
-      '<button type="button" class="plf-thumb" onclick="plFormPick(' + i + ')" aria-label="항목 ' + (i + 1) + ' 사진">' +
+      '<label class="plf-thumb" for="plfFile_' + i + '" aria-label="항목 ' + (i + 1) + ' 사진">' +
         (o.img ? '<img src="' + esc(o.img.url) + '" alt="선택한 사진">' : '<span class="plf-plus">+</span>') +
         '<span class="plf-cam">' + (o.img ? '변경' : '사진') + '</span>' +
-      '</button>' +
+        '<input type="file" id="plfFile_' + i + '" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0.01;overflow:hidden;pointer-events:none" onchange="plFormImagePicked(this,' + i + ')">' +
+      '</label>' +
       '<input type="text" id="plfOpt' + i + '" maxlength="100" value="' + esc(o.text || "") + '" placeholder="항목 ' + (i + 1) + ' (예: 고기집)">' +
       (opts.length > PL_MIN_OPTS ? '<button type="button" class="plf-del" onclick="plFormRemove(' + i + ')" aria-label="항목 빼기">×</button>' : '') +
     '</div>').join("");
@@ -8196,7 +8240,6 @@ function plFormHTML(){
     '<div class="plf-sect"><span class="f">항목 <b>' + opts.length + ' / ' + PL_MAX_OPTS + '</b></span><span class="plf-tip">사진은 항목마다 1장</span></div>' +
     '<div class="plf-opts">' + rows + '</div>' +
     (opts.length < PL_MAX_OPTS ? '<button type="button" class="plf-add" onclick="plFormAdd()">+ 항목 추가</button>' : '') +
-    '<input type="file" id="plfFile" accept="image/*" style="display:none" onchange="plFormImagePicked(this)">' +
     '<div class="plf-acts"><button type="button" class="ghost" onclick="closeModal()">취소</button>' +
       '<button type="button" class="primary" id="plfSubmit" onclick="plFormSubmit()">투표 만들기</button></div>' +
   '</div>';
@@ -8229,19 +8272,23 @@ function plFormRemove(i){
 }
 function plFormPick(i){
   plFormRead();
-  S.data.plfPick = i;
-  const el = $("plfFile"); if(el) el.click();
+  const el = $("plfFile_" + i); if(el) el.click();
 }
-async function plFormImagePicked(input){
+async function plFormImagePicked(input, idx){
   const file = input && input.files ? input.files[0] : null;
-  const idx = Number(S.data.plfPick || 0);
-  if(input) input.value = "";
+  idx = Number(idx !== undefined ? idx : (S.data.plfPick || 0));
   if(!file) return;
   const f = plFormRead(); if(!f) return;
   try{
     const prep = await hrPrepImage(file);
-    if(f.options[idx]) f.options[idx].img = { url: URL.createObjectURL(prep.blob), blob: prep.blob, type: prep.type, ext: prep.ext };
+    if(f.options && f.options[idx]){
+      if(f.options[idx].img && f.options[idx].img.url){
+        try{ URL.revokeObjectURL(f.options[idx].img.url); } catch(e){}
+      }
+      f.options[idx].img = { url: URL.createObjectURL(prep.blob), blob: prep.blob, type: prep.type, ext: prep.ext };
+    }
     plFormDraw();
+    toast("항목 " + (idx + 1) + " 사진을 등록했습니다", "", "ok");
   } catch(e){ toast("사진을 읽지 못했습니다", e.message || "", "bad"); }
 }
 async function plFormSubmit(){
