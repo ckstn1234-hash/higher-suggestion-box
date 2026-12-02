@@ -1504,6 +1504,31 @@
   .miss-chip.on b{background:#fff;color:#b54708}
   .att{color:#667085;font-variant-numeric:tabular-nums;white-space:nowrap}
   .att.miss{color:#b54708;font-weight:800}
+  /* ── v42 · 신입 가입 승인 ── */
+  .nav .tabs .dot.wait{background:#f08019}
+  nav.tabs button .dot.wait{background:#f08019}
+  .apv-block{border:1.5px solid #f7d2ae;background:linear-gradient(180deg,#fff8f2,#fffdfb);border-radius:16px;padding:13px 14px;margin:0 0 14px}
+  .apv-hd{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+  .apv-hd b{font-size:14.5px;font-weight:800;color:#8a4b06;letter-spacing:-.02em}
+  .apv-cnt{display:grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#f08019;color:#fff;font-size:12px;font-weight:800}
+  .apv-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f7e3d2}
+  .apv-row:first-of-type{border-top:0}
+  .apv-row .who{min-width:0;flex:1}
+  .apv-row .who b{display:block;font-size:13.5px;font-weight:800;color:#12294f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .apv-row .who span{display:block;font-size:11.5px;color:#98a2b3}
+  .apv-acts{display:flex;gap:6px;flex:none}
+  .apv-acts button{padding:8px 12px;font-size:12px;font-weight:800;border-radius:10px;border:1px solid transparent;font-family:inherit;cursor:pointer}
+  .apv-acts .ok{background:#0f8a4a;color:#fff}
+  .apv-acts .no{background:#fff;color:#b42318;border-color:#f3c3bd}
+  .approval-gate{max-width:430px;margin:0 auto;text-align:center;padding:26px 18px 20px}
+  .apv-ic{font-size:44px;line-height:1;margin:2px 0 10px}
+  .apv-who{border:1px solid #e7ebf3;background:#fbfcfe;border-radius:14px;padding:6px 14px;margin:14px 0 10px;text-align:left}
+  .apv-who div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #eef1f7}
+  .apv-who div:first-child{border-top:0}
+  .apv-who span{font-size:11.5px;font-weight:800;color:#98a2b3}
+  .apv-who b{font-size:13.5px;font-weight:800;color:#12294f}
+  .apv-who b.wait{color:#b54708}
+  .apv-who b.bad{color:#b42318}
   .bday-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e7ebf3;background:#fbfcfe;border-radius:13px;padding:11px 13px;margin:14px 0 8px}
   .bday-info{display:flex;flex-direction:column;gap:1px;min-width:0}
   .bday-lb{font-size:10.5px;font-weight:800;color:#98a2b3;letter-spacing:.04em}
@@ -1808,6 +1833,14 @@
   .rc-sel svg{position:absolute; right:11px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#A7ADB6; pointer-events:none}
   .rc-sel.off{opacity:.45}
   @media(max-width:360px){ .rc-all{padding:0 14px; font-size:13.5px} .rc-sel{width:96px} .rc-sel.kind{width:120px} }
+
+  /* ── v42 · 기록 서브탭(클럽 순위 / 모임별 기록) ── */
+  .rc-subtabs{display:flex; gap:4px; margin:0 0 12px; border-bottom:1px solid #F0F0F2}
+  .rc-subtabs button{position:relative; flex:1; height:46px; border:0; background:none; font-family:inherit; font-size:14.5px; font-weight:700; color:#98A0A8; letter-spacing:-.03em; cursor:pointer}
+  .rc-subtabs button.on{color:#1A1D21; font-weight:800}
+  .rc-subtabs button.on::after{content:""; position:absolute; left:16%; right:16%; bottom:-1px; height:2.5px; border-radius:2px; background:#D03052}
+  .rc-subtabs b{display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; margin-left:5px; border-radius:999px; background:#F2F3F5; color:#8E949C; font-size:11px; font-weight:800; vertical-align:1px; font-variant-numeric:tabular-nums}
+  .rc-subtabs button.on b{background:#FDEFF3; color:#D03052}
 
   .rc-board{background:#fff; border:1px solid #F0F0F2; border-radius:14px; padding:10px 12px 4px; margin:0 0 14px}
   .rc-chips,.rc-prow{display:grid; grid-template-columns:minmax(0,1fr) repeat(4,47px); align-items:center; gap:0}
@@ -2582,7 +2615,10 @@ async function prefetchRole(){
     if(admin){
       try {
         const acc = await rpc("admin_list_accounts", {});
-        cacheSet("accounts", { items: (acc && acc.items) || [] });
+        const items = (acc && acc.items) || [];
+        S.data.accounts = items;                 // v42 — 클럽원 탭 승인 대기 배지에 바로 쓰려고 들고 있는다
+        cacheSet("accounts", { items: items });
+        renderNav();
       } catch(e){}
     }
   } catch(e){ /* 미리 받기는 실패해도 조용히 넘어간다 */ }
@@ -2599,7 +2635,7 @@ function loadSession(){
   try { const s = JSON.parse(localStorage.getItem(SKEY) || "null"); return (s && s.access_token) ? s : null; } catch(e){ return null; }
 }
 function saveSession(s){ if(s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); }
-function clearSession(){ localStorage.removeItem(SKEY); S.session = null; S.profile = null; S.viewAs = "admin"; try { sessionStorage.removeItem("higher.viewAs"); } catch(e){} hrSetAppBadge(0);
+function clearSession(){ localStorage.removeItem(SKEY); S.session = null; S.profile = null; S.viewAs = "admin"; try { sessionStorage.removeItem("higher.viewAs"); } catch(e){} hrSetAppBadge(0); approvalPollStop();
   try { bdayPillHide(); const bo = $("bdayOverlay"); if(bo) bo.remove(); } catch(e){} }
 function applySession(j){
   S.session = {
@@ -2752,7 +2788,9 @@ async function doLogin(){
     if(!r.ok) throw new Error(r.status === 400 ? "아이디 또는 비밀번호가 올바르지 않습니다." : ((j && (j.msg || j.message)) || "로그인하지 못했습니다."));
     applySession(j);
     await afterAuth();
-    toast("로그인되었습니다", S.profile ? (S.profile.username + " 님 환영합니다") : "", "ok");
+    if(isApproved()) toast("로그인되었습니다", S.profile ? (S.profile.username + " 님 환영합니다") : "", "ok");
+    else toast(approvalState() === "rejected" ? "가입이 거절된 계정입니다" : "운영진 승인 대기 중입니다",
+               approvalState() === "rejected" ? "운영진에게 문의해 주세요" : "승인되면 바로 이용할 수 있습니다", "bad");
   } catch(e){
     if(err) err.textContent = e.message;
     if(btn){ btn.disabled = false; btn.textContent = "로그인"; }
@@ -2830,8 +2868,9 @@ async function doSignup(){
       try { await rpc("set_my_member_name", { p_name: newMember.name }); } catch(e){}
       if(bday){ try { await rpc("set_my_birthday", { p_birthday: bday }); } catch(e){} }
       if(newMember.phone){ try { await rpc("set_my_phone", { p_phone: newMember.phone }); } catch(e){} }
+      await notifyAdminsSignup();   // v42 — 운영진에게 승인 요청 푸시
       await afterAuth();
-      toast("가입 완료", newMember.name + " 님 · 회원 명단에 등록했습니다", "ok");
+      toast("가입 신청 완료", newMember.name + " 님 · 운영진 승인 후 이용할 수 있습니다", "ok");
       return;
     }
 
@@ -2840,8 +2879,9 @@ async function doSignup(){
     if(bday){ try { await rpc("set_my_birthday", { p_birthday: bday }); } catch(e){} }
     const phone2 = (($("suPhone2") || {}).value || "").trim();
     if(phone2){ try { await rpc("set_my_phone", { p_phone: phone2 }); } catch(e){} }
+    await notifyAdminsSignup();   // v42 — 운영진에게 승인 요청 푸시
     await afterAuth();
-    toast("가입 완료", memberName + " 님 · 일반 회원으로 시작합니다", "ok");
+    toast("가입 신청 완료", memberName + " 님 · 운영진 승인 후 이용할 수 있습니다", "ok");
     if(!linked) toast("회원 이름 연결을 확인해 주세요", "이미 다른 계정이 연결된 이름일 수 있습니다. 운영진에게 문의해 주세요.", "bad");
   } catch(e){
     if(err) err.textContent = e.message;
@@ -2854,6 +2894,8 @@ async function afterAuth(){
     S.profile = profileOf(await rpc("my_profile", {}));
   } catch(e){ S.profile = profileOf(null); }
   S.data = {};
+  /* v42 — 신입 승인제: 승인 대기/거절 계정은 클럽 내부 화면·자료를 열지 않는다 */
+  if(!isApproved()){ renderHeader(); go("approval"); return; }
   go(defaultView());   // 회원 → HighRoll(메인 탭), 운영진 → 건의함 관리
   renderHeader();
   loadMemberAvatars().catch(() => {});   // v41.1 — 모임·기록의 참석자/순위 사진을 미리 채운다
@@ -2863,9 +2905,89 @@ async function afterAuth(){
   setTimeout(bdayCheck, 1500);                   // 오늘 생일인 회원이 있으면 축하 화면
   hrNativeAfterAuth();                            // 앱이면 푸시 토큰을 이 계정에 연결(처음 한 번 권한 요청)
 }
+
+/* ────────── v42 · 신입 회원가입 운영진 승인제 ──────────
+ *  · 새로 가입한 계정은 profiles.approval_status = 'pending' 이다.
+ *  · pending / rejected 계정은 "운영진 승인 대기" 화면만 보이고,
+ *    클럽 내부 기능(홈·모임·기록·클럽원·건의함)은 화면에서도, DB RLS/Apps Script 에서도 막힌다.
+ *  · 20초마다 내 프로필을 다시 확인해, 운영진이 승인하면 앱을 새로고침하지 않아도 바로 들어간다.
+ */
+function isApproved(){
+  if(!S.session) return true;                 // 비로그인(익명 건의)은 그대로
+  if(!S.profile) return true;                 // 프로필을 아직 못 받은 상태(부팅 직후)는 통과
+  return S.profile.approval_status === "approved";
+}
+function approvalState(){ return (S.profile && S.profile.approval_status) || "pending"; }
+let approvalTimer = null;
+function approvalPollStart(){
+  approvalPollStop();
+  approvalTimer = setInterval(() => { approvalRefresh(true); }, 20000);
+}
+function approvalPollStop(){ if(approvalTimer){ clearInterval(approvalTimer); approvalTimer = null; } }
+async function approvalRefresh(quiet){
+  if(!S.session) return;
+  const btn = $("apvRefresh");
+  if(btn && !quiet){ btn.disabled = true; btn.textContent = "확인 중…"; }
+  try {
+    const p = profileOf(await rpc("my_profile", {}));
+    S.profile = p;
+    if(isApproved()){
+      approvalPollStop();
+      toast("승인되었습니다", "이제 클럽 기능을 모두 이용할 수 있어요", "ok");
+      await afterAuth();
+      return;
+    }
+    if(!quiet) {
+      renderHeader();
+      go("approval");
+      toast(approvalState() === "rejected" ? "아직 승인되지 않았습니다" : "아직 승인 대기 중입니다", "운영진이 확인하면 바로 열립니다", "bad");
+    }
+  } catch(e){
+    if(!quiet) toast("확인하지 못했습니다", e.message || "잠시 후 다시 시도해 주세요", "bad");
+  } finally {
+    if(btn && !quiet){ btn.disabled = false; btn.textContent = "승인 상태 확인"; }
+  }
+}
+function approvalGate(){
+  const p = S.profile || {};
+  const rejected = approvalState() === "rejected";
+  const name = p.member_name || p.username || "회원";
+  const idTxt = p.username ? "@" + esc(p.username) : "";
+  $("app").innerHTML =
+    '<div class="card pad approval-gate">' +
+      '<div class="apv-ic" aria-hidden="true">' + (rejected ? "🚫" : "⏳") + '</div>' +
+      '<span class="eyebrow">' + (rejected ? "가입 거절" : "승인 대기") + '</span>' +
+      '<h2 class="sec">' + (rejected ? "가입이 승인되지 않았습니다" : "운영진 승인 대기 중입니다") + '</h2>' +
+      '<p class="sub">' + (rejected
+        ? "운영진이 이 가입을 승인하지 않았습니다. 다시 가입하거나 운영진에게 문의해 주세요."
+        : "운영진이 가입을 확인하면 바로 클럽 기능을 쓸 수 있습니다. 보통 하루 안에 처리됩니다.") + '</p>' +
+      '<div class="apv-who">' +
+        '<div><span>이름</span><b>' + esc(name) + '</b></div>' +
+        '<div><span>아이디</span><b>' + (idTxt || "-") + '</b></div>' +
+        '<div><span>상태</span><b class="' + (rejected ? "bad" : "wait") + '">' + (rejected ? "거절됨" : "승인 대기") + '</b></div>' +
+      '</div>' +
+      '<p class="hint" style="text-align:left">' + (rejected
+        ? "거절이 잘못되었다고 생각되면 운영진에게 알려 주세요."
+        : "승인되면 이 화면이 자동으로 넘어갑니다. 아래 버튼으로 바로 확인할 수도 있어요.") + '</p>' +
+      '<button class="primary" type="button" id="apvRefresh" style="width:100%" onclick="approvalRefresh(false)">승인 상태 확인</button>' +
+      '<button class="ghost" type="button" style="width:100%;margin-top:8px" onclick="logout()">로그아웃</button>' +
+    '</div>';
+  approvalPollStart();
+}
+/* 가입 직후 운영진에게 승인 요청 푸시(가입은 이미 끝났으므로 실패해도 조용히 넘어간다) */
+async function notifyAdminsSignup(){
+  if(!S.session || !S.session.access_token) return;
+  try {
+    await fetch(SUPABASE_URL + HR_PUSH_FN, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token },
+      body: JSON.stringify({ kind: "signup_request" })
+    });
+  } catch(e){}
+}
 function profileOf(p){
-  if(!p || !p.role) return { id: "", username: "", role: "member", member_name: "", avatar_url: "", birthday: "" };
-  return { id: p.id || "", username: p.username || "", role: p.role, member_name: p.member_name || "", avatar_url: p.avatar_url || "", birthday: p.birthday || "" };
+  if(!p || !p.role) return { id: "", username: "", role: "member", member_name: "", avatar_url: "", birthday: "", approval_status: "approved" };
+  return { id: p.id || "", username: p.username || "", role: p.role, member_name: p.member_name || "", avatar_url: p.avatar_url || "", birthday: p.birthday || "", approval_status: p.approval_status || "approved" };
 }
 
 async function logout(){
@@ -3085,6 +3207,7 @@ function realRole(){ return S.profile ? S.profile.role : "guest"; }
 function role(){ const r = realRole(); return (r === "admin" && S.viewAs === "member") ? "member" : r; }
 function renderHeader(){
   const r = role();
+  const gated = !!S.session && !isApproved();
   const label = S.session ? ((S.profile && (S.profile.member_name || S.profile.username)) || "내 계정") : "로그인";
   $("userLabel").textContent = label;
   const ava = S.session ? myAvatarUrl() : "";
@@ -3099,9 +3222,9 @@ function renderHeader(){
   try { $("userBtn").setAttribute("aria-label", S.session ? (label + " 계정") : "로그인"); } catch(e){}
   $("userBtn").classList.toggle("primary", !S.session);
   const bell = $("bellBtn");
-  if(bell) bell.style.display = S.session ? "" : "none";
+  if(bell) bell.style.display = (S.session && !gated) ? "" : "none";
   if(!S.session) hrPaintBadge(0);
-  $("brandSub").textContent = r === "admin" ? "운영진 모드" : (r === "member" ? "회원 모드" : "우리 클럽 통합 관리");
+  $("brandSub").textContent = gated ? "운영진 승인 대기" : (r === "admin" ? "운영진 모드" : (r === "member" ? "회원 모드" : "우리 클럽 통합 관리"));
   const mb = $("modeBtn");
   if(mb){
     const isRealAdmin = realRole() === "admin";
@@ -3129,12 +3252,19 @@ function toggleViewMode(){
         S.viewAs === "member" ? "일반 회원이 보는 화면입니다" : "운영진 화면입니다");
 }
 function renderNav(){
+  /* v42 — 승인 대기/거절 계정에는 클럽 탭을 그리지 않는다 */
+  if(S.session && !isApproved()){ $("nav").innerHTML = ""; syncHeaderHeight(); return; }
   const list = NAV[role()] || NAV.guest;
   $("nav").innerHTML = list.map((n, i) => {
     let dot = "";
     if(n.k === "admin-suggest" && S.data.adminSuggest && S.data.adminSuggest.items){
       const c = S.data.adminSuggest.items.filter(i => i.status === "received").length;
       if(c) dot = '<span class="dot">' + c + '</span>';
+    }
+    /* v42 — 클럽원 탭: 승인 대기 계정 수 배지 */
+    if(n.k === "members" && Array.isArray(S.data.accounts)){
+      const pc = S.data.accounts.filter(a => a && a.approval_status === "pending").length;
+      if(pc) dot = '<span class="dot wait">' + pc + '</span>';
     }
     /* HighRoll은 회원 모드의 메인 탭 — 핑크 포인트를 유지한다 */
     const cls = (n.k === "highroll" ? "hr" + (i < list.length - 1 ? " lead" : "") + " " : "") + (S.view === n.k ? "on" : "");
@@ -3159,23 +3289,25 @@ function syncHeaderHeight(){
   if(px > 0) document.documentElement.style.setProperty("--hdr", px + "px");
 }
 
-/* ── 푸시 알림 딥링크: ?tab=admin · #admin · #admin-suggest → 운영진 '건의함 관리' ── */
+/* ── 푸시 알림 딥링크: ?tab=admin · #admin · #admin-suggest → 운영진 '건의함 관리' / ?tab=members → '클럽원' ── */
 function adminDeepLink(){
   let tab = "";
   try { tab = (new URLSearchParams(location.search).get("tab") || "").toLowerCase(); } catch(e){}
   const h = (location.hash || "").replace("#", "").toLowerCase();
-  if(tab === "admin" || h === "admin" || h === "admin-suggest") return true;
-  return false;
+  if(tab === "admin" || h === "admin" || h === "admin-suggest") return "admin-suggest";
+  if(tab === "members" || h === "members") return "members";
+  return "";
 }
 /* 운영진 로그인 상태에서만 이동한다(일반 회원·비로그인은 그대로). 옮겼으면 true */
 function applyAdminDeepLink(){
-  if(!adminDeepLink() || realRole() !== "admin") return false;
+  const target = adminDeepLink();
+  if(!target || realRole() !== "admin") return false;
   if(S.viewAs !== "admin"){
     S.viewAs = "admin";
     try { sessionStorage.removeItem("higher.viewAs"); } catch(e){}
     renderHeader();
   }
-  go("admin-suggest");
+  go(target);
   return true;
 }
 
@@ -3189,6 +3321,27 @@ function defaultView(){
 let sugKeepTab = false;
 function go(view, opt){
   const fromPop = !!(opt && opt.fromPop);
+  /* v42 — 승인 대기/거절 계정은 어느 탭으로도 들어가지 못하고 승인 안내 화면만 본다 */
+  if(view !== "approval" && S.session && !isApproved()){
+    stopPolling(); mySugPollStop();
+    try { hrAutoStop(); } catch(e){}
+    closeModal();
+    S.view = "approval";
+    try { history.replaceState(history.state, "", "#approval"); } catch(e){}
+    renderHeader();
+    if(S.profile) approvalGate();
+    return;
+  }
+  if(view === "approval"){
+    stopPolling(); mySugPollStop();
+    try { hrAutoStop(); } catch(e){}
+    closeModal();
+    S.view = "approval";
+    try { history.replaceState(history.state, "", "#approval"); } catch(e){}
+    renderNav();
+    if(S.profile) approvalGate();
+    return;
+  }
   if(hrSheetOpen()) hrCloseComments();   // v39 — 다른 탭으로 가면 열린 댓글 시트는 닫는다
   const list = (NAV[role()] || NAV.guest).map(n => n.k);
   if(view !== "suggest" && list.indexOf(view) < 0) view = defaultView();
@@ -3689,7 +3842,7 @@ function vLogin(){
     '<div class="card login-card">' +
       '<div class="full-logo"><img src="./logo.png" alt="HIGHER BOWLING CLUB"></div>' +
       '<h2>HIGHER 볼링클럽</h2>' +
-      '<p class="sub">' + (signup ? "가입 후 회원 명단과 HighRoll을 쓸 수 있습니다." : "아이디와 비밀번호로 로그인해 주세요.") + '</p>' +
+      '<p class="sub">' + (signup ? "가입 신청 후 운영진 승인을 거쳐 클럽 기능을 쓸 수 있습니다." : "아이디와 비밀번호로 로그인해 주세요.") + '</p>' +
       (signup
         ? '<div class="seg2">' +
             '<button type="button" id="suB1" class="' + (mode === "existing" ? "on" : "") + '" onclick="setSignupMode(\'existing\')">① 기존 회원이에요</button>' +
@@ -3707,7 +3860,7 @@ function vLogin(){
         : '처음이신가요? <button class="linkbtn" onclick="S.loginMode=\'signup\';go(\'login\')">회원가입</button>') + '</div>' +
       (signup ? '' : '<div class="login-help"><button type="button" class="linkbtn" onclick="rcFindIdOpen()">아이디 찾기</button><span aria-hidden="true">·</span><button type="button" class="linkbtn" onclick="rcResetPwOpen()">비밀번호 재설정</button></div>') +
       '<div class="note" style="text-align:left"><span>ℹ️</span><div>' + (signup
-        ? '가입하면 기본 <b>일반 회원</b>입니다. 아이디는 영문 소문자·숫자 3~20자(예: <span class="kbd">higher1234</span>)이며, 직접 입력한 아이디로 로그인합니다.'
+        ? '가입 신청하면 <b>운영진 승인</b> 뒤에 클럽 기능을 쓸 수 있습니다. 아이디는 영문 소문자·숫자 3~20자(예: <span class="kbd">higher1234</span>)이며, 직접 입력한 아이디로 로그인합니다.'
         : '가입하면 기본 <b>일반 회원</b>입니다. 운영진은 <b>회원관리 → 계정 역할</b>에서 운영진으로 바꿀 수 있습니다.') + '</div></div>' +
     '</div>';
   // 명단은 가입 화면을 열 때 한 번만 불러온다(비로그인으로 이름·직책만)
@@ -4422,6 +4575,46 @@ function mtAttendLabel(a){
 }
 function toggleMissOnly(){ S.data.missOnly = !S.data.missOnly; renderMembers(); }
 
+/* ── v42 · 승인 대기 신입 ── */
+function pendingAccounts(){ return (S.data.accounts || []).filter(a => a && a.approval_status === "pending"); }
+function pendingBlockHTML(){
+  const list = pendingAccounts();
+  if(!list.length) return "";
+  return '<div class="apv-block">' +
+    '<div class="apv-hd"><b>승인 대기</b><span class="apv-cnt">' + list.length + '</span></div>' +
+    '<p class="sub" style="margin:0 0 6px;font-size:11.5px">새로 가입한 신입입니다. 승인하면 바로 클럽 기능을 쓸 수 있습니다.</p>' +
+    list.map(a =>
+      '<div class="apv-row"><div class="who"><b>' + esc(a.member_name || a.username) + '</b>' +
+        '<span>@' + esc(a.username) + (a.member_name ? ' · ' : '') + (a.created_at ? ago(a.created_at) + ' 가입' : '') + '</span></div>' +
+        '<div class="apv-acts">' +
+          '<button class="ok" type="button" onclick="setApproval(\'' + a.id + '\',\'approved\')">승인</button>' +
+          '<button class="no" type="button" onclick="setApproval(\'' + a.id + '\',\'rejected\')">거절</button>' +
+        '</div>' +
+      '</div>').join("") +
+  '</div>';
+}
+async function setApproval(id, status){
+  const a = (S.data.accounts || []).find(x => x.id === id) || { username: "" };
+  const ok = status === "approved";
+  if(!confirm("@" + a.username + " 계정을 " + (ok ? "승인" : "거절") + "할까요?" +
+      (ok ? " 승인하면 바로 앱을 쓸 수 있습니다." : " 거절하면 그 계정은 승인 안내만 볼 수 있습니다."))) return;
+  const btn = document.querySelector('.apv-acts button[onclick*="' + id + '"]');
+  if(btn){ btn.disabled = true; }
+  try {
+    await rpc("admin_set_approval", { p_user_id: id, p_status: status });
+    const t = (S.data.accounts || []).find(x => x.id === id);
+    if(t) t.approval_status = status;
+    cacheSet("accounts", { items: S.data.accounts || [] });
+    renderMembers();
+    renderNav();
+    toast(ok ? "승인했습니다" : "거절했습니다", "@" + a.username + (ok ? " · 이제 앱을 쓸 수 있습니다" : " · 승인 안내만 보입니다"));
+  } catch(e){
+    const map = { FORBIDDEN: "운영진만 할 수 있습니다.", NOT_FOUND: "이미 삭제된 계정입니다.", ADMIN_NOT_ALLOWED: "운영진 계정은 잠글 수 없습니다.", SELF_CHANGE_NOT_ALLOWED: "본인 계정은 바꿀 수 없습니다." };
+    toast("처리하지 못했습니다", map[e.message] || e.message, "bad");
+    if(btn) btn.disabled = false;
+  }
+}
+
 function renderMembers(){
   const d = S.data.members;
   const ed = S.editingMember;
@@ -4435,6 +4628,7 @@ function renderMembers(){
       '<span class="eyebrow">Admin</span>' +
       '<div class="row spread"><h2 class="sec">회원관리</h2><button class="btn-add" type="button" onclick="editMember(\'new\')">+ 회원 추가</button></div>' +
       '<p class="sub">총 ' + d.total + '명 · 활성 ' + d.active + '명. 시트 <b>회원관리</b>에 바로 반영됩니다.</p>' +
+      pendingBlockHTML() +
       '<button type="button" class="miss-chip' + (S.data.missOnly ? " on" : "") + '" onclick="toggleMissOnly()">' +
         '<b>' + missCount + '</b><span>3개월 미참석' + (S.data.missOnly ? " · 전체 보기" : "만 보기") + '</span></button>' +
       '<p class="hint" style="margin:-4px 0 12px">모임 참석·점수 기록이 없거나 마지막 참석일로부터 90일이 지난 활성 회원입니다. 모임 기록은 이번 버전부터 쌓이므로 아직은 <b>참석 기록 없음</b>이 대부분입니다.</p>' +
@@ -4463,9 +4657,17 @@ function renderMembers(){
       '<div class="row" style="margin:-4px 0 10px"><button class="ghost sm" type="button" onclick="adminBdayBulk()">🎂 명단 생년월일로 생일 채우기</button></div>' +
       (function(){
         const isSelf = a => !!(S.profile && a.username === S.profile.username);
+        const apvTag = a => a.approval_status === "pending" ? '<span class="tag off" style="color:#b54708;border-color:#f7d2ae;background:#fff8f2">승인 대기</span>'
+          : a.approval_status === "rejected" ? '<span class="tag off" style="color:#b42318;border-color:#f3c3bd;background:#fff5f5">거절</span>' : '';
+        const apvBtn = a => a.approval_status === "rejected"
+          ? '<button class="ghost sm" onclick="setApproval(\'' + a.id + '\',\'pending\')">대기로</button>'
+          : a.approval_status === "pending"
+          ? '<button class="ghost sm" onclick="setApproval(\'' + a.id + '\',\'approved\')">승인</button>'
+          : '';
         const btns = a => isSelf(a)
           ? '<span class="tag off">본인 계정</span>'
           : '<div class="acc-btns">' +
+              apvBtn(a) +
               '<button class="ghost sm" onclick="toggleRole(\'' + a.id + '\',\'' + a.role + '\')">' + (a.role === "admin" ? "일반 회원으로" : "운영진으로") + '</button>' +
               '<button class="ghost sm" onclick="adminPwReset(\'' + a.id + '\',\'' + esc(a.username) + '\')">비밀번호 초기화</button>' +
               '<button class="ghost sm danger" onclick="deleteAccount(\'' + a.id + '\',\'' + esc(a.username) + '\')">탈퇴</button>' +
@@ -4473,23 +4675,25 @@ function renderMembers(){
         if(!S.data.accounts.length) return '<div class="empty">가입한 계정이 없습니다.</div>';
         if(isNarrow()) return '<div class="mcards">' + S.data.accounts.map(a =>
           '<div class="mcard">' +
-            '<div class="mc-top"><b>' + esc(a.username) + '</b>' + (a.member_name ? '<span class="tag">' + esc(a.member_name) + '</span>' : '<span class="tag off">명단 미연결</span>') + '<span class="badge-role ' + a.role + '">' + (a.role === "admin" ? "운영진" : "일반 회원") + '</span></div>' +
+            '<div class="mc-top"><b>' + esc(a.username) + '</b>' + (a.member_name ? '<span class="tag">' + esc(a.member_name) + '</span>' : '<span class="tag off">명단 미연결</span>') + '<span class="badge-role ' + a.role + '">' + (a.role === "admin" ? "운영진" : "일반 회원") + '</span>' + apvTag(a) + '</div>' +
             '<div class="mc-sub">최근 로그인 ' + (a.last_sign_in_at ? ago(a.last_sign_in_at) : "-") +
               ' · 생일 ' + (a.birthday ? esc(bdayLabel(a.birthday)) : "미입력") +
               ' <button type="button" class="linkbtn" style="font-size:11.5px" onclick="adminBdayEdit(\'' + a.id + '\',\'' + esc(a.member_name || a.username) + '\')">' + (a.birthday ? "변경" : "입력") + '</button></div>' +
             '<div class="mc-foot"><span></span>' + btns(a) + '</div>' +
           '</div>').join("") + '</div>';
-        return '<div class="table-wrap"><table><thead><tr><th>아이디</th><th>역할</th><th>생일</th><th>최근 로그인</th><th></th></tr></thead><tbody>' +
+        return '<div class="table-wrap"><table><thead><tr><th>아이디</th><th>역할</th><th>생일</th><th>가입 승인</th><th>최근 로그인</th><th></th></tr></thead><tbody>' +
           S.data.accounts.map(a =>
             '<tr><td><b>' + esc(a.username) + '</b>' + (a.member_name ? ' <span class="tag">' + esc(a.member_name) + '</span>' : ' <span class="tag off">미연결</span>') + '</td>' +
             '<td><span class="badge-role ' + a.role + '">' + (a.role === "admin" ? "운영진" : "일반 회원") + '</span></td>' +
             '<td>' + (a.birthday ? esc(bdayLabel(a.birthday)) : '<span class="tag off">미입력</span>') +
               ' <button type="button" class="linkbtn" style="font-size:11.5px" onclick="adminBdayEdit(\'' + a.id + '\',\'' + esc(a.member_name || a.username) + '\')">' + (a.birthday ? "변경" : "입력") + '</button></td>' +
+            '<td>' + (a.approval_status === "pending" ? '<span class="tag off" style="color:#b54708">승인 대기</span>' : a.approval_status === "rejected" ? '<span class="tag off" style="color:#b42318">거절</span>' : '') + '</td>' +
             '<td>' + (a.last_sign_in_at ? ago(a.last_sign_in_at) : "-") + '</td>' +
             '<td>' + btns(a) + '</td></tr>'
           ).join("") + '</tbody></table></div>';
       })() +
     '</div>';
+  renderNav();
 }
 function memberForm(ed){
   const m = ed === "new" ? { row: 0, name: "", position: "회원", gender: "남", birth: "", phone: "", joined: todayISO(), active: true, note: "" } : ed;
@@ -7919,6 +8123,7 @@ function appResume(force){
 }
 async function appRefreshView(){
   if(resumeBusy || !S.session || !S.profile) return;
+  if(!isApproved()){ approvalRefresh(true); return; }   // v42 — 승인 대기 중에는 승인 상태만 확인
   const v = S.view;
   if(!v || v === "suggest" || v === "login"){ if(v === "suggest" && S.data.sgTab === "mine") loadMySug(true); hrRefreshUnread(); return; }
   resumeBusy = true;
@@ -10754,7 +10959,7 @@ function rcRender(){
   const myBest = myGames ? Math.max.apply(null, mine.map(s => Number(s.score) || 0)) : 0;
 
   const open = S.data.rcOpen || {};
-  const expand = !!S.data.rcList;
+  const tab = S.data.rcTab === "meet" ? "meet" : "rank";
   const summary =
     '<section class="t-sum">' +
       '<div class="t-sum-hd"><b>내 기록</b><span>' + (st.all ? '통산' : st.year + '년') + ' · ' + (st.kind === 'flash' ? '벙개' : st.kind === 'regular' ? '정기전·정기벙' : '전체') + '</span></div>' +
@@ -10768,15 +10973,16 @@ function rcRender(){
   const cards = list.length
     ? list.map(m => rcCardHTML(m, open[m.id])).join("")
     : '<div class="t-empty" style="padding-top:max(6vh,36px)"><div class="ic">' + t710(50) + '</div><b>해당하는 기록이 없습니다</b><p>다른 탭에서 확인해보세요!</p></div>';
-  const more =
-    '<div class="rc-more">' +
-      '<button type="button" class="rc-morebtn' + (expand ? " on" : "") + '" aria-expanded="' + expand + '" onclick="rcToggleList()">' +
-        '<span>모임별 기록 <b>' + list.length + '</b></span>' + T_I_CHEV + '</button>' +
-      (expand ? '<div class="rc-morebody">' + summary + cards + '</div>' : '') +
+  /* v42 — 사용자 요청: 상단에서 [클럽 순위] / [모임별 기록] 으로 분리(모임별 기록이 하단으로 밀리지 않게) */
+  const subtabs =
+    '<div class="rc-subtabs" role="tablist">' +
+      '<button type="button" role="tab" aria-selected="' + (tab === "rank") + '" class="' + (tab === "rank" ? "on" : "") + '" onclick="rcSetTab(\'rank\')">클럽 순위</button>' +
+      '<button type="button" role="tab" aria-selected="' + (tab === "meet") + '" class="' + (tab === "meet" ? "on" : "") + '" onclick="rcSetTab(\'meet\')">모임별 기록<b>' + list.length + '</b></button>' +
     '</div>';
-
-  setApp('<div class="rc t7">' + rcFilterBar(st) + rcBoardHTML(st) + more + '<div style="height:16px"></div></div>');
+  const body = tab === "rank" ? rcBoardHTML(st) : (summary + cards);
+  setApp('<div class="rc t7">' + subtabs + rcFilterBar(st) + body + '<div style="height:16px"></div></div>');
 }
+function rcSetTab(t){ S.data.rcTab = (t === "meet") ? "meet" : "rank"; rcRender(); }
 function rcSetSort(k){ S.data.rcSort = k; rcRender(); }
 function rcSetMode(all){ S.data.rcMode = all ? "all" : "year"; rcRender(); }
 function rcSetYear(y){ S.data.rcYear = String(y); rcRender(); }
@@ -11157,6 +11363,7 @@ async function adminBdayBulkDo(){
       if(!p || !p.role){ clearSession(); go("suggest"); renderHeader(); return; }
       S.profile = profileOf(p);
       renderHeader();
+      if(!isApproved()){ go("approval"); return; }   // v42 — 승인 대기/거절 계정
       loadMemberAvatars().catch(() => {});   // v41.1 — 참석자/순위 사진 미리 받기
       hrStartUnread();
       setTimeout(bdayCheck, 1200);   // 오늘 생일인 회원 축하
@@ -11179,7 +11386,7 @@ async function adminBdayBulkDo(){
         if(!S.session || S.profile) return;
         try {
           const p = await rpc("my_profile", {});
-          if(p && p.role){ S.profile = profileOf(p); renderHeader(); hrStartUnread(); go(defaultView()); }
+          if(p && p.role){ S.profile = profileOf(p); renderHeader(); if(!isApproved()){ go("approval"); return; } hrStartUnread(); go(defaultView()); }
         } catch(e2){}
       }, 6000);
     }

@@ -1,6 +1,33 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: v41.1 (2026-12-03 04:10 KST)**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: v42 (2026-12-03 04:35 KST)**
+
+## v42에 들어간 변경 (2026-12-03 04:35 KST) — 신입 회원가입 운영진 승인제 · 승인 요청 푸시 · 기록 탭 서브탭
+
+사용자 요청: ① 신입이 회원가입하면 운영진이 승인해야 정상 회원이 되게 ② 가입 시 운영진에게 승인 요청 푸시 ③ 기록 탭을 `클럽 순위` / `모임별 기록` 으로 분리.
+
+1. **DB `db/schema_v15_approval.sql`** — `profiles.approval_status`(`pending`/`approved`/`rejected`, 기본값 `pending`, CHECK), `approval_decided_at`, `approval_decided_by`, `approval_notified_at` 추가. **기존 계정 3개(admin·wnsgod7079·lwh7079)는 전부 `approved` 로 백필**. `handle_new_user()` 는 새 계정을 `pending` 으로 만든다. `public.is_approved()` · `public.assert_approved()` 도우미 추가.
+2. **운영진 RPC** — `admin_pending_accounts()`(대기 목록·count), `admin_set_approval(uuid, text)`(승인/거절/대기 되돌리기, 본인·운영진 계정은 잠글 수 없음), `admin_list_accounts()` 에 `approval_status`·`approval_decided_at` 추가, `admin_set_role()` 은 승인된 계정만, `my_profile()` 은 `approval_status` 포함, `get_taken_member_names()` 는 승인된 계정만.
+3. **RLS** — 클럽 내부 테이블 전부(club_meetings·meeting_rsvps·meeting_scores·club_polls·club_poll_options·club_poll_votes·club_meeting_likes·club_meeting_comments·highroll_posts·highroll_comments·highroll_likes·highroll_stories·highroll_story_likes·highroll_story_views·highroll_notifications)의 SELECT/INSERT/UPDATE/DELETE 정책에 `public.is_approved()` 를 넣어 미승인 계정은 읽기·쓰기 모두 차단(응답은 빈 배열/403).
+4. **SECURITY DEFINER RPC 가드** — 테이블 RLS 를 우회하던 `today_birthdays`·`highroll_unread_count`·`highroll_author_names`·`highroll_story_viewers`·`member_avatars`·`meeting_member_list`·`poll_option_stats`·`poll_voters`·`get_my_suggestions`·`delete_my_suggestion`·`submit_suggestion`(로그인 사용자만)에 `assert_approved()` 추가. 회원 목록·생일·아바타는 승인된 회원만 나오게 필터.
+5. **보안 보강** — `sheet_sync_items/index/push/set_rows/delete` 의 `anon`·`authenticated` 실행 권한 회수(service_role 전용). 이전에는 anon 키로 `sheet_sync_items` 를 부르면 익명 건의 내용이 그대로 읽혔다.
+6. **Apps Script `HIGHER 장부 웹앱 API` v8.0.0** — `auth_()` 가 `approval_status` 를 함께 읽고, 미승인 계정은 캐시하지 않으며, `doPost` 가 `APPROVAL_PENDING` 으로 모든 액션을 막는다(예외: `signup_register_member`). 배포 버전 8, URL 그대로.
+7. **Edge Function `send-highroll-push` v1.6.0** — `kind: "signup_request"` 추가. 가입 직후 계정의 JWT 로 호출하면 `profiles` 가 `pending`·가입 24시간 이내일 때만, `approval_notified_at` 조건부 PATCH 로 **계정당 한 번**, 승인된 운영진(role=admin)의 웹 푸시 + FCM 으로 `HIGHER · 새 회원 승인 요청 / {이름}({아이디}) 님이 회원가입했습니다. 클럽원에서 승인해 주세요.` 를 보낸다(누르면 `?tab=members`).
+8. **화면** — 가입 완료 직후·로그인 직후·앱을 다시 열 때 `my_profile().approval_status` 를 보고, 미승인 계정은 **"운영진 승인 대기 중입니다"**(거절은 "가입이 승인되지 않았습니다") 전용 화면만 보여 준다. 탭은 그리지 않고, 모든 `go()` 이동을 막고, 20초마다 내 상태를 다시 확인해 승인되면 자동으로 앱으로 넘어간다. 가입 화면 문구를 "운영진 승인 후 이용"으로 수정.
+9. **운영진 클럽원** — 상단에 주황 **승인 대기** 카드(인원 배지·이름·아이디·가입 시각, [승인]/[거절]), 하단 `웹앱 계정 역할` 표에 **가입 승인** 열과 승인/대기로 버튼. 클럽원 탭 아이콘에 대기 건수 배지(`dot wait`)를 띄운다(로그인 직후 prefetch 에서도 계산). 푸시 딥링크 `?tab=members` 지원.
+10. **기록 탭 분리** — 상단에 `클럽 순위` / `모임별 기록 N` 서브탭(밑줄형, 역할 tab). `클럽 순위` = 기존 통산/연도/전체·정기전·벙개 필터 + 에버·총핀·게임수·모임 랭킹 카드(하단 접이식 `모임별 기록` 토글 제거). `모임별 기록` = 내 기록 4칸(참여 모임·내 게임·내 평균·내 최고) + 모임별 점수 카드가 바로 상단부터. 연도/구분 필터는 두 탭 공통.
+11. **`sw.js`** — `VERSION` `higher-v42-2026-12-03`.
+
+### 검증 (2026-12-03 04:10~04:45)
+
+- **백엔드 E2E** `work/v42-approval-e2e.py` **44/44 PASS** — pending/rejected 계정의 테이블 SELECT(빈 배열)·INSERT(403), RPC 8종+submit_suggestion 차단, 승인 회원 정상, 익명 건의 유지, 시트 동기화 RPC anon/회원 차단, 승인 RPC 권한(일반 회원 403·본인/운영진 잠금 차단)·승인→즉시 조회 가능·거절→재차단·대기 복귀, 역할 변경 차단, `signup_request` 푸시 가드(중복·승인됨·비로그인·24시간 경과) 확인 후 임시 계정 5명 삭제.
+- **Apps Script E2E** `work/v42-appsscript-e2e.py` **16/16 PASS** — pending/rejected 의 roster·tiers·scores·member_accounting_summary·bootstrap 이 `APPROVAL_PENDING`, `signup_register_member` 는 통과, 승인 회원 roster·승인 운영진 members_full 정상, 일반 회원 members_full FORBIDDEN, 승인 직후 roster 즉시 통과(캐시 없음), 임시 계정 삭제.
+- **UI (390×844, 하니스 `qa/v42qa.html`)** — ① 신규 가입(기존 회원 명단 선택) → 승인 대기 화면(이름·아이디·상태·승인 상태 확인·로그아웃), 탭 없음, `#records` 해시로도 같은 화면 ② 운영진 클럽원 → 승인 대기 1건·배지 → [승인] → 대기 카드·배지 사라지고 계정 표에 승인 반영, 승인된 계정으로 다시 로그인하면 홈부터 정상 이용 ③ 다른 계정 [거절] → 그 계정 로그인 시 "가입이 승인되지 않았습니다" 화면 ④ 기록 탭 `클럽 순위`↔`모임별 기록` 전환, 통산/연도/전체 필터, 3게임 231→240 저장 후 카드·요약·순위 즉시 반영. 스크린샷 `browser/v42-pending-gate-390-*.png`, `v42-rejected-gate-390-*.png`.
+- **운영 반영** — `https://higher-club.pages.dev` index md5 `e6b1741d…`(로컬과 동일), `/sw.js` `VERSION` `higher-v42-2026-12-03`. 운영에서 임시 운영진/대기 계정으로 클럽원 배지·승인 대기 카드·승인까지 재확인 후 두 계정 삭제(`profiles 3`).
+- **정리** — QA 계정·모임·점수·참석 전부 삭제, 미리보기 `v42qa` 배포 삭제.
+- **주의(이번 검증 중 있었던 일)** — 백엔드 E2E에서 `signup_request` 를 실제 호출해 **운영진 실제 기기 2대로 테스트 푸시가 한 번 발송**됐다(문구: QApen… 가짜 가입). 이후 검증은 발송 경로를 호출하지 않도록 바꾸고, UI 가입 테스트에서는 `send-highroll-push` fetch 를 스텁으로 막아 추가 발송이 없도록 했다(스텁 호출 1회·실발송 0).
+- **남은 것** — 이미 등록된 계정의 승인 상태를 되돌리는 화면은 운영진 계정 표의 `승인/대기로/거절` 버튼뿐이다(정식 감사 로그는 없음). 운영진이 자기 계정을 잠그는 사고는 RPC 가 막는다.
+
 
 ## v41.1에 들어간 변경 (2026-12-03 04:10 KST) — 기록 탭 랭킹 카드·순위표 CSS·점수 연동·아바타
 
@@ -50,9 +77,9 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v41.1 (Production, 2026-12-03 04:10 KST, 활성 배포 `https://224059cb.higher-club.pages.dev`, index 664,112 bytes md5 `b5201155…`) |
+| 현재 배포 | v42 (Production, 2026-12-03 04:35 KST, index 677,943 bytes md5 `e6b1741d…`) |
 | 배포 확인용 주소 | https://3c4c63ee.higher-club.pages.dev (v40; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v41.1-2026-12-03` |
+| 캐시 버전 | `higher-v42-2026-12-03` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md, privacy.html (10개) |
 | 소스 | `work/higher-suggestion-box-live/` (git `35374b0`), `work/higher-pages-v40.zip` (QA는 `work/higher-pages-v40-qa.zip` + 하니스 `qa/v40qa.html`) |
 | 검증 | 배포본 `/` 가 로컬과 같은 바이트(index md5 `dd62cbbf…`), `t710`·`t-quick`·`tOnBack` 존재, `/sw.js` `VERSION` `higher-v40-2026-12-03` (md5 `777b4c39…` 로컬과 동일), 활성 배포 `3c4c63ee` |
