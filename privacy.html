@@ -40,15 +40,27 @@
   li{margin:0 0 5px}
   .lead{font-size:14px;color:#1f2937}
   table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px}
-  th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}
+  th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top;word-break:keep-all}
   th{background:#f8fafc;color:var(--navy);font-weight:800;white-space:nowrap}
   .note{background:#fff8ea;border:1px solid #f3dcb3;border-radius:12px;padding:12px 14px;font-size:13px;color:#6b4b0f}
   .note b{color:#8a5a05}
+  .note.blue{background:#eef4ff;border-color:#c9d9f7;color:#26417a}
+  .note.blue b{color:#173a7a}
   a{color:#1d4ed8}
   footer.foot{padding:6px 0 28px;text-align:center;color:#98a2b3;font-size:11.5px}
   footer.foot a{color:#98a2b3}
   .back{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-weight:700;color:#ffd9a0;text-decoration:none;border:1px solid rgba(240,160,32,.5);background:rgba(240,160,32,.14);border-radius:10px;padding:7px 11px}
-  @media(max-width:420px){ table,thead,tbody,tr,th,td{display:block;width:100%} th{border-bottom:0} tr{margin:0 0 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden} td{border:0;border-top:1px solid var(--line)} }
+  .who{font-weight:800;color:var(--navy)}
+  @media(max-width:560px){
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tr{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+    td{border:0;border-top:1px solid var(--line);padding:9px 11px;background:#fff}
+    td:first-child{border-top:0;background:#f8fafc;font-weight:800;color:var(--navy);font-size:13.5px}
+    td[data-label]::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:800;letter-spacing:.2px;color:var(--muted);margin:0 0 2px}
+    h3{font-size:15px}
+    p,li{font-size:13.5px}
+  }
 </style>
 </head>
 <body>
@@ -62,7 +74,7 @@
       </span>
     </div>
     <h2>개인정보처리방침</h2>
-    <p class="meta">시행일 2026년 12월 2일 · 버전 1.0</p>
+    <p class="meta">시행일 2026년 12월 3일 · 버전 2.0 (앱 v42 기준)</p>
     <a class="back" href="./">← 앱으로 돌아가기</a>
   </div>
 </header>
@@ -70,6 +82,10 @@
 <main class="wrap">
   <section class="card">
     <p class="lead">HIGHER 볼링클럽(이하 “동호회”)은 회원을 위한 웹앱과 안드로이드 앱(이하 “서비스”)을 운영하면서 아래와 같이 개인정보를 수집·이용합니다. 서비스는 동호회 회원의 활동 지원을 목적으로 하며, 광고·마케팅 목적의 개인정보 판매나 제3자 제공을 하지 않습니다.</p>
+    <div class="note blue" style="margin-top:12px">
+      <b>이번 개정(2026. 12. 3.)에 반영한 내용</b><br>
+      모임·참석(참불)·레인배치·게임 점수 기록, 사진 투표, HighRoll 24시간 스토리와 조회 기록, 생일, 신입 회원의 운영진 승인 절차, 아이디 찾기·비밀번호 재설정, 안드로이드 앱 푸시(FCM)까지 현재 서비스(v42)에서 실제로 수집하는 항목과 이용 목적을 빠짐없이 담았습니다.
+    </div>
   </section>
 
   <section class="card">
@@ -78,97 +94,144 @@
       <thead><tr><th>구분</th><th>항목</th><th>이용 목적</th><th>보관 기간</th></tr></thead>
       <tbody>
         <tr>
-          <td>로그인 계정</td>
-          <td>아이디, 비밀번호(암호화 저장), 회원 이름, 권한(회원·운영진), 프로필 사진(선택)</td>
-          <td>본인 확인, 회원 전용 화면 제공, 운영진 기능 권한 구분</td>
-          <td>회원 탈퇴 또는 계정 삭제 시까지</td>
+          <td>계정·프로필</td>
+          <td data-label="항목">아이디(로그인 식별자), 비밀번호(암호화 저장), 회원 이름, 권한(회원·운영진), 프로필 사진(선택), 생년월일(선택), 휴대전화번호(선택), 가입일시, 최근 로그인 시각</td>
+          <td data-label="이용 목적">본인 확인·로그인, 회원 전용 화면 제공, 권한 구분, 생일 축하, 아이디·비밀번호 찾기 본인 확인, 운영진의 회원 연락</td>
+          <td data-label="보관 기간">회원 탈퇴(계정 삭제) 시까지</td>
+        </tr>
+        <tr>
+          <td>가입 승인</td>
+          <td data-label="항목">가입 승인 상태(대기·승인·거절), 승인·거절 처리 시각, 처리한 운영진, 승인 요청 알림 발송 시각</td>
+          <td data-label="이용 목적">신입 회원의 운영진 승인 심사, 승인 요청 알림과 결과 안내, 승인 전 클럽 자료 접근 차단</td>
+          <td data-label="보관 기간">회원 탈퇴(계정 삭제) 시까지</td>
+        </tr>
+        <tr>
+          <td>모임·참석</td>
+          <td data-label="항목">모임 이름·일시·장소·회비·정원·안내(운영진 작성), 참석/불참 응답과 응답 시각, 참석자 표시 이름, 모임 좋아요·댓글(내용·사진), 레인배치(참석자 이름·기준 에버), 팀·핸디 등 게임 설정</td>
+          <td data-label="이용 목적">모임 등록·안내, 참석 여부 확인과 참불 요청 알림, 레인 배치·게임 진행</td>
+          <td data-label="보관 기간">모임 삭제 또는 회원 탈퇴 시까지</td>
+        </tr>
+        <tr>
+          <td>게임 점수·기록</td>
+          <td data-label="항목">모임별 게임 번호와 점수, 표시 이름, 입력·수정 시각</td>
+          <td data-label="이용 목적">개인·모임 기록, 평균·에버·총핀·순위와 클럽 랭킹 제공</td>
+          <td data-label="보관 기간">회원 탈퇴 또는 운영진이 기록을 삭제할 때까지</td>
+        </tr>
+        <tr>
+          <td>투표</td>
+          <td data-label="항목">투표 제목·설명·항목 사진, 내가 고른 항목, 투표 시각, (익명이 아닌 투표의) 표시 이름</td>
+          <td data-label="이용 목적">모임·안건 투표 진행, 중복 투표 방지, 득표수·투표자 집계</td>
+          <td data-label="보관 기간">투표 삭제 시까지</td>
+        </tr>
+        <tr>
+          <td>HighRoll</td>
+          <td data-label="항목">게시글 글·사진(최대 10장), 댓글, 좋아요, 24시간 스토리(사진·캡션), 스토리를 본 사람과 본 시각, 스토리 좋아요, @태그 알림 기록</td>
+          <td data-label="이용 목적">클럽 게시판·스토리 제공, 좋아요·댓글·조회자 확인, @태그·댓글 알림</td>
+          <td data-label="보관 기간">게시물·댓글 삭제, 스토리 만료(24시간) 또는 회원 탈퇴 시까지</td>
         </tr>
         <tr>
           <td>익명 건의</td>
-          <td>건의 내용, 분류, 접수·처리 시각, 조회 코드, 운영진 의견</td>
-          <td>건의 접수·처리·회신</td>
-          <td>건의 삭제 또는 동호회 운영 종료 시까지</td>
-        </tr>
-        <tr>
-          <td>HighRoll 활동</td>
-          <td>게시글·댓글 내용, 회원이 올린 사진, 좋아요·스토리 기록, @태그 알림 기록</td>
-          <td>동호회 게시판·알림 기능 제공</td>
-          <td>게시물 삭제 또는 회원 탈퇴 시까지</td>
+          <td data-label="항목">건의 내용, 분류, 접수·처리 시각, 처리 상태, 운영진 의견, 조회 코드</td>
+          <td data-label="이용 목적">건의 접수·처리·회신, 작성자가 조회 코드로 진행 상태 확인</td>
+          <td data-label="보관 기간">건의 삭제 또는 동호회 운영 종료 시까지</td>
         </tr>
         <tr>
           <td>푸시 알림</td>
-          <td>기기 푸시 토큰(FCM 등록 토큰), 기기 이름·앱 버전, 마지막 접속 시각</td>
-          <td>@태그·새 익명 건의 알림 발송</td>
-          <td>알림 끄기·로그아웃·앱 삭제 또는 토큰 만료 시까지</td>
+          <td data-label="항목">웹 푸시 구독 주소와 암호화 키, 안드로이드 FCM 등록 토큰, 기기·브라우저 정보, 알림함 기록(알림 종류·보낸 사람 이름·미리보기·읽음 여부·시각)</td>
+          <td data-label="이용 목적">@태그·댓글·모임·투표·신규 가입 승인 요청 알림 발송, 앱 안 알림함 표시</td>
+          <td data-label="보관 기간">알림 끄기·로그아웃·앱 삭제 또는 토큰 만료 시까지</td>
+        </tr>
+        <tr>
+          <td>계정 찾기</td>
+          <td data-label="항목">이름·휴대전화번호·생년월일 입력값(본인 확인용), 시도 기록(종류·입력한 식별자·시각)</td>
+          <td data-label="이용 목적">아이디 찾기·비밀번호 재설정 본인 확인, 같은 대상의 반복 시도 제한(10분에 5회)</td>
+          <td data-label="보관 기간">확인에 쓴 입력값은 저장하지 않음 · 시도 기록은 통상 2일 이내 정리</td>
         </tr>
         <tr>
           <td>자동 생성 정보</td>
-          <td>접속 기기 정보(브라우저·운영체제), 서비스 이용 중 발생하는 오류 기록</td>
-          <td>화면 호환성 확보, 장애 대응</td>
-          <td>목적 달성 시까지(최대 3개월)</td>
+          <td data-label="항목">접속 기기·브라우저 정보, 서비스 이용 중 발생하는 오류 기록과 서버 접속 기록</td>
+          <td data-label="이용 목적">화면 호환성 확보, 장애 대응, 보안 유지</td>
+          <td data-label="보관 기간">목적 달성 시까지(최대 3개월)</td>
         </tr>
       </tbody>
     </table>
-    <div class="note"><b>익명 건의는 작성자 정보를 저장하지 않습니다.</b> 건의를 보낼 때 로그인 정보·이름·연락처를 함께 보내지 않으며, 서버에도 건의 내용과 조회 코드만 남습니다. 작성자는 본인이 받은 조회 코드로만 자신의 건의 진행 상태를 확인할 수 있습니다.</div>
+    <p style="margin-top:10px"><b>수집 방법</b> — 회원가입·프로필 입력, 서비스 이용 중 자동 생성, 운영진의 회원 명단(구글 시트) 관리, 계정 찾기 입력.</p>
+    <div class="note"><b>익명 건의는 작성자 정보를 저장하지 않습니다.</b> 건의를 보낼 때 로그인 정보·이름·연락처를 함께 보내지 않으며, 서버에는 건의 내용과 조회 코드만 남습니다. 작성자는 본인이 받은 조회 코드로만 자신의 건의 진행 상태를 확인할 수 있습니다. 새 건의 알림은 운영진에게 푸시와 텔레그램으로 전달되므로, 알림을 받은 운영진은 건의 내용을 볼 수 있습니다.</div>
   </section>
 
   <section class="card">
-    <h3>2. 개인정보의 보관 및 파기</h3>
+    <h3>2. 개인정보가 보이는 범위</h3>
+    <ul>
+      <li><span class="who">승인된 클럽 회원</span> — HighRoll 게시글·사진·댓글, 모임 정보와 참석자 명단, 레인배치·게임 점수·순위·에버, 투표 항목과 득표수, 회원 명단의 이름·직책, 오늘 생일인 회원의 이름.</li>
+      <li><span class="who">운영진만</span> — 회원 명단의 생년월일·연락처·회비·참석 통계, 가입 승인 정보(대기·거절·처리자), 건의 원문과 운영진 의견, 계정 관리 정보(아이디·최근 로그인·권한).</li>
+      <li><span class="who">본인만</span> — 생일의 연도(본인과 운영진만 확인, 다른 회원에게는 이름만 표시), 내가 쓴 익명 건의와 운영진 의견(조회 코드), 익명 투표에서 내가 고른 항목(다른 회원에게는 누가 골랐는지 표시하지 않음).</li>
+      <li><span class="who">보이지 않는 것</span> — 비밀번호는 암호화되어 저장되며 운영진도 원문을 볼 수 없습니다.</li>
+    </ul>
+    <p>프로필 사진과 HighRoll·투표 사진은 주소(URL)를 아는 사람이 열람할 수 있는 저장소에 올라갑니다. 앱 화면에서는 승인된 회원에게만 보이지만, 주소를 아는 사람은 열 수 있으니 공개되면 곤란한 사진은 올리지 마세요.</p>
+  </section>
+
+  <section class="card">
+    <h3>3. 개인정보의 보관 및 파기</h3>
     <ul>
       <li>보관 기간이 끝나거나 목적이 달성되면 지체 없이 파기합니다. 전자적 파일은 복구할 수 없는 방법으로 삭제합니다.</li>
-      <li>회원이 앱에서 <b>계정 탈퇴</b>를 하면 계정 정보와 로그인 수단이 삭제되며, 동호회 회원 명단에서도 함께 삭제됩니다(운영진이 회원을 삭제하는 경우에도 동일).</li>
-      <li>회원이 올린 글·사진·건의는 본인 또는 운영진이 삭제할 수 있고, 삭제하면 저장소에서도 함께 지워집니다.</li>
+      <li><b>회원 탈퇴</b> — 앱에 회원이 직접 탈퇴하는 화면은 없으며, 본인이 운영진에게 요청하면 운영진이 계정을 삭제합니다. 삭제하면 프로필(아이디·이름·생일·연락처·사진), 참석·레인배치·점수·투표·좋아요·댓글·스토리·알림 기록과 회원관리 명단의 해당 회원 정보가 함께 삭제되며 복구할 수 없습니다. 운영진이 회원을 삭제하는 경우에도 같습니다.</li>
+      <li><b>가입 거절</b> — 가입이 거절된 계정은 승인되지 않은 상태로 남고 클럽 자료에 접근할 수 없습니다. 본인이 원하거나 운영진이 판단하면 계정과 가입 정보를 삭제합니다.</li>
+      <li>회원이 올린 글·사진·댓글·건의는 본인 또는 운영진이 삭제할 수 있고, 삭제하면 저장소에서도 함께 지워집니다(스토리는 24시간 뒤 자동 만료).</li>
       <li>푸시 알림을 끄거나 로그아웃하면 그 기기의 푸시 토큰이 서버에서 삭제되어 더 이상 알림이 가지 않습니다. 앱을 삭제한 기기의 토큰은 발송 실패(만료) 확인 시 자동으로 정리됩니다.</li>
       <li>관계 법령에 따라 보존이 필요한 경우에는 해당 기간 동안 분리 보관합니다.</li>
     </ul>
   </section>
 
   <section class="card">
-    <h3>3. 개인정보 처리의 위탁 및 국외 이전</h3>
-    <p>서비스 운영을 위해 아래 서비스를 이용하며, 각 사업자의 보안 정책에 따라 데이터가 저장·처리됩니다.</p>
+    <h3>4. 개인정보 처리의 위탁 및 국외 이전</h3>
+    <p>서비스 운영을 위해 아래 서비스를 이용하며, 각 사업자의 보안 정책에 따라 데이터가 저장·처리됩니다. 위 사업자는 모두 국외 사업자로, 각 사의 데이터센터가 있는 국가(주로 미국)에서 정보가 저장·처리됩니다.</p>
     <table>
       <thead><tr><th>수탁자</th><th>이용 목적</th><th>이전되는 정보</th></tr></thead>
       <tbody>
-        <tr><td>Supabase, Inc.</td><td>데이터베이스·로그인·사진 저장</td><td>계정 정보, 게시물·사진, 건의 내용, 푸시 토큰</td></tr>
-        <tr><td>Cloudflare, Inc. (Cloudflare Pages)</td><td>웹앱 화면 제공(호스팅)</td><td>접속 기록(서버 로그)</td></tr>
-        <tr><td>Google LLC (Firebase Cloud Messaging)</td><td>안드로이드 앱 푸시 알림 발송</td><td>기기 푸시 토큰, 알림 제목·본문</td></tr>
-        <tr><td>Google LLC (Google Apps Script·Google Sheets)</td><td>동호회 장부·회원 명단 동기화</td><td>회원 이름, 연락처, 회비·점수 기록</td></tr>
+        <tr><td>Supabase, Inc.</td><td data-label="이용 목적">데이터베이스·로그인·사진 저장</td><td data-label="이전되는 정보">계정·프로필, 모임·참석·레인배치·점수·투표 기록, HighRoll 게시물·사진·스토리, 건의 내용, 푸시 구독 정보</td></tr>
+        <tr><td>Cloudflare, Inc. (Cloudflare Pages)</td><td data-label="이용 목적">웹앱·개인정보처리방침 화면 제공(호스팅)</td><td data-label="이전되는 정보">접속 기록(서버 로그)</td></tr>
+        <tr><td>Google LLC (Firebase Cloud Messaging)</td><td data-label="이용 목적">안드로이드 앱 푸시 알림 발송</td><td data-label="이전되는 정보">기기 푸시 토큰, 알림 제목·본문</td></tr>
+        <tr><td>Google LLC (Google Sheets·Google Apps Script)</td><td data-label="이용 목적">동호회 회원 명단·회비·점수 장부 동기화</td><td data-label="이전되는 정보">회원 이름·성별·생년월일·연락처·가입일, 회비·점수 기록</td></tr>
+        <tr><td>Telegram Messenger Inc. (텔레그램)</td><td data-label="이용 목적">새 익명 건의를 운영진 대화방으로 알림</td><td data-label="이전되는 정보">건의 내용·분류·접수 시각</td></tr>
       </tbody>
     </table>
-    <p>위 사업자는 서비스 제공에 필요한 범위에서만 정보를 처리하며, 동호회는 광고·판매 목적의 제공을 하지 않습니다.</p>
+    <p>위 사업자는 서비스 제공에 필요한 범위에서만 정보를 처리하며, 동호회는 광고·판매 목적의 제공을 하지 않습니다. 회원은 위탁을 거부할 수 있으나, 이 경우 서비스 이용이 어려울 수 있습니다.</p>
   </section>
 
   <section class="card">
-    <h3>4. 회원의 권리</h3>
+    <h3>5. 회원의 권리</h3>
     <ul>
-      <li>언제든지 본인의 개인정보를 조회·수정할 수 있습니다(내 정보 → 프로필 사진 변경 등).</li>
-      <li>계정 탈퇴 또는 개인정보 삭제를 요청할 수 있습니다. 앱의 <b>내 정보 → 탈퇴</b> 또는 아래 문의처로 요청해 주세요.</li>
+      <li>언제든지 본인의 개인정보를 조회·수정할 수 있습니다(내 정보 → 이름·프로필 사진·생일 변경, 운영진에게 연락처·명단 수정 요청).</li>
+      <li>계정 삭제(탈퇴)나 개인정보 삭제를 요청할 수 있습니다. 앱에서 운영진에게 요청하거나 아래 문의처로 알려 주세요.</li>
       <li>푸시 알림은 앱의 🔔 알림함에서 언제든지 끌 수 있고, 폰 설정에서도 차단할 수 있습니다.</li>
-      <li>익명 건의의 경우 작성자 정보를 저장하지 않으므로, 조회 코드를 잃어버리면 해당 건의를 다시 찾을 수 없습니다.</li>
+      <li>익명 건의는 작성자 정보를 저장하지 않으므로, 조회 코드를 잃어버리면 해당 건의를 다시 찾을 수 없습니다. 본인이 조회 코드로 직접 삭제할 수도 있습니다.</li>
+      <li>가입 승인 결과는 앱 화면에서 확인할 수 있으며, 거절된 경우 운영진에게 문의할 수 있습니다.</li>
     </ul>
+    <p>요청을 받으면 확인 후 7일 이내에 처리 결과를 알려 드립니다.</p>
   </section>
 
   <section class="card">
-    <h3>5. 쿠키와 기기 저장소</h3>
-    <p>서비스는 로그인 유지와 화면 설정을 위해 브라우저·앱의 로컬 저장소(localStorage)와 쿠키를 사용합니다. 이 정보는 서비스 제공 목적으로만 쓰이며, 앱 데이터 삭제 또는 로그아웃으로 지울 수 있습니다.</p>
+    <h3>6. 쿠키와 기기 저장소</h3>
+    <p>서비스는 로그인 유지와 화면 설정, 데이터 임시 저장을 위해 브라우저·앱의 로컬 저장소(localStorage)와 쿠키를 사용합니다. 이 정보는 서비스 제공 목적으로만 쓰이며, 로그아웃이나 앱 데이터 삭제로 지울 수 있습니다.</p>
   </section>
 
   <section class="card">
-    <h3>6. 아동의 개인정보</h3>
+    <h3>7. 아동의 개인정보</h3>
     <p>서비스는 동호회 회원을 대상으로 하며, 만 14세 미만 아동의 개인정보를 의도적으로 수집하지 않습니다. 만 14세 미만 아동의 정보가 수집된 사실을 알게 되면 지체 없이 삭제합니다.</p>
   </section>
 
   <section class="card">
-    <h3>7. 안전성 확보 조치</h3>
+    <h3>8. 안전성 확보 조치</h3>
     <ul>
       <li>모든 통신은 HTTPS로 암호화하며, 데이터베이스 접근 권한은 회원별로 분리(행 수준 보안)되어 있습니다.</li>
+      <li>가입은 운영진 승인 후에만 이용할 수 있고, 승인되지 않은 계정은 클럽 자료를 읽거나 쓸 수 없습니다.</li>
       <li>운영진 전용 기능은 권한을 확인한 뒤에만 동작하며, 비밀번호는 원문이 아닌 암호화된 형태로 저장됩니다.</li>
       <li>푸시 발송에 필요한 서버 키는 서버에만 보관하고 앱·웹 화면에는 노출하지 않습니다.</li>
     </ul>
   </section>
 
   <section class="card">
-    <h3>8. 문의처</h3>
+    <h3>9. 문의처</h3>
     <p>개인정보 처리에 관한 문의·열람·삭제 요청은 아래로 연락해 주세요.</p>
     <ul>
       <li>운영: HIGHER 볼링클럽 운영진</li>
@@ -178,9 +241,9 @@
   </section>
 
   <section class="card">
-    <h3>9. 방침의 변경</h3>
+    <h3>10. 방침의 변경</h3>
     <p>이 방침이 바뀌면 시행일과 변경 내용을 이 페이지에 게시합니다. 중요한 변경은 앱 화면을 통해 안내합니다.</p>
-    <p style="margin-bottom:0"><b>공고일 2026년 12월 2일 · 시행일 2026년 12월 2일</b></p>
+    <p style="margin-bottom:0"><b>공고일 2026년 12월 3일 · 시행일 2026년 12월 3일 · 버전 2.0</b></p>
   </section>
 </main>
 
