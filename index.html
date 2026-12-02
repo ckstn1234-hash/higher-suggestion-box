@@ -1638,6 +1638,175 @@
   .pl-vname{font-size:11.5px;font-weight:700;color:#344054;background:#fff;border:1px solid #e7ebf3;border-radius:999px;padding:3px 9px}
   .pl-vnone{font-size:11.5px;color:#98a2b3;font-weight:600}
   .pl-imgview{width:100%;border-radius:14px;display:block;background:#0b1020}
+
+  /* ══════════════════════════════════════════════════════════════
+     v40 · 모임·기록 — 칠텐(7TEN) 화이트 UI
+     · 모임/기록 탭 배경 #F5F6F8, 화이트 상단 서브탭 + 진한 마젠타 밑줄
+     · 칠텐식 하단 플로팅 알약(정모 만들기 #D03052 · 벙개 #52B28A · ↑ 원형)
+     · 정모/벙개 만들기·수정 = 풀스크린 화이트 페이지(밑줄 입력 + 하단 네이비 테두리 버튼)
+     ══════════════════════════════════════════════════════════════ */
+  :root{
+    --t-magenta:#D03052; --t-magenta-d:#B72745; --t-mint:#52B28A; --t-mint-d:#3F9C75;
+    --t-ink:#1A1D21; --t-mut:#8E949C; --t-faint:#AEB4BC; --t-line:#E8E9EB; --t-line2:#F0F1F3;
+    --t-bg:#F5F6F8; --t-navy:#1B3A9B;
+  }
+  body.tab-meetings, body.tab-records{ background:var(--t-bg); }
+  body.t-formopen{ overflow:hidden; }
+  .mt, .rc{ position:relative; }
+
+  /* 상단 서브필터 — 화이트 바 + 하단 진한 마젠타 인디케이터 */
+  .mt .mt-seg, .rc .mt-seg{
+    display:flex; gap:0; background:#fff; border:0; border-bottom:1px solid var(--t-line);
+    border-radius:0; padding:0; margin:0 -16px 14px;
+  }
+  .mt .mt-seg.four{ display:flex; }
+  .mt .mt-seg button, .rc .mt-seg button{
+    flex:1 1 0; min-width:0; border:0; background:none; border-radius:0; box-shadow:none;
+    padding:15px 2px 14px; font-size:14px; font-weight:600; color:#8E949C;
+    letter-spacing:-.02em; position:relative; white-space:nowrap;
+  }
+  .mt .mt-seg button.on, .rc .mt-seg button.on{
+    background:none; color:#1A1D21; font-weight:700; box-shadow:none;
+  }
+  .mt .mt-seg button.on::after, .rc .mt-seg button.on::after{
+    content:""; position:absolute; left:50%; bottom:-1px; transform:translateX(-50%);
+    width:58%; max-width:78px; height:3px; border-radius:2px 2px 0 0; background:var(--t-magenta);
+  }
+  .t-count{font-size:11.5px; font-weight:600; color:#98A0A8; margin:0 2px 10px; letter-spacing:-.01em}
+  .t-count b{color:#4A5058; font-weight:700}
+
+  /* 빈 화면 — 칠텐 710 캘린더 아이콘 */
+  .t-empty{display:flex; flex-direction:column; align-items:center; text-align:center; padding:max(9vh,52px) 14px 0; min-height:calc(100dvh - 290px)}
+  .t-empty .circle{width:138px; height:138px; border-radius:50%; background:#fff; display:grid; place-items:center; margin:0 0 30px}
+  .t-empty .ic{margin:0 0 30px}
+  .t-empty b{font-size:17px; font-weight:700; color:#9AA0A8; letter-spacing:-.03em; line-height:1.4}
+  .t-empty p{font-size:13.5px; line-height:1.7; color:#B0B6BE; margin:9px 0 0; font-weight:500; letter-spacing:-.02em}
+
+  /* 하단 플로팅 알약 */
+  .fabbar{
+    left:50%; right:auto; transform:translateX(-50%);
+    bottom:calc(72px + env(safe-area-inset-bottom,0px));
+    gap:10px; max-width:calc(100% - 20px); z-index:41;
+  }
+  .fabbar .fab{
+    height:48px; padding:0 21px; font-size:15px; font-weight:700; letter-spacing:-.02em;
+    border-radius:999px; white-space:nowrap; box-shadow:0 8px 20px rgba(16,24,40,.16);
+  }
+  .fabbar .fab.regular{background:var(--t-magenta); color:#fff}
+  .fabbar .fab.flash{background:var(--t-mint); color:#fff}
+  .fabbar .fab.poll{background:#fff; color:var(--t-magenta); border:1.5px solid #F1CBD3; padding:0 17px; box-shadow:0 6px 16px rgba(16,24,40,.10)}
+  .fabbar .fab.up{width:48px; padding:0; background:#fff; border:1px solid #E9EAEC; color:#1A1D21; box-shadow:0 8px 20px rgba(16,24,40,.14); display:grid; place-items:center}
+  .fabbar .fab.up svg{width:21px; height:21px; display:block}
+  @media(max-width:400px){
+    .fabbar{gap:8px}
+    .fabbar .fab{height:46px; padding:0 15px; font-size:13.5px}
+    .fabbar .fab.poll{padding:0 13px; font-size:13px}
+    .fabbar .fab.up{width:46px; padding:0}
+  }
+  @media(min-width:761px){ .fabbar{transform:translateX(-50%); bottom:calc(22px + env(safe-area-inset-bottom,0px))} }
+
+  /* 모임 카드 — 화이트 + 얇은 구분선 */
+  .mt .mt-card, .mt .pl-card, .rc .rc-card{
+    background:#fff; border:1px solid var(--t-line); border-radius:16px; box-shadow:none;
+  }
+  .mt-kind{white-space:nowrap}
+  .rc .mt-kind{font-size:10.5px; padding:4px 9px}
+  .mt-kind.regular{color:var(--t-magenta); border-color:#F2C6D0; background:#fff}
+  .mt-kind.flash{color:#fff; border-color:var(--t-mint); background:var(--t-mint)}
+  .mt-kind .dot{display:none}
+  .mt .mt-title, .rc .rc-title{letter-spacing:-.03em}
+
+  /* ── 풀스크린 만들기·수정 페이지 ── */
+  .mt-page{position:fixed; inset:0; z-index:130; background:#fff; display:flex; flex-direction:column; overflow:hidden}
+  .t-page-scroll{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:calc(10px + env(safe-area-inset-top,0px)) 20px 26px}
+  .t-page-in{width:100%; max-width:560px; margin:0 auto; min-height:100%; display:flex; flex-direction:column}
+  .t-back{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; margin:0 0 8px -10px; border:0; background:none; color:#111; border-radius:10px; cursor:pointer; font-family:inherit}
+  .t-back:active{background:#F4F5F7}
+  .t-back svg{width:28px; height:28px; display:block}
+  .t-badgerow{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 24px}
+  .t-badge{display:inline-flex; align-items:center; justify-content:center; min-width:74px; height:42px; padding:0 18px; border-radius:3px; font-size:14.5px; font-weight:700; letter-spacing:-.02em; border:1.6px solid var(--t-magenta); color:var(--t-magenta); background:#fff}
+  .t-badge.flash{background:var(--t-mint); border-color:var(--t-mint); color:#fff}
+  .t-load{display:inline-flex; align-items:center; gap:7px; border:0; background:none; color:#1A1D21; font-family:inherit; font-size:14px; font-weight:500; letter-spacing:-.025em; padding:8px 2px; cursor:pointer}
+  .t-load:active{opacity:.6}
+  .t-load svg{width:23px; height:23px; flex:none}
+  .t-warn{margin:-12px 0 22px; font-size:13px; font-weight:600; color:var(--t-magenta); letter-spacing:-.02em; line-height:1.5}
+
+  .t-u{position:relative; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--t-line); margin:0 0 16px; padding:8px 0 9px; min-height:46px}
+  .t-u input, .t-u select, .t-u textarea{
+    border:0; background:none; box-shadow:none; border-radius:0; padding:4px 0;
+    font-size:16px; font-weight:500; color:var(--t-ink); width:100%; font-family:inherit; letter-spacing:-.02em;
+  }
+  .t-u input:focus, .t-u select:focus, .t-u textarea:focus{border:0; background:none; box-shadow:none; outline:none}
+  .t-u input::placeholder, .t-u textarea::placeholder{color:var(--t-faint); font-weight:400}
+  .t-u select{appearance:none; -webkit-appearance:none; background-image:none; padding-right:28px; cursor:pointer}
+  .t-u textarea{line-height:1.55; resize:none; overflow:hidden; min-height:26px}
+  .t-row2{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  .t-u.half{width:56%}
+  .t-u .t-ph{position:absolute; left:0; top:50%; transform:translateY(-50%); font-size:16px; color:var(--t-faint); pointer-events:none; letter-spacing:-.02em}
+  .t-u:not(.empty) .t-ph, .t-u.fld:focus-within .t-ph{display:none}
+  .t-u.empty input[type=date], .t-u.empty input[type=time]{color:transparent}
+  .t-u.empty input[type=date]:focus, .t-u.empty input[type=time]:focus{color:var(--t-ink)}
+  .t-u input[type=date], .t-u input[type=time]{color:#1A1D21; font-weight:600; min-width:0}
+  .t-u input[type=date]::-webkit-calendar-picker-indicator,
+  .t-u input[type=time]::-webkit-calendar-picker-indicator{opacity:0; width:22px; cursor:pointer}
+  .t-u input{text-overflow:ellipsis}
+  .t-u.t-fee input{font-size:15px}
+  .t-u.t-fee input::placeholder{font-size:13px}
+  .t-u.withic input{padding-right:38px}
+  .t-search{position:absolute; right:0; top:50%; transform:translateY(-50%); border:0; background:none; padding:6px; color:#9CA2AA; cursor:pointer}
+  .t-search svg{width:24px; height:24px; display:block}
+  .t-chev{position:absolute; right:2px; top:50%; transform:translateY(-50%); color:#6B7078; pointer-events:none; line-height:0}
+  .t-chev svg{width:16px; height:16px}
+  .t-opt{position:absolute; right:0; top:12px; font-size:13px; color:#B0B6BE; font-weight:500; pointer-events:none}
+  .t-quick{display:flex; justify-content:flex-end; gap:6px; margin:-6px 0 18px}
+  .t-quick span{display:none}
+  .t-quick button{border:1px solid #ECEDEF; background:#fff; color:#767C84; border-radius:999px; padding:6px 12px; font-size:11.5px; font-weight:600; font-family:inherit; cursor:pointer}
+  .t-quick button:active{background:#F4F5F7}
+  .t-toggle{display:flex; align-items:center; justify-content:flex-end; gap:10px; margin:auto 0 4px; padding-top:22px; font-size:13.5px; font-weight:600; color:#1A1D21; letter-spacing:-.025em}
+  .t-toggle .sw{width:52px; height:30px}
+  .t-toggle .sw i{background:#AEB4BD}
+  .t-toggle .sw i::after{width:24px; height:24px; top:3px; left:3px}
+  .t-toggle .sw input:checked + i{background:var(--t-mint)}
+  .t-toggle .sw input:checked + i::after{transform:translateX(22px)}
+  .t-cta{flex:none; background:#fff; padding:0 0 env(safe-area-inset-bottom,0px); margin-top:auto}
+  .t-cta button{display:block; width:100%; height:56px; border:1.6px solid var(--t-navy); border-radius:0; background:#fff; color:var(--t-navy); font-family:inherit; font-size:16px; font-weight:700; letter-spacing:-.02em; cursor:pointer}
+  .t-cta button:active{background:#F7F8FA}
+  .t-cta button[disabled]{opacity:.55}
+
+  /* ── 기록 요약 배너 · 카드 ── */
+  .t-sum{background:#fff; border:1px solid var(--t-line); border-radius:16px; padding:15px 0 8px; margin:0 0 16px}
+  .t-sum-hd{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 15px 9px; font-size:14px; font-weight:700; color:#1A1D21; letter-spacing:-.025em}
+  .t-sum-hd span{font-size:10.5px; font-weight:500; color:#A8AEB6; letter-spacing:-.01em}
+  .t-sum-hd.club{padding-top:12px; margin-top:4px; border-top:1px solid var(--t-line2)}
+  .t-sum-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr))}
+  .t-sum-grid .rc-stat{padding:7px 2px 12px; border-left:1px solid var(--t-line2); border-radius:0; background:none; box-shadow:none}
+  .t-sum-grid .rc-stat:first-child{border-left:0}
+  .t-sum-grid .rc-stat b{font-size:18px; font-weight:700; color:#1A1D21; letter-spacing:-.04em}
+  .t-sum-grid .rc-stat span{font-size:10.5px; font-weight:500; color:#98A0A8; margin-top:3px}
+  .rc .rc-card{padding:15px 15px 13px}
+  .rc .rc-game{background:#F7F8FA; border-color:#EDEEF0; border-radius:8px}
+  .rc .rc-game b{color:#1A1D21}
+  .rc .rc-game.best{background:#FFF5F7; border-color:#F6D2DA}
+  .rc .rc-game.best b{color:var(--t-magenta)}
+  .rc .rc-avg{background:#1A1D21; border-radius:8px}
+  .rc .rc-avg i{color:#AEB4BC}
+  .rc .rc-mine .rc-edit{border-radius:8px; border-color:#E8E9EB; color:#4A5058}
+  .rc .rc-mine .rc-edit.cta{background:var(--t-magenta); border-color:var(--t-magenta); color:#fff; box-shadow:none}
+  .rc .rc-club{border-top:1px solid var(--t-line2)}
+  .rc .rc-row{border-bottom:1px solid #F6F7F8; padding:8px 0}
+  .rc .rc-row:last-child{border-bottom:0}
+  .rc .rc-club-hd{font-weight:600; color:#A8AEB6}
+
+  /* 점수 입력 모달 — 밑줄 입력 */
+  .t-u.withopt textarea{padding-right:48px}
+  .rc-score-modal .rc-modal-games{grid-template-columns:1fr 1fr; gap:8px 18px; margin:16px 0 6px}
+  .rc-score-modal .rc-modal-games .field{display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--t-line); padding:4px 0 6px}
+  .rc-score-modal .rc-modal-games .field label{flex:none; width:44px; margin:0; font-size:12.5px; font-weight:600; color:#8E949C}
+  .rc-score-modal .rc-modal-games input{border:0; background:none; box-shadow:none; border-radius:0; padding:4px 0; font-size:19px; font-weight:700; text-align:right; letter-spacing:-.02em}
+  .rc-score-modal .rc-modal-games input:focus{box-shadow:none; border:0; background:none}
+  .rc-score-modal .rc-addgame{border:1px dashed #E2E4E8; background:#fff; color:#4A5058; border-radius:10px; font-weight:600}
+  .rc-score-modal .rc-modal-acts button.primary{background:var(--t-magenta); border-color:var(--t-magenta); box-shadow:none; border-radius:10px}
+  .rc-score-modal .rc-modal-acts button.ghost{border-radius:10px}
 </style>
 </head>
 <body>
@@ -1795,15 +1964,20 @@ function toast(title, body, kind){
 let modalSeq = 0;
 function openModal(html, opt){
   modalSeq++;
+  const was = $("modal").classList.contains("on");
   $("sheet").innerHTML = html;
   $("modal").classList.toggle("top-sheet", !!(opt && opt.top));
   $("modal").classList.add("on");
+  if(!was) tPushLayer();          // v40 — 뒤로가기로 이 모달을 닫을 수 있게 */
+
   $("modal").onclick = function(e){ if(e.target === this) closeModal(); };
 }
 function closeModal(){
   const s = ++modalSeq;
+  const was = $("modal").classList.contains("on");
   $("modal").classList.remove("on");
   $("modal").classList.remove("top-sheet");
+  if(was) tDoneLayer();
   /* 닫는 애니메이션이 끝난 뒤 내용을 비운다. 곧바로 다시 열리면 그 내용은 건드리지 않는다. */
   setTimeout(() => { if(s === modalSeq && !$("modal").classList.contains("on")) $("sheet").innerHTML = ""; }, 240);
   if(S.data && S.data.hrStory) hrStoryResume();
@@ -2569,7 +2743,8 @@ function defaultView(){
 }
 /* '내 건의' 버튼으로 들어올 때만 go() 의 탭 초기화를 건너뛴다 */
 let sugKeepTab = false;
-function go(view){
+function go(view, opt){
+  const fromPop = !!(opt && opt.fromPop);
   if(hrSheetOpen()) hrCloseComments();   // v39 — 다른 탭으로 가면 열린 댓글 시트는 닫는다
   const list = (NAV[role()] || NAV.guest).map(n => n.k);
   if(view !== "suggest" && list.indexOf(view) < 0) view = defaultView();
@@ -2577,10 +2752,21 @@ function go(view){
      '내 건의'는 카드 안 우측 상단 버튼(openMySug)으로만 열린다. */
   if(view === "suggest" && !sugKeepTab) S.data.sgTab = "write";
   /* v37 — 모임 만들기 폼을 열어 둔 채 다른 탭으로 가면 폼은 닫는다(초안은 남기지 않는다) */
-  if(view !== "meetings" && S.data.mtForm) S.data.mtForm = null;
+  if(view !== "meetings" && S.data.mtForm){ S.data.mtForm = null; tDoneLayer(); document.body.classList.remove("t-formopen"); }
+  const prevView = S.view;
   S.view = view;
   document.body.classList.toggle("tab-meetings", view === "meetings");
-  try { if(location.hash !== "#" + view) history.replaceState(null, "", "#" + view); } catch(e){}
+  document.body.classList.toggle("tab-records", view === "records");
+  if(view !== "meetings") document.body.classList.remove("t-formopen");
+  /* v40 — 뒤로가기: 탭 이동은 히스토리에 쌓고, 뒤로가기(popstate)로 되돌아온다 */
+  if(fromPop){
+    try { if(location.hash !== "#" + view) history.replaceState(history.state, "", "#" + view); } catch(e){}
+  } else if(prevView && prevView !== view){
+    tHist.push({ k: "tab", view: prevView });
+    try { history.pushState({ t: tHist.length }, "", "#" + view); } catch(e){}
+  } else {
+    try { history.replaceState({ t: tHist.length }, "", "#" + view); } catch(e){}
+  }
   stopPolling();
   mySugPollStop();   // '내 건의' 30초 갱신도 다른 탭으로 가면 멈춘다
   if(view !== "highroll") hrAutoStop();   // HighRoll 을 던나면 20초 갱신을 멈춘다
@@ -2604,6 +2790,81 @@ function go(view){
     setApp('<div class="card pad"><h2 class="sec">문제가 생겼습니다</h2><p class="sub">' + esc(err.message || "알 수 없는 오류") + '</p>' +
       '<button class="ghost" onclick="go(\'' + S.view + '\')">다시 시도</button></div>');
   });
+}
+
+/* ────────── v40 · 뒤로가기(안드로이드 하드웨어 · 브라우저) ──────────
+   탭 이동·모달·댓글 시트·칠텐 풀스크린 폼을 히스토리에 쌓고, 뒤로가기가 오면
+   위에 열린 것부터 하나씩 닫는다. 첫 화면에서는 2초 안에 한 번 더 누르면 종료된다.
+   · tHist : 앱이 쌓은 히스토리 기록("tab" | "layer" | "guard")
+   · tInBack : popstate 로 닫는 중이면 닫기 함수가 히스토리를 또 건드리지 않게 한다 */
+const tHist = [];
+let tBackAt = 0, tInBack = false;
+let tSkipBackPop = 0;   // 스토리·뷰어가 스스로 history.back() 할 때 popstate 한 번을 건너뛴다
+let tPopAt = 0;         // 마지막 popstate 시각 — 직후의 hashchange 를 탭 이동으로 오해하지 않는다
+let tExit = 0;          // '한 번 더 누르면 종료' 뒤 실제로 나가는 중
+function tPushLayer(){
+  tHist.push({ k: "layer" });
+  try { history.pushState({ t: tHist.length }, "", location.hash || "#"); } catch(e){}
+}
+function tDoneLayer(){
+  if(tInBack) return;
+  for(let i = tHist.length - 1; i >= 0; i--){
+    if(tHist[i].k === "layer"){ tHist.splice(i, 1); break; }
+  }
+  try { history.replaceState({ t: tHist.length }, "", location.hash || "#"); } catch(e){}
+}
+/* 열려 있는 것 중 가장 위의 하나를 닫는다. 닫았으면 종류를 돌려준다. */
+function tCloseTopLayer(){
+  const sheet = $("hrSh");
+  if(sheet && sheet.classList.contains("on")){ hrCloseComments(); return "layer"; }
+  const md = $("modal");
+  if(md && md.classList.contains("on")){ closeModal(); return "layer"; }
+  if($("hrStoryView")){ hrStoryClose({ type: "popstate" }); return "own"; }
+  if($("hrView")){ hrCloseViewer({ type: "popstate" }); return "own"; }
+  const f = S.data.mtForm;
+  if(f){
+    if(f.kind !== "flash" && f.step === 2){ mtFormRead(); f.step = 1; mtRenderForm(); return "step"; }
+    mtFormClose(); return "layer";
+  }
+  return "";
+}
+function tBackBase(){
+  const now = Date.now();
+  if(now - tBackAt < 2000){          // 두 번째 뒤로가기 — 실제로 앱을 나간다
+    tBackAt = 0;
+    tExit = 1;
+    setTimeout(() => { tExit = 0; }, 1500);
+    try { history.back(); } catch(e){ tExit = 0; }
+    return;
+  }
+  tBackAt = now;
+  toast("한 번 더 누르면 앱이 종료됩니다", "2초 안에 다시 누르면 앱이 닫힙니다");
+  tHist.push({ k: "guard" });
+  try { history.pushState({ t: tHist.length }, "", location.hash || "#"); } catch(e){}
+}
+function tOnBack(){
+  if(tSkipBackPop > 0){ tSkipBackPop--; return; }
+  if(tExit){ tExit = 0; try { history.back(); } catch(e){} return; }   // 종료 확인 뒤 한 칸 더 나간다
+  tPopAt = Date.now();   // 이 뒤로가기로 바뀐 해시는 앱이 다시 탭 이동으로 해석하지 않는다
+  tInBack = true;
+  let r = "";
+  try { r = tCloseTopLayer(); } catch(e){ r = ""; }
+  finally { tInBack = false; }
+  if(r === "own") return;                       // 스토리·사진 뷰어는 자기 히스토리를 스스로 정리한다
+  if(r === "step"){ tPushLayer(); return; }     // 2단계 → 1단계: 폼은 그대로 두고 방어막만 다시 세운다
+  if(r === "layer"){ tHist.pop(); return; }
+  const rec = tHist.pop() || null;
+  if(rec && rec.k === "tab"){ go(rec.view, { fromPop: true }); return; }
+  if(rec && rec.k === "layer") return;          // 이미 UI에서 닫힌 레이어의 기록 — 소비만 한다
+  tBackBase();
+}
+function tInitHistory(){
+  try {
+    const h = location.hash || ("#" + (S.view || "suggest"));
+    history.replaceState({ t: 0 }, "", h);      // 지금 화면을 기준점으로
+    history.pushState({ t: 1 }, "", h);         // 첫 뒤로가기를 앱 안에서 잡을 여유 한 칸
+  } catch(e){}
+  window.addEventListener("popstate", tOnBack);
 }
 
 /* ────────── 1. 익명 건의 ────────── */
@@ -5495,7 +5756,7 @@ function hrStoryClose(ev){
   window.removeEventListener("popstate", hrStoryClose);
   document.body.classList.remove("hr-lock");
   S.data.hrStory = null;
-  if(!fromPop && history.state && history.state.hrStory){ try { history.back(); } catch(e){} }
+  if(!fromPop && history.state && history.state.hrStory){ try { tSkipBackPop++; history.back(); } catch(e){ tSkipBackPop--; } }
   hrFlushPending();
   if(S.view === "highroll") hrRender();   // 안 본/본 링 다시 그리기
 }
@@ -5791,6 +6052,7 @@ function hrSheetScrollEnd(){
 function hrOpenComments(pid){
   const p = hrVisiblePosts().find(x => x.id === pid);
   if(!p) return;
+  const wasOpen = hrSheetOpen();
   hrMentionClose();
   let host = $("hrSh");
   if(!host){
@@ -5800,6 +6062,7 @@ function hrOpenComments(pid){
     document.body.appendChild(host);
   }
   S.data.hrSheetPid = pid;
+  if(!wasOpen) tPushLayer();      // v40 — 뒤로가기로 댓글 시트를 닫는다
   const name = hrName(p.author_username);
   const meName = (S.profile && (S.profile.member_name || S.profile.username)) || "나";
   host.innerHTML =
@@ -5828,9 +6091,11 @@ function hrOpenComments(pid){
 }
 function hrCloseComments(){
   const host = $("hrSh");
+  const wasOpen = !!(host && host.classList.contains("on"));
   S.data.hrSheetPid = "";
   hrMentionClose();
   document.body.classList.remove("hr-sh-open");
+  if(wasOpen) tDoneLayer();
   if(!host) return;
   host.classList.remove("on");
   setTimeout(() => { if(!host.classList.contains("on")) host.remove(); }, 320);
@@ -5910,7 +6175,7 @@ function hrCloseViewer(ev){
   document.body.classList.remove("hr-lock");
   S.data.hrView = null;
   S.data.hrViewScroll = null;
-  if(!fromPop && history.state && history.state.hrView){ try { history.back(); } catch(e){} }
+  if(!fromPop && history.state && history.state.hrView){ try { tSkipBackPop++; history.back(); } catch(e){ tSkipBackPop--; } }
   hrFlushPending();
 }
 function hrRefreshPost(pid){
@@ -7377,7 +7642,7 @@ const MT_DEFAULT_PLACE = "아리테 볼링장";
 const MT_PLACES = ["아리테 볼링장", "뉴스타볼링장(시흥)", "시화볼링장", "정왕볼링센터", "부천 신세계볼링장"];
 const MT_GAMES = [1, 2, 3, 4, 5, 6];
 const MT_CAPS = [8, 12, 16, 20, 24, 28, 32, 36, 40];
-const MT_QUICK_DATES = '<div class="mt-quick"><span>빠른 날짜</span>' +
+const MT_QUICK_DATES = '<div class="t-quick"><span>빠른 날짜</span>' +
   '<button type="button" onclick="mtQuickDate(0)">오늘</button>' +
   '<button type="button" onclick="mtQuickDate(1)">내일</button>' +
   '<button type="button" onclick="mtQuickDate(\'sat\')">다음 토요일</button></div>';
@@ -7474,12 +7739,36 @@ async function vMeetings(){
     toast("모임 일정을 받지 못했습니다", e.message || "", "bad");
   } finally { syncStop(); }
 }
+/* 칠텐(7TEN) 710 캘린더 아이콘 — 모임·기록 빈 화면 */
+function t710(size){
+  const s = size || 56;
+  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 72 72" fill="none" aria-hidden="true">' +
+    '<rect x="8.6" y="12.6" width="54.8" height="47.4" rx="6.4" stroke="#A7ADB6" stroke-width="2.3"/>' +
+    '<path d="M8.6 26.4h54.8" stroke="#A7ADB6" stroke-width="2.3"/>' +
+    '<circle cx="23.4" cy="19.8" r="2.05" fill="#A7ADB6"/><circle cx="33" cy="19.8" r="2.05" fill="#A7ADB6"/>' +
+    '<text x="36" y="53" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="22" font-weight="800" letter-spacing="-2" fill="#20379B">710</text></svg>';
+}
+const MT_ICON_CAL = t710(56);
+const T_I_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5V5"/><path d="m5.2 11.6 6.8-6.8 6.8 6.8"/></svg>';
+const T_I_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4"/><path d="m10 6-6 6 6 6"/></svg>';
+const T_I_LOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5h4.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H14"/><path d="M3 12h10.5"/><path d="m10.5 8.2 3.8 3.8-3.8 3.8"/></svg>';
+const T_I_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 4 4"/></svg>';
+const T_I_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+
+function mtSegHTML(f){
+  return '<div class="mt-seg four">' +
+    ['all:전체', 'regular:정모', 'flash:벙개', 'poll:투표'].map(x => {
+      const k = x.split(":")[0], t = x.split(":")[1];
+      return '<button type="button" class="' + (f === k ? "on" : "") + '" role="tab" aria-selected="' + (f === k) + '" onclick="mtSetFilter(\'' + k + '\')">' + t + '</button>';
+    }).join("") +
+  '</div>';
+}
 function mtRender(){
   if(S.data.mtForm) return mtRenderForm();
+  document.body.classList.remove("t-formopen");
   const f = S.data.mtFilter || "all";
   const listM = f === "poll" ? [] : mtSorted(mtAll()).filter(m => f === "all" || m.kind === f);
   const listP = (f === "poll") ? plSorted(plAll()) : [];
-  const total = f === "poll" ? plAll().length : mtAll().length;
   const upc = mtAll().filter(m => !mtIsPast(m)).length;
   const openPolls = plAll().filter(p => !plClosed(p)).length;
   const cards = [];
@@ -7489,32 +7778,32 @@ function mtRender(){
   if(listM.length) cards.push(listM.map(mtCardHTML).join(""));
   let blank = "";
   if(!cards.length){
-    blank = total
-      ? '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div>' + (f === "poll" ? "아직 등록된 투표가 없습니다." : "해당하는 모임이 없습니다.") + '</div></div>'
-      : '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div><b style="display:block;font-size:15px;font-weight:800;color:#344054;margin-bottom:3px">' + (f === "poll" ? "아직 등록된 투표가 없습니다" : "현재 등록된 모임 일정이 없습니다") + '</b>' + (f === "poll" ? "운영진이 새 투표를 올리면 이곳에 표시됩니다." : "새로운 모임을 등록해주세요!") + '</div></div>';
+    const any = f === "poll" ? plAll().length : mtAll().length;
+    const t1 = f === "poll"
+      ? (any ? "해당하는 투표가 없습니다" : "아직 등록된 투표가 없습니다")
+      : (any ? "해당하는 모임이 없습니다" : "현재 등록된 모임 일정이 없습니다");
+    const t2 = f === "poll"
+      ? "운영진이 새 투표를 올리면 이곳에 표시됩니다."
+      : (any ? "다른 탭에서 확인해보세요!" : "새로운 모임을 등록해주세요!");
+    blank = '<div class="t-empty"><div class="ic">' + t710(56) + '</div><b>' + t1 + '</b><p>' + t2 + '</p></div>';
   }
+  const count = (upc || openPolls)
+    ? '<div class="t-count">' +
+        (upc ? '다가오는 모임 <b>' + upc + '개</b>' : '') +
+        (upc && openPolls ? ' · ' : '') +
+        (openPolls ? '진행 중 투표 <b>' + openPolls + '개</b>' : '') +
+      '</div>'
+    : '';
   setApp(
-    '<div class="mt">' +
-      '<div class="mt-head"><span class="eyebrow pink">Meetings</span><h2>모임</h2>' +
-        '<p class="sub">정모·벙개 일정은 전체에서, 사진 투표는 <b style="color:#5a3fc4">투표</b> 탭에서 확인해요.' + (upc ? ' 다가오는 모임 <b style="color:#12294f">' + upc + '개</b>' : '') + (openPolls ? ' · 진행 중 투표 <b style="color:#5a3fc4">' + openPolls + '개</b>' : '') + '</p></div>' +
-      '<div class="mt-seg four">' +
-        ['all:전체', 'regular:정모', 'flash:벙개', 'poll:투표'].map(x => {
-          const k = x.split(":")[0], t = x.split(":")[1];
-          return '<button type="button" class="' + (f === k ? "on" : "") + '" onclick="mtSetFilter(\'' + k + '\')">' + t + '</button>';
-        }).join("") +
-      '</div>' +
-      cards.join("") + blank +
-      '<div style="height:8px"></div>' +
-    '</div>' +
+    '<div class="mt t7">' + mtSegHTML(f) + count + cards.join("") + blank + '<div style="height:16px"></div></div>' +
     '<div class="fabbar">' +
       '<button type="button" class="fab regular" onclick="mtFormOpen(\'regular\')">정모 만들기</button>' +
       '<button type="button" class="fab flash" onclick="mtFormOpen(\'flash\')">벙개</button>' +
       (plIsAdmin() ? '<button type="button" class="fab poll" onclick="plFormOpen()">투표</button>' : '') +
-      '<button type="button" class="fab up" aria-label="맨 위로" onclick="mtScrollTop()">↑</button>' +
+      '<button type="button" class="fab up" aria-label="맨 위로" onclick="mtScrollTop()">' + T_I_UP + '</button>' +
     '</div>'
   );
 }
-const MT_ICON_CAL = '<svg viewBox="0 0 48 48" width="30" height="30" fill="none" stroke="#475467" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="4"/><path d="M8 18h32"/><path d="M16 7v6M32 7v6"/><text x="24" y="33" text-anchor="middle" font-size="11" font-family="-apple-system,sans-serif" font-weight="800" fill="#12294f" stroke="none">7/10</text></svg>';
 function mtSetFilter(k){ S.data.mtFilter = k; mtRender(); }
 function mtScrollTop(){ window.scrollTo({ top: 0, behavior: "smooth" }); }
 
@@ -7539,7 +7828,7 @@ function mtCardHTML(m){
       '</div>'
     : '<div class="mt-none">아직 참석 표시한 회원이 없습니다</div>';
   return '<article class="mt-card' + (past ? " past" : "") + '">' +
-    '<div class="mt-top"><span class="mt-kind ' + kind + '"><span class="dot"></span>' + mtKindLabel(kind) + '</span>' +
+    '<div class="mt-top"><span class="mt-kind ' + kind + '">' + mtKindLabel(kind) + '</span>' +
       '<span class="mt-dday ' + dd.cls + '">' + esc(dd.t) + '</span></div>' +
     '<h3 class="mt-title">' + esc(m.title || "모임") + '</h3>' +
     '<div class="mt-meta">' +
@@ -7622,7 +7911,10 @@ function mtFormOpen(kind, editId){
     d.games = (m.games !== null && m.games !== undefined && Number(m.games) > 0) ? Number(m.games) : 0;
     d.capacity = m.capacity ? String(m.capacity) : ""; d.note = m.note || "";
   }
+  const hadForm = !!S.data.mtForm;
   S.data.mtForm = { kind: kind === "flash" ? "flash" : "regular", step: 1, editingId: editId || "", draft: d };
+  if(!hadForm) tPushLayer();      // v40 — 뒤로가기로 풀스크린 폼을 닫는다 */
+
   if(S.view !== "meetings"){ go("meetings"); return; }
   mtRender();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -7633,7 +7925,13 @@ function mtFormBack(){
   if(f.step === 2){ mtFormRead(); f.step = 1; mtRender(); return; }
   mtFormClose();
 }
-function mtFormClose(){ S.data.mtForm = null; if(S.view === "meetings") mtRender(); else go("meetings"); }
+function mtFormClose(){
+  const had = !!S.data.mtForm;
+  S.data.mtForm = null;
+  document.body.classList.remove("t-formopen");
+  if(had) tDoneLayer();           // v40 — 폼을 UI에서 닫았으면 히스토리 기록도 정리
+  if(S.view === "meetings") mtRender(); else go("meetings");
+}
 function mtFormRead(){
   const f = S.data.mtForm; if(!f) return;
   const d = f.draft;
@@ -7648,70 +7946,72 @@ function mtFormRead(){
   const nt = g("mtNote"); if(nt !== undefined) d.note = nt;
   const ps = $("mtPush"); if(ps) d.push = !!ps.checked;
 }
+function tFldState(el){ const w = el && el.parentNode; if(w && w.classList) w.classList.toggle("empty", !el.value); }
+function tGrow(el){ if(!el) return; el.style.height = "26px"; el.style.height = Math.max(26, el.scrollHeight) + "px"; }
+
 function mtRenderForm(){
   const f = S.data.mtForm, d = f.draft, flash = f.kind === "flash";
   const step = flash ? 1 : f.step;
+  const kind = flash ? "벙개" : "정모";
   const head =
-    '<button type="button" class="mt-back" aria-label="뒤로" onclick="mtFormBack()">←</button>' +
-    '<div class="mt-formhd"><span class="mt-badge ' + (flash ? "flash" : "regular") + '">' + (flash ? "벙개" : "정모") + '</span>' +
-      '<button type="button" class="mt-loadbtn" onclick="mtPrefill(\'' + (flash ? "flash" : "regular") + '\')">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5"/><path d="M3 12h11"/><path d="m10 8 4 4-4 4"/></svg>' +
-        (flash ? "벙개의 최근 정보 불러오기" : "정모의 최근 정보 불러오기") + '</button></div>' +
-    (flash ? '<span class="mt-warn">벙개 기록은 개인 연습기록 및 전체 기록에 포함됩니다.</span>' : '') +
-    (!flash ? '<div class="mt-stephint">' + (step === 1 ? "1단계 · 일정과 장소" : "2단계 · 게임과 안내") + (f.editingId ? " · 수정 중" : "") + '</div>' : '');
+    '<button type="button" class="t-back" aria-label="뒤로" onclick="mtFormBack()">' + T_I_BACK + '</button>' +
+    (step === 1
+      ? '<div class="t-badgerow"><span class="t-badge ' + (flash ? "flash" : "regular") + '">' + kind + '</span>' +
+          '<button type="button" class="t-load" onclick="mtPrefill(\'' + (flash ? "flash" : "regular") + '\')">' +
+            T_I_LOAD + kind + '의 최근 정보 불러오기</button></div>'
+      : '') +
+    (flash ? '<div class="t-warn">벙개 기록은 개인 연습기록 및 전체 기록에 포함됩니다.</div>' : '');
 
-  const step1 =
-    '<div class="mt-fields">' +
-      '<div class="mt-f"><label for="mtTitle">모임 이름</label><div class="inp"><input id="mtTitle" type="text" maxlength="60" value="' + esc(d.title) + '" placeholder="예) 12월 정기모임"></div></div>' +
-      '<div class="mt-f2">' +
-        '<div class="mt-f"><label for="mtDate">년/월/일</label><div class="inp"><input id="mtDate" type="date" value="' + esc(d.date) + '"></div></div>' +
-        '<div class="mt-f"><label for="mtTime">시간</label><div class="inp"><input id="mtTime" type="time" value="' + esc(d.time) + '"></div></div>' +
-      '</div>' +
-      MT_QUICK_DATES +
-      '<div class="mt-f"><label for="mtPlace">장소</label><div class="inp"><input id="mtPlace" type="text" maxlength="120" list="mtPlaces" value="' + esc(d.place) + '" placeholder="' + MT_DEFAULT_PLACE + '"></div>' +
-        '<button type="button" class="mt-searchic" aria-label="볼링장 검색" onclick="mtPlaceSearch()">' +
-          '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.2 4.2"/></svg></button></div>' +
-      '<div class="mt-f"><label for="mtFee">회비</label><div class="inp"><input id="mtFee" type="text" maxlength="200" value="' + esc(d.fee) + '" placeholder="예) 정회원 20,000원 / 준회원 25,000원 / 게스트 30,000원"></div></div>' +
-    '</div>' +
-    '<datalist id="mtPlaces">' + MT_PLACES.map(p => '<option value="' + esc(p) + '"></option>').join("") + '</datalist>';
+  const titleRow = '<div class="t-u"><input id="mtTitle" type="text" maxlength="60" value="' + esc(d.title) + '" placeholder="모임 이름" autocomplete="off"></div>';
+  const whenRow =
+    '<div class="t-row2">' +
+      '<div class="t-u fld' + (d.date ? "" : " empty") + '"><input id="mtDate" type="date" value="' + esc(d.date) + '" oninput="tFldState(this)" onchange="tFldState(this)"><span class="t-ph">년/월/일</span></div>' +
+      '<div class="t-u fld' + (d.time ? "" : " empty") + '"><input id="mtTime" type="time" value="' + esc(d.time) + '" oninput="tFldState(this)" onchange="tFldState(this)"><span class="t-ph">시간</span></div>' +
+    '</div>' + MT_QUICK_DATES;
+  const placeRow =
+    '<div class="t-u withic"><input id="mtPlace" type="text" maxlength="120" list="mtPlaces" value="' + esc(d.place) + '" placeholder="장소 (볼링장 이름)">' +
+      '<button type="button" class="t-search" aria-label="볼링장 검색" onclick="mtPlaceSearch()">' + T_I_SEARCH + '</button></div>';
+  const datalist = '<datalist id="mtPlaces">' + MT_PLACES.map(p => '<option value="' + esc(p) + '"></option>').join("") + '</datalist>';
+
+  const step1 = titleRow + whenRow + placeRow +
+    '<div class="t-u t-fee"><input id="mtFee" type="text" maxlength="200" value="' + esc(d.fee) + '" placeholder="회비 (Ex. 정회원 10,000원 / 준회원 21,000원)"></div>';
+
+  const flashStep = titleRow + whenRow + placeRow +
+    '<div class="t-u"><input type="text" value="' + esc(myName()) + '" readonly tabindex="-1" aria-label="주최자" style="color:#1A1D21;font-weight:700"></div>' +
+    '<div class="t-u withopt"><textarea id="mtNote" maxlength="1000" placeholder="상세 안내" oninput="tGrow(this)">' + esc(d.note) + '</textarea><span class="t-opt">(선택)</span></div>';
 
   const step2 =
-    '<div class="mt-fields">' +
-      '<div class="mt-f"><label for="mtGames">게임</label><div class="inp"><select id="mtGames">' +
-        '<option value="0"' + (!d.games || Number(d.games) === 0 ? " selected" : "") + '>미정 (추후 결정)</option>' +
-        MT_GAMES.map(n => '<option value="' + n + '"' + (Number(d.games) === n ? " selected" : "") + '>' + n + '게임</option>').join("") + '</select></div></div>' +
-      '<div class="mt-f"><label for="mtCap">참석인원</label><div class="inp"><select id="mtCap">' +
-        '<option value="">제한 없음</option>' + MT_CAPS.map(n => '<option value="' + n + '"' + (String(d.capacity) === String(n) ? " selected" : "") + '>' + n + '명</option>').join("") + '</select></div></div>' +
-      '<div class="mt-f"><label for="mtNote">상세 안내</label><div class="inp"><textarea id="mtNote" maxlength="1000" placeholder="(선택) 준비물·주차·뒤풀이 안내">' + esc(d.note) + '</textarea></div></div>' +
-    '</div>' +
-    (f.editingId ? '' : '<div class="mt-togglerow">클럽원에게 참불 푸시를 발송합니다.' +
-      '<label class="sw"><input type="checkbox" id="mtPush"' + (d.push ? " checked" : "") + '><i></i></label></div>');
+    '<div class="t-u half"><select id="mtGames">' +
+      '<option value="0"' + (!d.games || Number(d.games) === 0 ? " selected" : "") + '>미정 (추후 결정)</option>' +
+      MT_GAMES.map(n => '<option value="' + n + '"' + (Number(d.games) === n ? " selected" : "") + '>' + n + '게임</option>').join("") +
+    '</select><span class="t-chev">' + T_I_CHEV + '</span></div>' +
+    '<div class="t-u half"><select id="mtCap">' +
+      '<option value=""' + (!d.capacity ? " selected" : "") + '>참석인원</option>' +
+      MT_CAPS.map(n => '<option value="' + n + '"' + (String(d.capacity) === String(n) ? " selected" : "") + '>' + n + '명</option>').join("") +
+    '</select><span class="t-chev">' + T_I_CHEV + '</span></div>' +
+    '<div class="t-u withopt"><textarea id="mtNote" maxlength="1000" placeholder="상세 안내" oninput="tGrow(this)">' + esc(d.note) + '</textarea><span class="t-opt">(선택)</span></div>';
 
-  const flashStep =
-    '<div class="mt-fields">' +
-      '<div class="mt-f"><label for="mtTitle">모임 이름</label><div class="inp"><input id="mtTitle" type="text" maxlength="60" value="' + esc(d.title) + '" placeholder="예) 수요일 저녁 벙개"></div></div>' +
-      '<div class="mt-f2">' +
-        '<div class="mt-f"><label for="mtDate">년/월/일</label><div class="inp"><input id="mtDate" type="date" value="' + esc(d.date) + '"></div></div>' +
-        '<div class="mt-f"><label for="mtTime">시간</label><div class="inp"><input id="mtTime" type="time" value="' + esc(d.time) + '"></div></div>' +
-      '</div>' +
-      MT_QUICK_DATES +
-      '<div class="mt-f"><label for="mtPlace">장소</label><div class="inp"><input id="mtPlace" type="text" maxlength="120" list="mtPlaces" value="' + esc(d.place) + '" placeholder="' + MT_DEFAULT_PLACE + '"></div>' +
-        '<button type="button" class="mt-searchic" aria-label="볼링장 검색" onclick="mtPlaceSearch()">' +
-          '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.2 4.2"/></svg></button></div>' +
-      '<div class="mt-f"><label>주최자</label><div class="inp"><input type="text" value="' + esc(myName()) + '" readonly tabindex="-1" style="color:#475467"></div></div>' +
-      '<div class="mt-f"><label for="mtNote">상세 안내</label><div class="inp"><textarea id="mtNote" maxlength="1000" placeholder="(선택) 상세 안내">' + esc(d.note) + '</textarea></div></div>' +
-    '</div>' +
-    '<datalist id="mtPlaces">' + MT_PLACES.map(p => '<option value="' + esc(p) + '"></option>').join("") + '</datalist>' +
-    (f.editingId ? '' : '<div class="mt-togglerow">클럽원에게 참불 푸시를 발송합니다.' +
-      '<label class="sw"><input type="checkbox" id="mtPush"' + (d.push ? " checked" : "") + '><i></i></label></div>');
+  const fields = (step === 1 ? (flash ? flashStep : step1) : step2) + datalist;
+  const showToggle = !f.editingId && (flash || step === 2);
+  const toggle = showToggle
+    ? '<div class="t-toggle">클럽원에게 참불 푸시를 발송합니다.' +
+        '<label class="sw"><input type="checkbox" id="mtPush"' + (d.push ? " checked" : "") + '><i></i></label></div>'
+    : '';
 
-  const submitLabel = f.editingId ? (flash ? "저장" : (step === 1 ? "다음단계" : "저장")) : (flash ? "만들기" : (step === 1 ? "다음단계" : "모임 등록"));
+  const submitLabel = f.editingId
+    ? (flash ? "저장" : (step === 1 ? "다음단계" : "저장"))
+    : (flash ? "만들기" : (step === 1 ? "다음단계" : "모임 등록"));
+
   setApp(
-    '<div class="mt-form">' + head +
-      (step === 1 ? (flash ? flashStep : step1) : step2) +
-      '<div class="mt-submitbar"><button type="button" class="primary" id="mtSubmitBtn" onclick="mtSubmit()">' + submitLabel + '</button></div>' +
+    '<div class="mt-page t7" role="dialog" aria-modal="true" aria-label="' + kind + (f.editingId ? " 수정" : " 만들기") + '">' +
+      '<div class="t-page-scroll"><div class="t-page-in">' + head +
+        '<div class="t-fields">' + fields + '</div>' + toggle +
+      '</div></div>' +
+      '<div class="t-cta"><button type="button" id="mtSubmitBtn" onclick="mtSubmit()">' + submitLabel + '</button></div>' +
     '</div>'
   );
+  document.body.classList.add("t-formopen");
+  setTimeout(() => { tGrow($("mtNote")); }, 0);
 }
 function mtQuickDate(kind){
   const f = S.data.mtForm; if(!f) return;
@@ -8405,6 +8705,14 @@ async function vRecords(){
     toast("기록을 받지 못했습니다", e.message || "", "bad");
   } finally { syncStop(); }
 }
+function rcSegHTML(f){
+  return '<div class="mt-seg">' +
+    ['all:전체', 'regular:정기전·정기벙', 'flash:벙개'].map(x => {
+      const k = x.split(":")[0], t = x.split(":")[1];
+      return '<button type="button" class="' + (f === k ? "on" : "") + '" role="tab" aria-selected="' + (f === k) + '" onclick="rcSetFilter(\'' + k + '\')">' + t + '</button>';
+    }).join("") +
+  '</div>';
+}
 function rcRender(){
   const all = mtAll(), sc = rcScores(), me = myUid();
   const mine = sc.filter(s => s.user_id === me);
@@ -8422,46 +8730,40 @@ function rcRender(){
   const clubAvg = sc.length ? sc.reduce((a, s) => a + (Number(s.score) || 0), 0) / sc.length : 0;
   const clubBest = sc.length ? Math.max.apply(null, sc.map(s => Number(s.score) || 0)) : 0;
   const members = {}; sc.forEach(s => { members[s.user_id] = 1; });
-  const head =
-    '<div class="mt-head"><span class="eyebrow">Records</span><h2>기록</h2>' +
-    '<p class="sub">모임별 게임 점수를 남기면 개인 연습기록과 클럽 전체 기록에 함께 쌓입니다.</p></div>';
+  const f = S.data.rcFilter || "all";
 
   if(!all.length){
-    setApp('<div class="rc">' + head +
-      '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div>' +
-        '<b style="display:block;font-size:15px;font-weight:800;color:#344054;margin-bottom:4px;line-height:1.5">등록된 기록이 없습니다.</b>' +
-        '모임일정을 등록하고 우리 클럽의 기록을 등록해보세요!</div></div>' +
-      '<div class="mt-submitbar"><button type="button" class="primary" onclick="go(\'meetings\')">모임 일정 보기</button></div></div>');
+    setApp('<div class="rc t7">' + rcSegHTML(f) +
+      '<div class="t-empty"><div class="circle">' + t710(56) + '</div>' +
+        '<b>등록된 기록이 없습니다.</b>' +
+        '<p>모임일정을 등록하고 우리 클럽의<br>기록을 등록해보세요!</p></div></div>');
     return;
   }
 
-  const f = S.data.rcFilter || "all";
   const list = mtSorted(all).filter(m => f === "all" || m.kind === f);
   const open = S.data.rcOpen || {};
-  setApp(
-    '<div class="rc">' + head +
-      '<div class="rc-stats">' +
-        rcStatBox(rcNum(Object.keys(myMeetings).length), "참여 모임", true) +
+  const summary =
+    '<section class="t-sum">' +
+      '<div class="t-sum-hd"><b>내 기록</b><span>참여 모임 · 내 점수</span></div>' +
+      '<div class="t-sum-grid">' +
+        rcStatBox(rcNum(Object.keys(myMeetings).length), "참여 모임") +
         rcStatBox(rcNum(myGames), "내 게임") +
         rcStatBox(myGames ? rcNum(myAvg, true) : "-", "내 평균") +
         rcStatBox(myGames ? rcNum(myBest) : "-", "내 최고") +
       '</div>' +
-      '<div class="rc-stats" style="margin-top:-6px">' +
-        rcStatBox(rcNum(sc.length), "클럽 기록") +
-        rcStatBox(sc.length ? rcNum(clubAvg, true) : "-", "클럽 평균") +
-        rcStatBox(sc.length ? rcNum(clubBest) : "-", "클럽 최고") +
+      '<div class="t-sum-hd club"><b>클럽 기록</b><span>전체 회원</span></div>' +
+      '<div class="t-sum-grid">' +
+        rcStatBox(rcNum(sc.length), "기록 수") +
+        rcStatBox(sc.length ? rcNum(clubAvg, true) : "-", "평균") +
+        rcStatBox(sc.length ? rcNum(clubBest) : "-", "최고") +
         rcStatBox(rcNum(Object.keys(members).length), "참여 회원") +
       '</div>' +
-      '<div class="mt-seg" style="margin-top:14px">' +
-        ['all:전체', 'regular:정기전·정기벙', 'flash:벙개'].map(x => {
-          const k = x.split(":")[0], t = x.split(":")[1];
-          return '<button type="button" class="' + (f === k ? "on" : "") + '" onclick="rcSetFilter(\'' + k + '\')">' + t + '</button>';
-        }).join("") +
-      '</div>' +
-      (list.map(m => rcCardHTML(m, open[m.id])).join("") || '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div>해당하는 모임이 없습니다.</div></div>') +
-      '<div style="height:12px"></div>' +
-    '</div>'
-  );
+    '</section>';
+  const cards = list.length
+    ? list.map(m => rcCardHTML(m, open[m.id])).join("")
+    : '<div class="t-empty" style="padding-top:max(6vh,36px)"><div class="ic">' + t710(50) + '</div><b>해당하는 기록이 없습니다</b><p>다른 탭에서 확인해보세요!</p></div>';
+
+  setApp('<div class="rc t7">' + rcSegHTML(f) + summary + cards + '<div style="height:16px"></div></div>');
 }
 function rcSetFilter(k){ S.data.rcFilter = k; rcRender(); }
 function rcToggle(id){
@@ -8494,7 +8796,7 @@ function rcCardHTML(m, expanded){
       '<span class="val">' + rcNum(u.avg, true) + '</span>' +
       '<span class="sub">최고 ' + u.best + '</span></div>').join("");
   return '<article class="rc-card">' +
-    '<div class="rc-top"><span class="mt-kind ' + (m.kind === "flash" ? "flash" : "regular") + '"><span class="dot"></span>' + (m.kind === "flash" ? "벙개" : "정기전·정기벙") + '</span>' +
+    '<div class="rc-top"><span class="mt-kind ' + (m.kind === "flash" ? "flash" : "regular") + '">' + (m.kind === "flash" ? "벙개" : "정기전·정기벙") + '</span>' +
       '<span class="rc-when">' + esc(mtDateLabel(m.meeting_date)) + (m.meeting_time ? ' · ' + esc(mtTimeLabel(m.meeting_time)) : '') + (mtIsPast(m) ? '' : ' · 예정') + '</span>' +
       '<span class="mt-dday ' + mtDday(m.meeting_date).cls + '" style="margin-left:auto">' + esc(mtDday(m.meeting_date).t) + '</span></div>' +
     '<h3 class="rc-title">' + esc(m.title || "모임") + '</h3>' +
@@ -8542,12 +8844,12 @@ function rcScoreRender(){
     fields.push('<div class="field"><label class="f" for="rcg' + i + '">' + i + '게임</label>' +
       '<input id="rcg' + i + '" type="number" inputmode="numeric" min="0" max="300" step="1" value="' + esc(v) + '" placeholder="–"></div>');
   }
-  openModal('<h3>점수 입력</h3><p>' + esc(m.title || "모임") + ' · ' + esc(mtDateLabel(m.meeting_date)) + '</p>' +
+  openModal('<div class="rc-score-modal"><h3>점수 입력</h3><p>' + esc(m.title || "모임") + ' · ' + esc(mtDateLabel(m.meeting_date)) + '</p>' +
     '<div class="rc-modal-games">' + fields.join("") + '</div>' +
     (e.count < 10 ? '<button type="button" class="rc-addgame" onclick="rcScoreAdd()">+ 게임 추가</button>' : '') +
     '<p class="hint" style="margin-top:10px">비워 두면 그 게임 기록은 지워집니다. 점수는 0~300.</p>' +
     '<div class="rc-modal-acts"><button type="button" class="ghost" onclick="closeModal()">취소</button>' +
-      '<button type="button" class="primary" id="rcSaveBtn" onclick="rcScoreSave()">저장</button></div>');
+      '<button type="button" class="primary" id="rcSaveBtn" onclick="rcScoreSave()">저장</button></div></div>');
 }
 async function rcScoreSave(){
   const e = S.data.rcEdit; if(!e) return;
@@ -8788,6 +9090,7 @@ async function adminBdayBulkDo(){
   swSetup();                 // 서비스워커 등록·새 버전 감시(자동 업데이트)
   window.addEventListener("resize", syncHeaderHeight);
   window.addEventListener("hashchange", () => {
+    if(Date.now() - tPopAt < 700) return;   // v40 — 뒤로가기로 되돌아온 해시는 이미 화면에 반영됐다
     if(applyAdminDeepLink()) return;
     const h = (location.hash || "").replace("#", "");
     if(!h) return;
@@ -8825,6 +9128,7 @@ async function adminBdayBulkDo(){
   try { if(sessionStorage.getItem("higher.viewAs") === "member") S.viewAs = "member"; } catch(e){}
   renderHeader();
   syncHeaderHeight();
+  tInitHistory();            // v40 — 첫 뒤로가기가 앱을 나가지 않게 히스토리를 세운다
   hrNativeBoot();            // 앱(안드로이드)이면 FCM 리스너 연결·토큰 동기화 — 알림 탭으로 켜진 경우도 처리
   if(!S.session){ go(adminDeepLink() ? "login" : "suggest"); return; }
   (async () => {

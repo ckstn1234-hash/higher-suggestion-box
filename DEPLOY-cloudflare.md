@@ -7,12 +7,33 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v39 (Production, 2026-12-02 22:31, 활성 배포 `https://2fa1c639.higher-club.pages.dev`, index 517,392 bytes, sw `543804d1…`) |
-| 배포 확인용 주소 | https://2fa1c639.higher-club.pages.dev (v39; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v39-2026-12-02` |
-| 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/` (git `ee8a4f8`), `work/higher-pages-v39.zip` (QA는 `work/higher-pages-v39-qa.zip` + 하니스 `qa/v39qa.html`) |
-| 검증 | 배포본 `/` 에 `hrOpenComments`·`rcFindIdOpen`·`mtAlleyOpen`·`adminPwReset`·`memberFormFocus` 존재, `/sw.js` `VERSION` `higher-v39-2026-12-02` (로컬과 같은 바이트), 활성 배포 `2fa1c639` |
+| 현재 배포 | v40 (Production, 2026-12-03 03:07 KST, 활성 배포 `https://3c4c63ee.higher-club.pages.dev`, index 538,610 bytes, sw `777b4c39…`) |
+| 배포 확인용 주소 | https://3c4c63ee.higher-club.pages.dev (v40; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v40-2026-12-03` |
+| 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md, privacy.html (10개) |
+| 소스 | `work/higher-suggestion-box-live/` (git v40 커밋), `work/higher-pages-v40.zip` (QA는 `work/higher-pages-v40-qa.zip` + 하니스 `qa/v40qa.html`) |
+| 검증 | 배포본 `/` 가 로컬과 같은 바이트(index md5 `dd62cbbf…`), `t710`·`t-quick`·`tOnBack` 존재, `/sw.js` `VERSION` `higher-v40-2026-12-03` (md5 `777b4c39…` 로컬과 동일), 활성 배포 `3c4c63ee` |
+
+## v40에 들어간 변경 (2026-12-03 03:07 KST) — 모임·기록 칠텐(7TEN) UI · 하단 뒤로가기
+
+사용자 요청: “모임/기록 탭을 실제 칠텐 앱이랑 똑같이(빈 화면·플로팅 버튼·풀스크린 만들기 페이지·화이트+마젠타 밑줄 탭) 개편해줘”, 이어 “웹앱 화면 하단 뒤로가기 버튼 누르면 앱이 나가는데” 고쳐 달라.
+
+1. **모임·기록 공통 톤** — 두 탭 배경 `#F5F6F8`, 상단 서브필터는 **화이트 바 + 하단 진한 마젠타 `#D03052` 밑줄** 탭(모임 `전체·정모·벙개·투표`, 기록 `전체·정기전·정기벙·벙개`). 빈 화면은 칠텐의 **710 캘린더 아이콘**(모임은 아이콘만, 기록은 138px 흰 원 안)과 `현재 등록된 모임 일정이 없습니다 / 새로운 모임을 등록해주세요!`, `등록된 기록이 없습니다.` 문구.
+2. **하단 플로팅** — `정모 만들기`(`#D03052`)·`벙개`(`#52B28A`) 알약, 원형 `↑`, 운영진 전용 `투표`(흰 바탕·마젠타 테두리)를 화면 하단 중앙에 배치. 360px에서도 한 줄에 들어간다.
+3. **정모·벙개 만들기/수정 = 풀스크린 페이지** — `position:fixed` 흰 페이지(z 130)로 헤더·하단탭까지 덮는다. 좌상단 `←`, `정모`(핑크 테두리)/`벙개`(민트 채움) 배지, 우측 `최근 정보 불러오기`, 1px `#E8E9EB` 밑줄 입력칸(placeholder만), 장소 돋보기, 하단 고정 풀폭 **네이비 `#1B3A9B` 테두리 버튼**. 2단계는 `게임 ∨`·`참석인원 ∨` 반폭 드롭다운, `상세 안내 (선택)`, 참불 푸시 토글. 날짜·시간은 값이 없을 때 `년/월/일`·`시간` 자리표시를 겹쳐 보여 주고, 값이 있으면 숨긴다(네이티브 피커 아이콘은 투명 처리).
+4. **기록 탭** — 흰 카드 요약 배너(내 기록 4 · 클럽 기록 4, 헤어라인 구분선) + 모임별 기록 카드(흰 배경·얇은 구분선) + 밑줄형 점수 입력 모달. `정기전·정기벙` 표기 유지, 배지 한 줄 고정.
+5. **뒤로가기(v40 추가)** — `history.pushState`로 탭 이동·모달·댓글 시트·칠텐 풀스크린 폼을 쌓고 `popstate`에서 위에 열린 것부터 닫는다(정모 2단계는 1단계로). 이전 탭이 있으면 그 탭으로 돌아가고, 첫 화면에서는 `한 번 더 누르면 앱이 종료됩니다` 토스트 뒤 2초 안에 다시 누르면 `history.back()`으로 나간다. 뒤로가기로 바뀐 해시는 `hashchange` 탭 이동으로 재해석하지 않도록 700ms 무시. 스토리·사진 뷰어가 스스로 `history.back()` 할 때는 `tSkipBackPop`으로 popstate 1회를 건너뛴다.
+6. **유지** — 투표 탭 분리·사진 투표(운영진 생성/마감/삭제, 미투표 알림)·HEIC 업로드, 볼링장 1,025곳 검색(아리테 1순위·노리마루 2순위), 게임 수 `미정`, HighRoll·익명 건의·회원관리·생일·헤더는 그대로.
+7. **`sw.js`** — `VERSION` `higher-v40-2026-12-03`.
+
+### 검증 (2026-12-03 02:55~03:10, 미리보기 `v40qa` + 임시 계정 2명)
+
+- **화면(390×844·360×760, `qa/v40qa.html` iframe)** — 모임 목록, 정모 1단계, 정모 2단계, 벙개, 기록, 빈 화면(벙개 필터) 확인. 360에서 플로팅 4개가 한 줄, 가로 넘침 없음.
+- **뒤로가기** — 정모 2단계에서 뒤로 → 1단계 유지, 다시 뒤로 → 폼 닫힘, 다시 뒤로 → 이전 탭, 첫 화면에서 뒤로 → `한 번 더 누르면 앱이 종료됩니다` 토스트 유지. 볼링장 검색 모달·점수 입력 모달·모임 수정 폼도 뒤로가기로 닫힘. 운영(`higher-club.pages.dev`)에서도 같은 순서 확인.
+- **기능 유지** — 투표 탭(운영진), `미정 (추후 결정)` 옵션, 볼링장 검색 목록, 참불/수정/삭제, 기록 요약·점수 모달 동작.
+- **운영 반영** — `/` 로컬과 같은 바이트(index md5 `dd62cbbf493a6a6a4826674b60acc843`, sw md5 `777b4c39…`), `VERSION` `higher-v40-2026-12-03`, 활성 배포 `3c4c63ee`.
+- **스크린샷** — `browser/v40-meetings-390.png`, `v40-form1-390.png`, `v40-form2-390.png`, `v40-form-flash-390.png`, `v40-records-390.png`, `v40-empty-390.png`, `v40-meetings-360.png`.
+- **정리** — 임시 계정 2명(`v40ui…`)과 `v40qa` 미리보기 배포 삭제, 운영진 계정(`admin`·`wnsgod7079`·`lwh7079`)은 로그인하지 않았다.
 
 ## v39에 들어간 변경 (2026-12-02 22:31) — 인스타식 댓글 바텀시트 · 아이디 찾기/비밀번호 재설정 · 볼링장 검색
 
