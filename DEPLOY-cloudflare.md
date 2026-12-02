@@ -7,8 +7,8 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v36 (Production, 2026-12-02 20:58, 활성 배포 `https://c2c3f839.higher-club.pages.dev`, 해시 `42658c8afafa…`) |
-| 배포 확인용 주소 | https://c2c3f839.higher-club.pages.dev (v36 첫 배포는 `993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 현재 배포 | v36 (Production, 2026-12-02 21:00, 활성 배포 `https://c7736e09.higher-club.pages.dev`, index 해시 `42658c8afafa…`, sw `c3e8396f…`) |
+| 배포 확인용 주소 | https://c7736e09.higher-club.pages.dev (v36 은 `c2c3f839`·`993bb306` 순서로 배포·SHELL 정리 후 최종 `c7736e09`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
 | 캐시 버전 | `higher-v36-2026-12-02` |
 | 업로드한 파일 | index.html, privacy.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (10개) |
 | 소스 | `work/higher-suggestion-box-live/` (git `a72c2d8`), `work/higher-pages-v36.zip` |
