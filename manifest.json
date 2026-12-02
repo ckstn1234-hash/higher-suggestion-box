@@ -1,7 +1,7 @@
 {
   "name": "HIGHER 볼링클럽",
   "short_name": "HIGHER",
-  "description": "HIGHER 볼링클럽 회원·운영진 통합 웹앱 (익명 건의함 · 회원 명단 · 점수 · 티어 · 회계장부)",
+  "description": "HIGHER 볼링클럽 회원·운영진 통합 웹앱 (HighRoll · 회원 명단 · 익명 건의함)",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "portrait",
-  "background_color": "#0f1e3d",
-  "theme_color": "#0f1e3d",
+  "background_color": "#0b1b3a",
+  "theme_color": "#0b1b3a",
   "categories": ["sports", "productivity"],
   "icons": [
     { "src": "./logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

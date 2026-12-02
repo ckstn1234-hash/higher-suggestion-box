@@ -2,8 +2,19 @@
 
 익명 건의함 + 회원/운영진 로그인 권한 분리 + `HIGHER볼링클럽 장부` 구글 스프레드시트 실시간 양방향 연동.
 
-- **앱 주소**: https://ckstn1234-hash.github.io/higher-suggestion-box/
+- **운영 주소**: https://higher-club.pages.dev
+- **앱 주소(미러)**: https://ckstn1234-hash.github.io/higher-suggestion-box/
 - 홈 화면에 추가하면 바탕화면의 **HIGHER 로고**로 앱처럼 열립니다(iOS Safari · Android Chrome · 삼성 인터넷).
+
+## v35 UI/UX 개편 (2026-12-02)
+
+"대기업이 만든 앱처럼" 편리하고 자연스럽게 전체 화면을 다듬었다. 기능·데이터·권한·탭 구성(회원 3탭 · 운영진 4탭)은 v34 그대로다.
+
+- **디자인 시스템** — Pretendard/Apple SD Gothic Neo 기반 타이포 위계, 8px 리듬, 14~22px 라운드, 얕은 보더 + 소프트 섀도, 네이비·핑크 포인트 정제. CSS 토큰 `--v-*`로 색·여백·그림자를 통일.
+- **내비게이션** — 모바일은 고정 상단 헤더 + **하단 탭 바**(`env(safe-area-inset-bottom)` 대응, 라인 아이콘·활성 인디케이터, HighRoll만 핑크), 768px 이상은 상단 중앙 **세그먼트 내비게이션**과 1040px 중앙 컨테이너.
+- **인터랙션** — 버튼/카드 `active:scale`, 부드러운 transition, 하단 시트형 모달(모바일)과 페이드, 토스트, 로딩 스켈레톤, 포커스 링.
+- **편의성** — 익명 건의 구분을 아이콘 카드로(선택해도 작성 중인 글이 유지됨) + 2000자 카운터, 비밀번호 보기/숨기기, 회원관리 메타 줄바꿈 정리, 빈 상태·표·카드 가독성 정리.
+- **유지** — 푸터 `Designed & Developed by Chancellor`, HighRoll(10장 캐러셀·24시간 스토리·더블탭 좋아요·조회자 목록·20초 갱신·핑크 톤), 익명 건의(작성 기본 화면·내 건의·조회 코드·양방향 삭제·시트 동기화), Supabase·Apps Script 연동과 익명 보장 로직.
 
 ## 화면과 권한
 
@@ -19,7 +30,7 @@
 
 | 부분 | 역할 |
 | --- | --- |
-| `index.html` | 화면 전체(단일 파일 SPA). GitHub Pages 배포 |
+| `index.html` | 화면 전체(단일 파일 SPA). Cloudflare Pages 운영 배포 · GitHub Pages 미러 |
 | `manifest.json` · `sw.js` | PWA(홈 화면 추가·오프라인 셸) |
 | `logo.png` 등 | HIGHER 공식 로고와 아이콘 (192/512/apple-touch) |
 | Supabase `public.profiles` | 계정별 아이디·역할(member/admin). 본인 행만 읽기 가능(RLS) |
