@@ -7,12 +7,40 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v36 (Production, 2026-12-02 21:00, 활성 배포 `https://c7736e09.higher-club.pages.dev`, index 해시 `42658c8afafa…`, sw `c3e8396f…`) |
-| 배포 확인용 주소 | https://c7736e09.higher-club.pages.dev (v36 은 `c2c3f839`·`993bb306` 순서로 배포·SHELL 정리 후 최종 `c7736e09`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v36-2026-12-02` |
+| 현재 배포 | v37 (Production, 2026-12-02 21:26, 활성 배포 `https://f4cf1f25.higher-club.pages.dev`, index 해시 `51d978dd3275…`, sw `e2a311de79aa…`) |
+| 배포 확인용 주소 | https://f4cf1f25.higher-club.pages.dev (v37 은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v37-2026-12-02` |
 | 업로드한 파일 | index.html, privacy.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (10개) |
-| 소스 | `work/higher-suggestion-box-live/` (git `a72c2d8`), `work/higher-pages-v36.zip` |
-| 검증 | 배포본 `/` sha256 `42658c8afafa…`, `/sw.js`·`/manifest.json` 로컬과 동일, `VERSION` `higher-v36-2026-12-02`, `/privacy.html` → 308 `/privacy` **200**(11,383B) |
+| 소스 | `work/higher-suggestion-box-live/` (git `3d07600`), `work/higher-pages-v37.zip` (QA는 `work/higher-pages-v37-qa.zip` + 하니스 `qa/v37qa.html`) |
+| 검증 | 배포본 `/` sha256 `51d978dd3275…`, `/sw.js` `e2a311de79aa…`, `/manifest.json`·`/README.md` 로컬과 4개 모두 동일, `VERSION` `higher-v37-2026-12-02`, 운영 HTML에 `vMeetings`·`bday-overlay`·`앱 기능 추가` 존재 |
+
+## v37에 들어간 변경 (2026-12-02 21:26) — 모임(정모·벙개)·참불·기록 + 생일 축하 + 3개월 미참석
+
+사용자 요청(칠텐 캡처 5장): "모임 / 기록 탭", "다 때려 넣어" / 추가: "가입 회원 생일 축하 폭죽", "운영진 회원관리에 3개월 미참석", "익명 건의 구분에 앱 기능 추가".
+
+1. **모임 탭** — `정모 만들기`(2단계)·`벙개`(1단계) 플로팅 버튼, 빈 상태 문구, `정모의/벙개의 최근 정보 불러오기`, `오늘/내일/다음 토요일` 빠른 날짜, 장소 추천(아리테 볼링장)+지도 검색, 회비·게임·정원·상세 안내, `클럽원에게 참불 푸시를 발송합니다` 토글. 카드에서 **참석/불참 원터치 투표**(변경·취소), 정원 게이지·참석자 이름·불참 수, 종료 모임은 `기록 보기`, 주최자·운영진은 수정/삭제.
+2. **참불 푸시** — Edge Function `send-highroll-push` **v1.3.0**(배포 버전 10). `meeting_invite` kind: JWT 확인 → `club_meetings.created_by` 본인 확인 → `push_sent_at` 조건부 PATCH로 1회 클레임 → 본인 제외 전원에게 웹 푸시 + FCM. 문구 `HIGHER · 정모 참불` / `12/13 19:00 · 아리테 볼링장`, 누르면 `#meetings`.
+3. **기록 탭** — 모임별 1~10게임 점수 입력·수정·삭제(빈칸=그 게임 삭제, 0~300), `+ 게임 추가`, 개인(참여 모임·게임·평균·최고)과 클럽(기록·평균·최고·참여 회원), 모임별 순위 접기/펼치기, 빈 상태 문구.
+4. **생일 축하** — `profiles.birthday`와 `set_my_birthday`·`admin_set_birthday`·`today_birthdays` RPC. 가입 화면·내 계정·운영진 계정 목록에서 입력/수정, `명단 생년월일로 생일 채우기`(확인창에 대상·날짜 표시). 오늘(KST) 생일이면 로그인 회원 전원에게 폭죽 오버레이 `🎉 OOO 회원님 생일 축하합니다!`, 닫으면 `localStorage`로 당일 재노출 방지, 헤더 🎂 버튼으로 다시 보기.
+5. **3개월 미참석** — `meeting_rsvps`(참석)와 `meeting_scores`(점수)로 회원별 마지막 참석일 계산(오늘 이후 모임의 참석 표시는 제외). 활성 회원이 90일 넘게 참석이 없거나 기록이 없으면 `3개월 미참석` 배지 + `마지막 모임 참석 …`/`모임 참석 기록 없음`, 상단 `N 3개월 미참석만 보기` 필터.
+6. **익명 건의** — 구분 `📱 앱 기능 추가` 추가(5개, 마지막 홀수 칩은 한 줄 전체). DB CHECK·`submit_suggestion`·푸시 요약 라벨(`앱`) 반영.
+7. **DB** — `db/schema_v10_meetings.sql`(club_meetings·meeting_rsvps·meeting_scores, RLS·트리거·표시이름 서버 확정), `db/schema_v11_birthday.sql`(birthday·RPC 3종·admin_list_accounts). `sheet_sync_push`는 시트가 아직 모르는 `앱 기능 추가`를 `기타`로 돌려보내도 카테고리를 보존하도록 보완.
+8. **`sw.js`** — `VERSION` `higher-v37-2026-12-02`, `meeting_invite` 기본 이동 `./#meetings`.
+
+### 검증 (2026-12-02 20:50~21:30, 미리보기 `v37qa` + 임시 계정 2명 · 끝나고 삭제)
+
+- **백엔드 E2E** `work/v37-meetings-e2e.py` **34/34 PASS** — anon 차단, 정모/벙개 생성(주최자·표시 이름 서버 확정), 참석↔불참 한 행 갱신, 남의 이름 참불·점수 차단, 점수 upsert/범위(0~300)/삭제 권한, 만든 사람·운영진만 수정/삭제, 모임 삭제 시 참불·점수 cascade.
+- **UI E2E(390)** — 실제 앱에서 정모(다음 토요일·회비·정원 20·상세 안내)와 벙개(내일·주최자 자동)를 만들어 등록, `참석 → 불참 → 참석` 토글, 수정(3게임으로 변경·저장), 기록 탭에서 4게임 점수(168/182/155/201) 입력·수정(4게임 삭제 → 평균 168.3).
+- **레이아웃** — 390·360·768 모두 문서 가로 넘침 0px. 하단 탭 5개(회원)·6개(운영진)가 360px에서도 한 줄, `회원`·`익명건의`·`건의함` 짧은 이름 사용. 768은 상단 세그먼트 내비 + 표.
+- **참불 푸시(발송 없이 검증)** — 토큰 없음 401, 잘못된 id 400, 없는 모임 404, 남의 모임 403 `not_meeting_author`, `push_sent_at` 선점 시 200 `skipped: duplicate`. 실제 발송은 클럽원에게 알림이 가므로 하지 않았다(같은 `sendOne`·FCM 경로는 11-29 테스트 37/37로 검증됨).
+- **생일** — 임시 회원 생일을 오늘로 저장 → 로그인 후 폭죽 오버레이·이름 표시, 닫은 뒤 새로고침해도 다시 뜨지 않고 헤더 🎂 버튼으로 재표시, 로그아웃 시 배지 제거. RPC: 본인 저장·미래 날짜 거부(`BAD_BIRTHDAY`)·회원의 `admin_set_birthday` `FORBIDDEN`·anon 401·`today_birthdays` 이름만 반환 확인.
+- **3개월 미참석** — 지난 모임(11/15 참석)과 8/1 모임 참석 계정으로 `17일 전 → 배지 없음`, `123일 전 → 배지`, 기록 없는 회원 → `모임 참석 기록 없음` 확인. 운영진 화면 390·768에서 배지·필터·`계정 미연결` 구분 표시.
+- **익명 건의** — 구분 5개(앱 기능 추가 포함) 렌더, 390에서 마지막 칩이 한 줄 전체. DB CHECK에 `앱 기능 추가` 허용(insert 성공·rollback), `submit_suggestion` 정의 갱신(실제 제출은 텔레그램이 가므로 하지 않음).
+- **운영 반영** — 위 표의 해시가 로컬과 동일, `VERSION` `higher-v37-2026-12-02`, GitHub `3d07600` 푸시. 활성 배포 `https://f4cf1f25.higher-club.pages.dev`.
+- **정리** — 미리보기 `v37qa` 별칭 배포 삭제(`v37qa.higher-club.pages.dev` **404**). 해시 전용 예전 v37qa 배포 5개는 대시보드에 남아 있다. 임시 계정 2개·QA 모임 4건·참불 4건·점수 5건 삭제 → `profiles 3 · auth.users 3 · club_meetings 0 · meeting_rsvps 0 · meeting_scores 0 · highroll_posts 2 · suggestions 1 · push_subscriptions 2 · push_devices 0` 원상 복구. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `browser/v37-meetings-390.png`, `browser/v37-records-390.png`, `browser/v37-meetings-empty-390.png`, `browser/v37-정모-1단계-390.png`, `browser/v37-정모-2단계-390.png`, `browser/v37-birthday-overlay-390.png`, `browser/v37-admin-members-miss-390.png`, `browser/v37-admin-members-768.png`, `browser/v37-nav-360.png`, `browser/v37-suggest-cats-390.png`.
+- **알아 둘 것** — ①실제 참불 푸시는 클럽원 알림이 가므로 발송하지 않았다(첫 실제 정모 등록 때 확인 필요). ②시트 동기화 스크립트(`apps-script-sheet-sync/Code.gs`)에 `앱 기능 추가` 매핑을 넣었지만 **배포는 하지 않았다**(배포 수단 없음) — DB `sheet_sync_push`가 그동안 카테고리를 보존한다. ③모임 기록은 이번 버전부터 쌓이므로 기존 회원은 대부분 `3개월 미참석`으로 보인다.
+
 
 ## v36에 들어간 변경 (2026-12-02 20:44·20:58) — 안드로이드 FCM 네이티브 푸시 브리지 + 개인정보처리방침
 

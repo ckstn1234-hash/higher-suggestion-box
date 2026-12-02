@@ -1,10 +1,20 @@
 # HIGHER 볼링클럽 통합 웹앱
 
-익명 건의함 + 회원/운영진 로그인 권한 분리 + `HIGHER볼링클럽 장부` 구글 스프레드시트 실시간 양방향 연동.
+익명 건의함 + 회원/운영진 로그인 권한 분리 + `HIGHER볼링클럽 장부` 구글 스프레드시트 실시간 양방향 연동 + **모임(정모·벙개)·참불·기록**.
 
 - **운영 주소**: https://higher-club.pages.dev
 - **앱 주소(미러)**: https://ckstn1234-hash.github.io/higher-suggestion-box/
 - 홈 화면에 추가하면 바탕화면의 **HIGHER 로고**로 앱처럼 열립니다(iOS Safari · Android Chrome · 삼성 인터넷).
+
+## v37 모임·기록·생일 (2026-12-02)
+
+- **모임 탭 (`#meetings`)** — 정모(2단계 폼: 이름·날짜·시간·장소·회비 → 게임·정원·상세 안내·참불 푸시)와 벙개(1단계 폼, 주최자 자동 입력)를 만들고, 카드에서 **참석/불참 원터치 투표**(변경 가능)·정원 게이지·참석자 이름·불참 수를 본다. 주최자(만든 사람)와 운영진은 수정·삭제. `정모의/벙개의 최근 정보 불러오기`로 직전 설정을 채우고, `오늘/내일/다음 토요일` 빠른 날짜 버튼을 제공한다.
+- **참불 푸시** — 모임 등록 때 토글을 켜면 Edge Function `send-highroll-push` v1.3.0(`meeting_invite`)이 본인을 뺀 클럽원에게 웹 푸시 + 안드로이드 FCM을 보낸다. 만든 사람만 호출할 수 있고(`created_by` 확인), `club_meetings.push_sent_at` 조건부 갱신으로 같은 모임은 한 번만 발송한다. 알림을 누르면 `#meetings`로 열린다.
+- **기록 탭 (`#records`)** — 모임별 1~10게임 점수를 입력·수정·삭제(빈칸은 그 게임 기록 삭제, 0~300). 개인(참여 모임·게임·평균·최고)과 클럽 전체(기록·평균·최고·참여 회원)를 한눈에 보고 모임별 순위를 펼쳐 본다.
+- **생일 축하** — `profiles.birthday`(선택). 가입 화면·내 계정·운영진 회원관리에서 입력/수정하고, `명단 생년월일로 생일 채우기`로 시트 회원관리의 생년월일을 계정에 한 번에 채울 수 있다. 오늘(KST) 생일인 가입 회원이 있으면 로그인한 모든 회원에게 **폭죽 오버레이 + `🎉 OOO 회원님 생일 축하합니다!`**를 보여 주고, 닫으면 그날은 다시 뜨지 않으며 헤더 🎂 버튼으로 다시 볼 수 있다. 생년은 본인·운영진만 보고 다른 회원에게는 이름만 공개된다(`today_birthdays`).
+- **운영진 회원관리** — `meeting_rsvps`(참석)와 `meeting_scores`(점수) 기록으로 회원별 마지막 참석일을 계산해, 90일 이상 참석이 없거나 기록이 없는 활성 회원에게 **`3개월 미참석`** 배지와 `마지막 모임 참석 11월 15일 (17일 전)`/`모임 참석 기록 없음`을 표시한다. 상단 칩으로 `3개월 미참석만 보기` 필터.
+- **익명 건의** — 구분에 **`📱 앱 기능 추가`**를 더했다(5개, 홀수 칩은 한 줄 전체). DB CHECK·`submit_suggestion`·푸시 요약 라벨에 함께 반영.
+- **DB** — `club_meetings` · `meeting_rsvps` · `meeting_scores` (`db/schema_v10_meetings.sql`), `profiles.birthday` + 생일 RPC (`db/schema_v11_birthday.sql`). 모두 `authenticated` 읽기/본인 쓰기, `anon` 차단 RLS. 네이티브(Kotlin) 앱도 같은 표·REST 규격을 그대로 쓸 수 있다.
 
 ## v35 UI/UX 개편 (2026-12-02)
 
@@ -21,8 +31,8 @@
 | 역할 | 볼 수 있는 메뉴 |
 | --- | --- |
 | 비로그인 | 익명 건의 작성 (작성자 정보 저장 없음 · 실시간 알림: 텔레그램 + 운영진 폰 푸시) |
-| 일반 회원 `member` | **첫 화면 HighRoll**, 회원 명단(이름·직책만), HighRoll(글·댓글·좋아요·@태그), 익명 건의 — 탭 순서 `HighRoll · 회원 명단 · 익명 건의` (v34) |
-| 운영진 `admin` | 건의함 관리, 회원관리(전체 정보·웹앱 계정 역할·**회원 삭제**), HighRoll, 익명 건의 — 탭 순서 `건의함 관리 · 회원관리 · 익명 건의 · HighRoll` (v34) |
+| 일반 회원 `member` | **첫 화면 HighRoll**, 모임(정모·벙개·참불), 기록, 회원 명단(이름·직책만), HighRoll(글·댓글·좋아요·@태그), 익명 건의 — 탭 순서 `HighRoll · 모임 · 기록 · 회원 명단 · 익명 건의` (v37) |
+| 운영진 `admin` | 건의함 관리, 회원관리(전체 정보·웹앱 계정 역할·회원 삭제·3개월 미참석·생일), 모임, 기록, HighRoll, 익명 건의 — 탭 순서 `건의함 관리 · 회원관리 · 모임 · 기록 · HighRoll · 익명 건의` (v37, 좁은 화면은 짧은 이름) |
 
 운영진 메뉴는 일반 회원 화면에서 **UI에 아예 그려지지 않고**, 같은 요청을 직접 보내도 Apps Script 백엔드가 `profiles.role` 을 확인해 403으로 막습니다.
 
@@ -33,7 +43,9 @@
 | `index.html` | 화면 전체(단일 파일 SPA). Cloudflare Pages 운영 배포 · GitHub Pages 미러 |
 | `manifest.json` · `sw.js` | PWA(홈 화면 추가·오프라인 셸) |
 | `logo.png` 등 | HIGHER 공식 로고와 아이콘 (192/512/apple-touch) |
-| Supabase `public.profiles` | 계정별 아이디·역할(member/admin). 본인 행만 읽기 가능(RLS) |
+| Supabase `public.profiles` | 계정별 아이디·역할(member/admin)·생일. 본인 행만 읽기 가능(RLS), 생일은 `set_my_birthday`/`admin_set_birthday`로만 쓴다 |
+| Supabase `public.club_meetings` · `meeting_rsvps` · `meeting_scores` | 모임(정모·벙개)·참불 투표·게임 점수. `authenticated` 읽기/본인 쓰기, `anon` 차단 (`db/schema_v10_meetings.sql`) |
+| Supabase `public.today_birthdays` | 오늘(KST) 생일인 가입 회원의 표시 이름만 돌려준다(생년 비공개) |
 | Supabase `public.my_profile` / `admin_list_accounts` / `admin_set_role` | 역할 확인·계정 목록·역할 변경 RPC |
 | Supabase `public.submit_suggestion` | 익명 건의 제출 + 실시간 텔레그램 알림 + 조회 코드 발급 |
 | Supabase `public.get_my_suggestions` | 조회 코드로 내 건의 + 운영진 댓글 조회(anon 가능, 코드 일치 행만) |
