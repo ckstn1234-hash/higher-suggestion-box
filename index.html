@@ -1010,7 +1010,10 @@
   .mcard .mc-foot{margin-top:10px;padding-top:10px;border-top:1px solid #f2f4f8}
   .mcard .mc-fig{font-size:11.5px;color:#667085;font-variant-numeric:tabular-nums}
   .mcard .mc-acts{gap:6px}
-  .member-form{border-color:#cdd9f4;background:linear-gradient(180deg,#fbfcff 0%,#fff 70%);box-shadow:0 0 0 3px rgba(46,107,230,.05), 0 10px 26px rgba(46,107,230,.06)}
+  .member-form{border-color:#cdd9f4;background:linear-gradient(180deg,#fbfcff 0%,#fff 70%);box-shadow:0 0 0 3px rgba(46,107,230,.05), 0 10px 26px rgba(46,107,230,.06);scroll-margin-top:calc(var(--hdr,62px) + 12px)}
+  /* v39 — 목록 아래에서 [수정]을 누르면 위에 열린 폼이 바로 보이게 스크롤하고 짧게 강조한다 */
+  .member-form.flash{animation:mfFlash 1.15s var(--ease, ease)}
+  @keyframes mfFlash{0%{box-shadow:0 0 0 0 rgba(46,107,230,.34),0 10px 26px rgba(46,107,230,.06)}70%{box-shadow:0 0 0 6px rgba(46,107,230,.12),0 10px 26px rgba(46,107,230,.06)}100%{box-shadow:0 0 0 3px rgba(46,107,230,.05),0 10px 26px rgba(46,107,230,.06)}}
   .member-card .mc-name{font-size:14.5px;letter-spacing:-.02em}
   .member-card .mc-sub{font-size:11.8px}
 
@@ -1206,6 +1209,74 @@
   .hr-nempty{border-color:#dde4ef;background:#fbfcfe}
   .pava{background:linear-gradient(145deg,#3a5079,#12294f)}
   .pava.sug{background:#eef2f8;color:#475467}
+
+  /* ── v39 HighRoll 인스타 스타일 댓글 ── */
+  .hr-cm-pv{margin-top:10px;border-top:1px solid #f1f4f9;padding-top:7px}
+  .hr-cm-pv:empty{display:none}
+  .hr-cm-more{display:block;border:0;background:none;padding:1px 0 6px;font-family:inherit;font-size:12.5px;font-weight:700;color:#7d8899;cursor:pointer}
+  .hr-cm-more:active{color:#475467}
+  .hr-cm-line{display:block;width:100%;border:0;background:none;padding:2px 0;text-align:left;font-family:inherit;font-size:13px;line-height:1.5;color:#344054;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hr-cm-line b{font-weight:800;color:#111827;margin-right:5px}
+  .hr-cm-line .hr-ment-n{background:none;padding:0}
+  .hr-sh{position:fixed;inset:0;z-index:170;display:flex;align-items:flex-end;justify-content:center;background:rgba(9,17,36,0);visibility:hidden;transition:background .26s var(--ease),visibility .26s}
+  .hr-sh.on{background:rgba(9,17,36,.5);visibility:visible}
+  .hr-sh-card{background:#fff;width:100%;max-width:520px;height:min(80dvh,700px);max-height:100dvh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;transform:translateY(102%);transition:transform .3s var(--ease);box-shadow:0 -18px 50px rgba(9,17,36,.28)}
+  .hr-sh.on .hr-sh-card{transform:none}
+  .hr-sh-card::before{content:"";display:block;width:38px;height:4px;border-radius:99px;background:#e2e7ef;margin:8px auto 0;flex:none}
+  @media(min-width:641px){ .hr-sh{align-items:center;padding:24px} .hr-sh-card{border-radius:20px;height:min(82vh,700px);transform:translateY(16px) scale(.985)} .hr-sh-card::before{display:none} .hr-sh.on .hr-sh-card{transform:none} }
+  .hr-sh-head{display:flex;align-items:center;justify-content:center;position:relative;padding:12px 16px;border-bottom:1px solid #eef1f6;flex:none}
+  .hr-sh-head b{font-size:14.5px;font-weight:800;letter-spacing:-.02em}
+  .hr-sh-head .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:#8a94a4;font-size:24px;line-height:1;padding:4px 10px;cursor:pointer;font-family:inherit}
+  .hr-sh-post{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #eef1f6;flex:none;align-items:flex-start}
+  .hr-sh-post .pava{width:34px;height:34px;font-size:13px;flex:none}
+  .hr-sh-post .pw{min-width:0;flex:1}
+  .hr-sh-post b{font-size:13.5px;font-weight:800;color:#111827;letter-spacing:-.02em}
+  .hr-sh-post p{margin:3px 0 0;font-size:13px;line-height:1.55;color:#344054;white-space:pre-wrap;word-break:break-word;max-height:76px;overflow:auto;overscroll-behavior:contain}
+  .hr-sh-list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 16px 6px}
+  .hr-sc{display:flex;gap:9px;padding:7px 0;align-items:flex-start}
+  .hr-sc .pava{width:32px;height:32px;font-size:12px;flex:none}
+  .hr-sc .cw{flex:1;min-width:0}
+  .hr-sc .ch{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .hr-sc .ch b{font-size:12.8px;font-weight:800;color:#111827;letter-spacing:-.02em}
+  .hr-sc .ch time{font-size:11px;color:#98a2b3}
+  .hr-sc .ct{font-size:13.5px;line-height:1.6;color:#344054;word-break:break-word;white-space:pre-wrap}
+  .hr-sc .cx{flex:none;border:0;background:none;color:#c3cad6;font-size:16px;line-height:1;padding:0 2px;cursor:pointer;font-family:inherit}
+  .hr-sh-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;min-height:150px;padding:26px 10px;text-align:center;color:#98a2b3;font-size:13px}
+  .hr-sh-empty .big{font-size:30px;opacity:.5}
+  .hr-sh-bot{flex:none;border-top:1px solid #eef1f6;background:#fff;padding:9px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+  .hr-sh-bot .hr-ment{margin:0 0 8px;max-height:112px}
+  .hr-sh-in{display:flex;align-items:center;gap:8px}
+  .hr-sh-in .pava{width:32px;height:32px;font-size:12px;flex:none}
+  .hr-sh-in input{flex:1 1 auto;min-width:0;width:auto;border:1px solid #e3e8f1;border-radius:999px;background:#f7f9fc;padding:11px 14px;font-size:13.5px}
+  .hr-sh-in input:focus{border-color:#cfd9e8;background:#fff;box-shadow:0 0 0 3px rgba(79,116,216,.1)}
+  .hr-sh-in button{flex:none;border:0;border-radius:999px;background:var(--v-navy);color:#fff;font-family:inherit;font-weight:800;font-size:12.5px;padding:11px 15px;cursor:pointer}
+  .hr-sh-in button:disabled{opacity:.5}
+  body.hr-sh-open{overflow:hidden}
+
+  /* ── v39 로그인 도움(아이디 찾기·비밀번호 재설정) ── */
+  .login-help{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:13px;font-size:12.5px;color:#cbd2dc}
+  .login-help .linkbtn{font-size:12.5px;background:none;border:0;cursor:pointer}
+  .rc-idbox{border-radius:14px;border:1px solid #dbe7fb;background:#f4f8ff;padding:16px 14px;text-align:center;margin-top:12px}
+  .rc-idbox .lb{font-size:12px;color:#5b6b82}
+  .rc-idbox b{display:block;margin-top:5px;font-size:22px;font-weight:800;letter-spacing:.02em;color:#16305c;word-break:break-all}
+  .rc-step{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:11.5px;font-weight:800;color:#98a2b3}
+  .rc-step i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#eef1f6;color:#8a94a4;font-size:10.5px}
+  .rc-step i.on{background:var(--v-navy);color:#fff}
+  .rc-step span.on{color:#16305c}
+
+  /* ── v39 볼링장 검색 ── */
+  .alley-search{margin:12px 0 9px}
+  .alley-search input{width:100%;border:1px solid #dfe4ee;border-radius:12px;background:#fbfcfe;padding:12px 14px;font-size:14px}
+  .alley-search input:focus{border-color:#4f74d8;box-shadow:0 0 0 3.5px rgba(79,116,216,.13);background:#fff}
+  .alley-list{max-height:min(54dvh,430px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid #eef1f6;border-radius:13px;background:#fff}
+  .alley-row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f3f5f9;background:#fff;padding:11px 13px;font-family:inherit;cursor:pointer}
+  .alley-row:last-child{border-bottom:0}
+  .alley-row:active{background:#f7faff}
+  .alley-row b{display:block;font-size:13.8px;font-weight:800;color:#111827;letter-spacing:-.02em}
+  .alley-row .meta{display:block;font-size:12px;color:#667085;margin-top:3px;line-height:1.5}
+  .alley-row .feat{display:inline-block;margin-left:6px;border-radius:999px;background:#fff2d9;color:#8a5a00;font-size:10.5px;font-weight:800;padding:1px 7px;vertical-align:middle}
+  .alley-empty{padding:26px 14px;text-align:center;font-size:12.8px;color:#667085;line-height:1.65}
+  .alley-empty b{color:#344054}
 
   /* ── 로그인 ── */
   .login-card{max-width:420px;padding:30px 24px 26px;text-align:center;border-radius:24px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 18px 46px rgba(16,24,40,.08);margin-top:4px}
@@ -2139,6 +2210,7 @@ async function doSignup(){
       }
       try { await rpc("set_my_member_name", { p_name: newMember.name }); } catch(e){}
       if(bday){ try { await rpc("set_my_birthday", { p_birthday: bday }); } catch(e){} }
+      if(newMember.phone){ try { await rpc("set_my_phone", { p_phone: newMember.phone }); } catch(e){} }
       await afterAuth();
       toast("가입 완료", newMember.name + " 님 · 회원 명단에 등록했습니다", "ok");
       return;
@@ -2147,6 +2219,8 @@ async function doSignup(){
     let linked = true;
     try { await rpc("set_my_member_name", { p_name: memberName }); } catch(e){ linked = false; }
     if(bday){ try { await rpc("set_my_birthday", { p_birthday: bday }); } catch(e){} }
+    const phone2 = (($("suPhone2") || {}).value || "").trim();
+    if(phone2){ try { await rpc("set_my_phone", { p_phone: phone2 }); } catch(e){} }
     await afterAuth();
     toast("가입 완료", memberName + " 님 · 일반 회원으로 시작합니다", "ok");
     if(!linked) toast("회원 이름 연결을 확인해 주세요", "이미 다른 계정이 연결된 이름일 수 있습니다. 운영진에게 문의해 주세요.", "bad");
@@ -2489,6 +2563,7 @@ function defaultView(){
 /* '내 건의' 버튼으로 들어올 때만 go() 의 탭 초기화를 건너뛴다 */
 let sugKeepTab = false;
 function go(view){
+  if(hrSheetOpen()) hrCloseComments();   // v39 — 다른 탭으로 가면 열린 댓글 시트는 닫는다
   const list = (NAV[role()] || NAV.guest).map(n => n.k);
   if(view !== "suggest" && list.indexOf(view) < 0) view = defaultView();
   /* v33 — 상단 '익명 건의' 탭·해시로 들어올 때는 언제나 건의 작성 화면부터 연다.
@@ -2901,6 +2976,7 @@ function vLogin(){
       '<div class="switch">' + (signup
         ? '이미 계정이 있나요? <button class="linkbtn" onclick="S.loginMode=\'login\';go(\'login\')">로그인</button>'
         : '처음이신가요? <button class="linkbtn" onclick="S.loginMode=\'signup\';go(\'login\')">회원가입</button>') + '</div>' +
+      (signup ? '' : '<div class="login-help"><button type="button" class="linkbtn" onclick="rcFindIdOpen()">아이디 찾기</button><span aria-hidden="true">·</span><button type="button" class="linkbtn" onclick="rcResetPwOpen()">비밀번호 재설정</button></div>') +
       '<div class="note" style="text-align:left"><span>ℹ️</span><div>' + (signup
         ? '가입하면 기본 <b>일반 회원</b>입니다. 아이디는 영문 소문자·숫자 3~20자(예: <span class="kbd">higher1234</span>)이며, 직접 입력한 아이디로 로그인합니다.'
         : '가입하면 기본 <b>일반 회원</b>입니다. 운영진은 <b>회원관리 → 계정 역할</b>에서 운영진으로 바꿀 수 있습니다.') + '</div></div>' +
@@ -2931,7 +3007,8 @@ function existingMemberHTML(){
     ? ((r.length ? "명단에 있는 본인 이름을 고르면 계정과 회원 명단이 연결됩니다." : "활성 회원 명단이 비어 있습니다. ② 신규 회원이에요로 가입해 주세요.") + (taken.length ? " (가입됨)은 이미 다른 계정이 연결한 이름입니다." : ""))
     : (S.signupRosterErr || "회원 명단을 불러오고 있습니다…");
   return '<div class="field" style="text-align:left"><label class="f">본인 이름 *</label><select id="suMember">' + opts + '</select>' +
-    '<p class="hint">' + esc(hint) + '</p></div>';
+    '<p class="hint">' + esc(hint) + '</p></div>' +
+    '<div class="field" style="text-align:left"><label class="f">전화번호 (선택)</label><input type="tel" id="suPhone2" placeholder="010-0000-0000" autocomplete="tel"><p class="hint">넣어 두면 아이디 찾기·비밀번호 재설정 때 본인 확인에 쓸 수 있습니다.</p></div>';
 }
 function newMemberHTML(){
   return '<div class="field" style="text-align:left"><label class="f">이름 *</label><input type="text" id="suName" maxlength="20" placeholder="실명" autocomplete="name"></div>' +
@@ -2949,6 +3026,167 @@ function setSignupMode(m){
   if(box) box.innerHTML = S.signupMode === "existing" ? existingMemberHTML() : newMemberHTML();
   if(S.signupMode === "existing" && !S.signupRoster) suLoadRoster();
 }
+/* ── v39 아이디 찾기 · 비밀번호 재설정 (로그인 없이) ────────────
+ *  DB 계약(db/schema_v13_recovery.sql):
+ *   · find_login_id(p_name, p_phone, p_birthday date)
+ *   · reset_password_with_identity(p_username, p_name, p_phone, p_birthday, p_new_password)
+ *  이름 + (생년월일 또는 전화번호)가 모두 맞아야 하고, 계정에 전화번호가 저장돼 있으면
+ *  재설정 때 그 번호도 맞아야 한다. 실패는 어느 항목이 틀렸는지 알려 주지 않는다.
+ */
+function rcDateMask(el){
+  const d = String((el && el.value) || "").replace(/[^0-9]/g, "").slice(0, 8);
+  let out = d;
+  if(d.length > 4) out = d.slice(0, 4) + "-" + d.slice(4);
+  if(d.length > 6) out = d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
+  if(el) el.value = out;
+}
+function rcDateOk(v){
+  const s = String(v || "").trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const y = Number(s.slice(0, 4)), m = Number(s.slice(5, 7)), dd = Number(s.slice(8, 10));
+  if(y < 1900 || m < 1 || m > 12 || dd < 1) return false;
+  const d = new Date(Date.UTC(y, m - 1, dd));
+  return d.getUTCFullYear() === y && d.getUTCMonth() === m - 1 && d.getUTCDate() === dd;
+}
+function rcErrText(code){
+  return ({
+    NOT_MATCHED: "입력한 정보와 일치하는 계정을 찾지 못했습니다.",
+    INVALID_INPUT: "이름과 생년월일(또는 전화번호)을 다시 확인해 주세요.",
+    TOO_MANY_ATTEMPTS: "시도가 너무 많습니다. 10분 뒤에 다시 시도해 주세요.",
+    WEAK_PASSWORD: "비밀번호는 8자 이상으로 정해 주세요."
+  }[String(code || "").toUpperCase()]) || "처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+}
+function rcFindIdOpen(){
+  openModal('<h3>아이디 찾기</h3><p>가입할 때 적은 이름과 생년월일(또는 전화번호)로 아이디를 찾습니다.</p>' +
+    '<div class="field" style="margin-top:12px"><label class="f" for="rcFName">이름</label><input type="text" id="rcFName" autocomplete="name" placeholder="가입할 때 적은 실명"></div>' +
+    '<div class="field"><label class="f" for="rcFBirth">생년월일</label><input type="text" id="rcFBirth" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 1995-07-21" oninput="rcDateMask(this)"></div>' +
+    '<div class="field"><label class="f" for="rcFPhone">전화번호 (선택)</label><input type="tel" id="rcFPhone" autocomplete="tel" placeholder="010-0000-0000"><p class="hint" style="margin:6px 0 0">생년월일을 모르면 전화번호로 찾을 수 있습니다. 둘 중 하나는 꼭 있어야 합니다.</p></div>' +
+    '<p class="err" id="rcFErr"></p>' +
+    '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="closeModal()">취소</button>' +
+      '<button class="primary" type="button" id="rcFBtn" onclick="rcFindIdGo()">아이디 찾기</button></div>');
+  setTimeout(() => { const el = $("rcFName"); if(el){ try { el.focus(); } catch(e){} } }, 120);
+}
+async function rcFindIdGo(){
+  const name = (($("rcFName") || {}).value || "").trim();
+  const birth = (($("rcFBirth") || {}).value || "").trim();
+  const phone = (($("rcFPhone") || {}).value || "").trim();
+  const err = $("rcFErr"), btn = $("rcFBtn");
+  if(err) err.textContent = "";
+  if(!name){ if(err) err.textContent = "이름을 입력해 주세요."; return; }
+  if(!birth && !phone){ if(err) err.textContent = "생년월일 또는 전화번호 중 하나를 입력해 주세요."; return; }
+  if(birth && !rcDateOk(birth)){ if(err) err.textContent = "생년월일을 1995-07-21 형식으로 입력해 주세요."; return; }
+  if(btn){ btn.disabled = true; btn.textContent = "찾는 중…"; }
+  try{
+    const r = await rpc("find_login_id", { p_name: name, p_phone: phone || null, p_birthday: birth || null }, false);
+    if(!r || !r.ok) throw new Error(rcErrText(r && r.error));
+    rcFindIdResult(r.username);
+  } catch(e){
+    if(err) err.textContent = e.message || "아이디를 찾지 못했습니다.";
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = "아이디 찾기"; }
+  }
+}
+function rcFindIdResult(username){
+  openModal('<h3>아이디를 찾았습니다</h3><p>회원님의 아이디는 아래와 같습니다.</p>' +
+    '<div class="rc-idbox"><span class="lb">아이디</span><b>' + esc(username) + '</b></div>' +
+    '<p class="hint" style="margin:10px 0 0">운영진도 비밀번호는 볼 수 없습니다. 잊었다면 비밀번호 재설정을 이용해 주세요.</p>' +
+    '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="closeModal()">닫기</button>' +
+      '<button class="primary" type="button" onclick="rcFillLoginId(\'' + esc(username) + '\')">로그인에 채우기</button></div>');
+}
+function rcFillLoginId(username){
+  closeModal();
+  S.loginMode = "login";
+  go("login");
+  setTimeout(() => {
+    const el = $("loginId"); if(el) el.value = username || "";
+    const pw = $("loginPw"); if(pw){ try { pw.focus(); } catch(e){} }
+  }, 90);
+}
+/* ── 비밀번호 재설정: 1) 본인 확인 → 2) 새 비밀번호 ── */
+function rcResetPwOpen(){
+  S.data.rcPwStep = 1;
+  S.data.rcRId = ""; S.data.rcRName = ""; S.data.rcRBirth = ""; S.data.rcRPhone = "";
+  openModal(rcResetPwHTML());
+  setTimeout(() => { const el = $("rcRId"); if(el){ try { el.focus(); } catch(e){} } }, 120);
+}
+function rcResetPwHTML(){
+  const st = S.data.rcPwStep === 2 ? 2 : 1;
+  const head = '<h3>비밀번호 재설정</h3><p>가입할 때의 정보로 본인을 확인한 뒤 새 비밀번호를 정합니다.</p>';
+  const step1 =
+    '<div class="rc-step"><i class="on">1</i><span class="on">본인 확인</span><i>2</i><span>새 비밀번호</span></div>' +
+    '<div class="field"><label class="f" for="rcRId">아이디</label><input type="text" id="rcRId" autocomplete="username" value="' + esc(S.data.rcRId || "") + '" placeholder="예: higher1234"></div>' +
+    '<div class="field"><label class="f" for="rcRName">이름</label><input type="text" id="rcRName" autocomplete="name" value="' + esc(S.data.rcRName || "") + '" placeholder="실명"></div>' +
+    '<div class="field"><label class="f" for="rcRBirth">생년월일</label><input type="text" id="rcRBirth" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 1995-07-21" value="' + esc(S.data.rcRBirth || "") + '" oninput="rcDateMask(this)"></div>' +
+    '<div class="field"><label class="f" for="rcRPhone">전화번호</label><input type="tel" id="rcRPhone" autocomplete="tel" value="' + esc(S.data.rcRPhone || "") + '" placeholder="010-0000-0000"><p class="hint" style="margin:6px 0 0">가입할 때 전화번호를 넣었다면 그 번호도 맞아야 합니다.</p></div>' +
+    '<p class="err" id="rcRErr"></p>' +
+    '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="closeModal()">취소</button>' +
+      '<button class="primary" type="button" id="rcRNext" onclick="rcResetPwNext()">본인 확인</button></div>';
+  const step2 =
+    '<div class="rc-step"><i>1</i><span>본인 확인</span><i class="on">2</i><span class="on">새 비밀번호</span></div>' +
+    '<p style="margin:0 0 12px"><b>' + esc(S.data.rcRId || "") + '</b> 계정의 새 비밀번호를 정해 주세요.</p>' +
+    '<div class="field"><label class="f" for="rcRPw">새 비밀번호</label><div class="pw-wrap"><input type="password" id="rcRPw" autocomplete="new-password" placeholder="8자 이상"><button type="button" class="pwtoggle" onclick="togglePw(\'rcRPw\', this)" aria-label="비밀번호 보기">보기</button></div></div>' +
+    '<div class="field"><label class="f" for="rcRPw2">새 비밀번호 확인</label><input type="password" id="rcRPw2" autocomplete="new-password" placeholder="한 번 더 입력"></div>' +
+    '<p class="err" id="rcRErr"></p>' +
+    '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="rcResetPwBack()">이전</button>' +
+      '<button class="primary" type="button" id="rcRGo" onclick="rcResetPwGo()">비밀번호 변경</button></div>';
+  return head + (st === 2 ? step2 : step1);
+}
+function rcResetPwRead(){
+  S.data.rcRId = (($("rcRId") || {}).value || "").trim();
+  S.data.rcRName = (($("rcRName") || {}).value || "").trim();
+  S.data.rcRBirth = (($("rcRBirth") || {}).value || "").trim();
+  S.data.rcRPhone = (($("rcRPhone") || {}).value || "").trim();
+}
+function rcResetPwNext(){
+  rcResetPwRead();
+  const err = $("rcRErr");
+  if(err) err.textContent = "";
+  if(!S.data.rcRId){ if(err) err.textContent = "아이디를 입력해 주세요."; return; }
+  if(!S.data.rcRName){ if(err) err.textContent = "이름을 입력해 주세요."; return; }
+  if(!S.data.rcRBirth){ if(err) err.textContent = "생년월일을 입력해 주세요."; return; }
+  if(!rcDateOk(S.data.rcRBirth)){ if(err) err.textContent = "생년월일을 1995-07-21 형식으로 입력해 주세요."; return; }
+  S.data.rcPwStep = 2;
+  openModal(rcResetPwHTML());
+  setTimeout(() => { const el = $("rcRPw"); if(el){ try { el.focus(); } catch(e){} } }, 120);
+}
+function rcResetPwBack(){
+  S.data.rcPwStep = 1;
+  openModal(rcResetPwHTML());
+}
+async function rcResetPwGo(){
+  const pw = (($("rcRPw") || {}).value || "");
+  const pw2 = (($("rcRPw2") || {}).value || "");
+  const err = $("rcRErr"), btn = $("rcRGo");
+  if(err) err.textContent = "";
+  if(pw.length < 8){ if(err) err.textContent = "비밀번호는 8자 이상으로 정해 주세요."; return; }
+  if(pw !== pw2){ if(err) err.textContent = "새 비밀번호가 서로 다릅니다."; return; }
+  if(btn){ btn.disabled = true; btn.textContent = "변경 중…"; }
+  try{
+    const r = await rpc("reset_password_with_identity", {
+      p_username: S.data.rcRId, p_name: S.data.rcRName, p_phone: S.data.rcRPhone || null,
+      p_birthday: S.data.rcRBirth || null, p_new_password: pw
+    }, false);
+    if(!r || !r.ok){
+      const code = String((r && r.error) || "NOT_MATCHED").toUpperCase();
+      if(code === "NOT_MATCHED" || code === "INVALID_INPUT"){
+        S.data.rcPwStep = 1;
+        openModal(rcResetPwHTML());
+        const e2 = $("rcRErr"); if(e2) e2.textContent = "본인 확인이 되지 않았습니다. 이름·생년월일·전화번호를 확인해 주세요.";
+        return;
+      }
+      throw new Error(rcErrText(code));
+    }
+    const uid = S.data.rcRId;
+    S.data.rcRId = ""; S.data.rcRName = ""; S.data.rcRBirth = ""; S.data.rcRPhone = ""; S.data.rcPwStep = 1;
+    openModal('<h3>비밀번호를 바꿨습니다</h3><p>이제 새 비밀번호로 로그인할 수 있습니다.</p>' +
+      '<div class="rc-modal-acts"><button class="primary" type="button" onclick="rcFillLoginId(\'' + esc(uid) + '\')">로그인하기</button></div>');
+  } catch(e){
+    if(err) err.textContent = e.message || "비밀번호를 바꾸지 못했습니다.";
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = "비밀번호 변경"; }
+  }
+}
+
 /* 로그인 없이 부를 수 있는 액션(회원가입 명단) */
 async function apiGuest(action, payload){
   let res;
@@ -3478,6 +3716,7 @@ function renderMembers(){
           ? '<span class="tag off">본인 계정</span>'
           : '<div class="acc-btns">' +
               '<button class="ghost sm" onclick="toggleRole(\'' + a.id + '\',\'' + a.role + '\')">' + (a.role === "admin" ? "일반 회원으로" : "운영진으로") + '</button>' +
+              '<button class="ghost sm" onclick="adminPwReset(\'' + a.id + '\',\'' + esc(a.username) + '\')">비밀번호 초기화</button>' +
               '<button class="ghost sm danger" onclick="deleteAccount(\'' + a.id + '\',\'' + esc(a.username) + '\')">탈퇴</button>' +
             '</div>';
         if(!S.data.accounts.length) return '<div class="empty">가입한 계정이 없습니다.</div>';
@@ -3503,7 +3742,7 @@ function renderMembers(){
 }
 function memberForm(ed){
   const m = ed === "new" ? { row: 0, name: "", position: "회원", gender: "남", birth: "", phone: "", joined: todayISO(), active: true, note: "" } : ed;
-  return '<div class="card pad member-form" style="margin-top:14px">' +
+  return '<div class="card pad member-form" id="memberForm" style="margin-top:14px">' +
     '<h3 style="font-size:15px;margin:0 0 10px">' + (m.row ? esc(m.name) + " 정보 수정" : "새 회원 추가") + '</h3>' +
     '<div class="grid2">' +
       '<div class="field"><label class="f">이름 *</label><input type="text" id="mName" value="' + esc(m.name) + '"></div>' +
@@ -3520,9 +3759,22 @@ function memberForm(ed){
   '</div>';
 }
 function editMember(row){
-  if(row === "new"){ S.editingMember = "new"; renderMembers(); return; }
+  if(row === "new"){ S.editingMember = "new"; renderMembers(); memberFormFocus(); return; }
   const m = S.data.members.items.find(x => x.row === Number(row));
-  S.editingMember = m || null; renderMembers();
+  S.editingMember = m || null; renderMembers(); memberFormFocus();
+}
+/* v39 — 목록 맨 아래에서 [수정]을 눌러도 수정 폼이 화면에 바로 보이게 한다(손으로 올리지 않아도 됨) */
+function memberFormFocus(){
+  const f = $("memberForm");
+  if(!f) return;
+  requestAnimationFrame(() => {
+    try { f.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    catch(e){ try { f.scrollIntoView(); } catch(e2){} }
+    f.classList.remove("flash");
+    void f.offsetWidth;
+    f.classList.add("flash");
+    setTimeout(() => { try { f.classList.remove("flash"); } catch(e){} }, 1400);
+  });
 }
 /* 웹앱 계정 오류 코드 → 한국어 안내 */
 function accountErrText(e){
@@ -5472,16 +5724,9 @@ function hrPostHTML(p){
       '<div class="hr-bar">' +
         '<button type="button" class="hr-like' + (liked ? " on" : "") + '" onclick="hrLike(\'' + p.id + '\')" aria-label="좋아요" aria-pressed="' + (liked ? "true" : "false") + '">' +
           '<span class="hb">' + HR_IC.heart(liked) + '</span><span class="hc">' + likes.length + '</span></button>' +
-        '<button type="button" class="hr-cm-toggle" onclick="hrFocusComment(\'' + p.id + '\')" aria-label="댓글 ' + cmts.length + '개"><span class="cic">' + HR_IC.comment + '</span>댓글 ' + cmts.length + '</button>' +
+        '<button type="button" class="hr-cm-toggle" onclick="hrOpenComments(\'' + p.id + '\')" aria-label="댓글 ' + cmts.length + '개 보기"><span class="cic">' + HR_IC.comment + '</span>댓글 <span id="hrcn-' + p.id + '">' + cmts.length + '</span></button>' +
       '</div>' +
-      '<div class="hr-cmts">' +
-        cmts.map(c => hrCommentHTML(c, p.id)).join("") +
-        '<div class="hr-newc">' +
-          '<input type="text" id="hrc-' + p.id + '" maxlength="1000" placeholder="댓글 달기… (@로 회원 태그)" value="' + esc(drafts[p.id] || "") + '" oninput="hrInput(event,\'' + p.id + '\')" onkeydown="if(event.key===\'Enter\'){event.preventDefault();hrComment(\'' + p.id + '\');}">' +
-          '<button type="button" id="hrcb-' + p.id + '" onclick="hrComment(\'' + p.id + '\')">등록</button>' +
-        '</div>' +
-        '<div class="hr-ment-host" id="hrMent-' + p.id + '">' + ((S.data.hrMention && S.data.hrMention.field === p.id) ? hrMentionPanelHTML(p.id, S.data.hrMention.query || "") : "") + '</div>' +
-      '</div>' +
+      '<div class="hr-cm-pv" id="hrpv-' + p.id + '">' + hrCmPreviewInner(p) + '</div>' +
     '</div>' +
   '</article>';
 }
@@ -5494,6 +5739,110 @@ function hrCommentHTML(c, pid){
     '<div class="cw"><b>' + esc(who) + '</b>' + hrRich(c.content) + '</div>' +
     (can ? '<button type="button" class="cx" onclick="hrDelComment(\'' + pid + '\',\'' + c.id + '\')" aria-label="댓글 삭제">×</button>' : "") +
   '</div>';
+}
+/* ── v39 인스타그램 스타일 댓글 바텀시트 ──────────────────────
+ *  - 피드 카드에는 최신 댓글 2개만. 말풍선·`댓글 N개 모두 보기`를 누르면 시트가 올라온다.
+ *  - 댓글 등록·삭제는 시트 안에서 하고, 카드의 개수·미리보기도 함께 맞춘다.
+ *  - @태그 자동완성은 시트 입력창(#hrc-<pid>)에서 그대로 동작한다(별도 @버튼 없음).
+ */
+function hrCmList(p){
+  const a = ((p && p.highroll_comments) || []).slice();
+  a.sort((x, y) => String((x && x.created_at) || "").localeCompare(String((y && y.created_at) || "")));
+  return a;
+}
+function hrCmPreviewInner(p){
+  const cmts = hrCmList(p);
+  if(!cmts.length) return "";
+  const latest = cmts.slice(-2);
+  return (cmts.length > 2
+      ? '<button type="button" class="hr-cm-more" onclick="hrOpenComments(\'' + p.id + '\')">댓글 ' + cmts.length + '개 모두 보기</button>'
+      : "") +
+    latest.map(c => '<button type="button" class="hr-cm-line" onclick="hrOpenComments(\'' + p.id + '\')"><b>' + esc(hrName(c.author_username)) + '</b> ' + hrRich(c.content) + '</button>').join("");
+}
+function hrSheetPid(){ return (S.data && S.data.hrSheetPid) || ""; }
+function hrSheetOpen(){ const el = $("hrSh"); return !!(el && el.classList.contains("on")); }
+function hrSheetCmtHTML(c, pid){
+  const my = hrMe();
+  const can = (!!my && c.user_id === my) || hrIsAdmin();
+  const who = hrName(c.author_username);
+  return '<div class="hr-sc">' +
+    avaBlock(who, hrAva(c.author_username), "pava") +
+    '<div class="cw"><div class="ch"><b>' + esc(who) + '</b><time>' + esc(ago(c.created_at)) + '</time></div>' +
+      '<div class="ct">' + hrRich(c.content) + '</div></div>' +
+    (can ? '<button type="button" class="cx" onclick="hrDelComment(\'' + pid + '\',\'' + c.id + '\')" aria-label="댓글 삭제">×</button>' : "") +
+  '</div>';
+}
+function hrSheetListHTML(p){
+  const cmts = hrCmList(p);
+  if(!cmts.length) return '<div class="hr-sh-empty"><span class="big">💬</span>첫 댓글을 남겨보세요!</div>';
+  return cmts.map(c => hrSheetCmtHTML(c, p.id)).join("");
+}
+function hrSheetScrollEnd(){
+  const l = $("hrShList");
+  if(l) l.scrollTop = l.scrollHeight;
+}
+function hrOpenComments(pid){
+  const p = hrVisiblePosts().find(x => x.id === pid);
+  if(!p) return;
+  hrMentionClose();
+  let host = $("hrSh");
+  if(!host){
+    host = document.createElement("div");
+    host.id = "hrSh";
+    host.className = "hr-sh";
+    document.body.appendChild(host);
+  }
+  S.data.hrSheetPid = pid;
+  const name = hrName(p.author_username);
+  const meName = (S.profile && (S.profile.member_name || S.profile.username)) || "나";
+  host.innerHTML =
+    '<div class="hr-sh-card" role="dialog" aria-modal="true" aria-label="댓글">' +
+      '<div class="hr-sh-head"><b>댓글</b><button type="button" class="x" aria-label="닫기" onclick="hrCloseComments()">×</button></div>' +
+      '<div class="hr-sh-post">' +
+        avaBlock(name, hrAva(p.author_username), "pava") +
+        '<div class="pw"><b>' + esc(name) + '</b>' +
+          (p.caption ? '<p>' + hrRich(p.caption) + '</p>' : '<p class="muted" style="color:#98a2b3">사진을 올렸습니다.</p>') +
+        '</div>' +
+      '</div>' +
+      '<div class="hr-sh-list" id="hrShList">' + hrSheetListHTML(p) + '</div>' +
+      '<div class="hr-sh-bot">' +
+        '<div class="hr-ment-host" id="hrMent-' + pid + '"></div>' +
+        '<div class="hr-sh-in">' +
+          avaBlock(meName, myAvatarUrl(), "pava") +
+          '<input type="text" id="hrc-' + pid + '" maxlength="1000" placeholder="댓글 달기… (@로 회원 태그)" value="' + esc((S.data.hrDrafts || {})[pid] || "") + '" oninput="hrInput(event,\'' + pid + '\')" onkeydown="if(event.key===\'Enter\'){event.preventDefault();hrComment(\'' + pid + '\');}">' +
+          '<button type="button" id="hrcb-' + pid + '" onclick="hrComment(\'' + pid + '\')">게시</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  host.onclick = function(e){ if(e.target === host) hrCloseComments(); };
+  host.onkeydown = function(e){ if(e.key === "Escape"){ e.stopPropagation(); hrCloseComments(); } };
+  document.body.classList.add("hr-sh-open");
+  requestAnimationFrame(() => { host.classList.add("on"); hrSheetScrollEnd(); });
+}
+function hrCloseComments(){
+  const host = $("hrSh");
+  S.data.hrSheetPid = "";
+  hrMentionClose();
+  document.body.classList.remove("hr-sh-open");
+  if(!host) return;
+  host.classList.remove("on");
+  setTimeout(() => { if(!host.classList.contains("on")) host.remove(); }, 320);
+}
+/* 카드의 댓글 개수·미리보기, 열려 있는 시트 목록을 한 번에 다시 그린다 */
+function hrPaintCommentUI(pid){
+  const p = hrVisiblePosts().find(x => x.id === pid);
+  if(!p) return;
+  const cmts = hrCmList(p);
+  const cnt = $("hrcn-" + pid);
+  if(cnt) cnt.textContent = String(cmts.length);
+  const pv = $("hrpv-" + pid);
+  if(pv) pv.innerHTML = hrCmPreviewInner(p);
+  const art = $("hrp-" + pid);
+  if(art){ const btn = art.querySelector(".hr-cm-toggle"); if(btn) btn.setAttribute("aria-label", "댓글 " + cmts.length + "개 보기"); }
+  if(hrSheetPid() === pid && $("hrShList")){
+    $("hrShList").innerHTML = hrSheetListHTML(p);
+    hrSheetScrollEnd();
+  }
 }
 function hrDots(pid){
   const t = $("hrt-" + pid), box = $("hrd-" + pid);
@@ -5564,6 +5913,13 @@ function hrRefreshPost(pid){
   const focusedId = document.activeElement ? document.activeElement.id : "";
   art.outerHTML = hrPostHTML(p);
   if(focusedId === "hrc-" + pid){ const inp = $("hrc-" + pid); if(inp) inp.focus(); }
+  /* v39 — 그 글의 댓글 시트가 열려 있으면 목록도 같이 맞춘다(맨 아래를 보고 있었을 때만 따라 내린다) */
+  if(hrSheetPid() === pid && $("hrShList")){
+    const l = $("hrShList");
+    const atEnd = (l.scrollHeight - l.scrollTop - l.clientHeight) < 48;
+    l.innerHTML = hrSheetListHTML(p);
+    if(atEnd) l.scrollTop = l.scrollHeight;
+  }
 }
 
 /* ── 작성 ── */
@@ -5753,10 +6109,8 @@ function hrDraft(pid, v){
   S.data.hrDrafts[pid] = v;
 }
 function hrFocusComment(pid){
-  const inp = $("hrc-" + pid);
-  if(!inp) return;
-  inp.focus();
-  try { inp.scrollIntoView({ block: "center", behavior: "smooth" }); } catch(e){}
+  hrOpenComments(pid);
+  setTimeout(() => { const inp = $("hrc-" + pid); if(inp){ try { inp.focus(); } catch(e){} } }, 300);
 }
 async function hrComment(pid){
   const input = $("hrc-" + pid), btn = $("hrcb-" + pid);
@@ -5774,10 +6128,12 @@ async function hrComment(pid){
     const p = hrVisiblePosts().find(x => x.id === pid);
     if(p) p.highroll_comments = (p.highroll_comments || []).concat([row]);
     if(S.data.hrDrafts) delete S.data.hrDrafts[pid];
+    if(input) input.value = "";
+    hrMentionClose();
     hrCacheSave();
-    const hadFocus = true;
-    hrRefreshPost(pid);
-    if(hadFocus){ const inp = $("hrc-" + pid); if(inp) inp.focus(); }
+    hrPaintCommentUI(pid);
+    if(btn) btn.disabled = false;   // 시트를 닫지 않고 이어서 달 수 있게 버튼을 되살린다
+    if(input && document.body.contains(input)){ try { input.value = ""; input.focus(); } catch(e){} }
     hrNotifyMentions("comment_mention", pid, row.id, content, content);   // @태그된 회원에게 알림(실패해도 댓글은 성공)
   } catch(e){
     toast("댓글을 저장하지 못했습니다", e.message, "bad");
@@ -5792,7 +6148,7 @@ async function hrDelComment(pid, cid){
     const p = hrVisiblePosts().find(x => x.id === pid);
     if(p) p.highroll_comments = (p.highroll_comments || []).filter(c => c.id !== cid);
     hrCacheSave();
-    hrRefreshPost(pid);
+    hrPaintCommentUI(pid);
     toast("댓글을 삭제했습니다");
   } catch(e){ toast("삭제하지 못했습니다", e.message, "bad"); }
 }
@@ -5972,6 +6328,7 @@ async function hrDelPost(pid){
     const rows = await sbFetch("/rest/v1/highroll_posts?id=eq." + encodeURIComponent(pid), { method: "DELETE", headers: { "Prefer": "return=representation" } });
     if(!Array.isArray(rows) || !rows.length) throw new Error("삭제하지 못했습니다. 권한이 없거나 이미 삭제된 글입니다.");
     S.data.hrPosts = hrVisiblePosts().filter(x => x.id !== pid);
+    if(hrSheetPid() === pid) hrCloseComments();
     hrCacheSave();
     hrRender();
     toast("게시글을 삭제했습니다", removedImgs ? "사진 " + removedImgs + "장도 함께 정리했습니다" : "");
@@ -7304,7 +7661,7 @@ function mtRenderForm(){
       '</div>' +
       MT_QUICK_DATES +
       '<div class="mt-f"><label for="mtPlace">장소</label><div class="inp"><input id="mtPlace" type="text" maxlength="120" list="mtPlaces" value="' + esc(d.place) + '" placeholder="' + MT_DEFAULT_PLACE + '"></div>' +
-        '<button type="button" class="mt-searchic" aria-label="지도에서 장소 찾기" onclick="mtPlaceSearch()">' +
+        '<button type="button" class="mt-searchic" aria-label="볼링장 검색" onclick="mtPlaceSearch()">' +
           '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.2 4.2"/></svg></button></div>' +
       '<div class="mt-f"><label for="mtFee">회비</label><div class="inp"><input id="mtFee" type="text" maxlength="200" value="' + esc(d.fee) + '" placeholder="예) 정회원 20,000원 / 준회원 25,000원 / 게스트 30,000원"></div></div>' +
     '</div>' +
@@ -7330,7 +7687,7 @@ function mtRenderForm(){
       '</div>' +
       MT_QUICK_DATES +
       '<div class="mt-f"><label for="mtPlace">장소</label><div class="inp"><input id="mtPlace" type="text" maxlength="120" list="mtPlaces" value="' + esc(d.place) + '" placeholder="' + MT_DEFAULT_PLACE + '"></div>' +
-        '<button type="button" class="mt-searchic" aria-label="지도에서 장소 찾기" onclick="mtPlaceSearch()">' +
+        '<button type="button" class="mt-searchic" aria-label="볼링장 검색" onclick="mtPlaceSearch()">' +
           '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.2 4.2"/></svg></button></div>' +
       '<div class="mt-f"><label>주최자</label><div class="inp"><input type="text" value="' + esc(myName()) + '" readonly tabindex="-1" style="color:#475467"></div></div>' +
       '<div class="mt-f"><label for="mtNote">상세 안내</label><div class="inp"><textarea id="mtNote" maxlength="1000" placeholder="(선택) 상세 안내">' + esc(d.note) + '</textarea></div></div>' +
@@ -7358,11 +7715,88 @@ function mtQuickDate(kind){
   f.draft.date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
   mtRenderForm();
 }
+/* ── v39 국내 볼링장 검색 (DB: public.bowling_alleys) ───────────
+ *  네이버 지도 새 창 대신 앱 안에서 찾는다. 이름·지역·주소로 250ms 디바운스 검색.
+ *  목록을 못 불러와도(테이블 준비 전 등) 장소를 직접 입력할 수 있게 안내만 한다.
+ */
+const ALLEY_TB = "/rest/v1/bowling_alleys";
+let alleyTimer = null, alleySeq = 0;
+function mtAlleyNorm(q){ return String(q || "").replace(/[,()*%\\]/g, " ").replace(/\s+/g, " ").trim(); }
 function mtPlaceSearch(){
   const el = $("mtPlace");
-  const q = String((el && el.value) || "").trim() || MT_DEFAULT_PLACE;
-  try { window.open("https://map.naver.com/p/search/" + encodeURIComponent(q), "_blank", "noopener"); }
-  catch(e){ toast("지도를 열지 못했습니다", "", "bad"); }
+  const q = String((el && el.value) || "").trim();
+  mtAlleyOpen(q === MT_DEFAULT_PLACE ? "" : q);
+}
+function mtAlleyOpen(q){
+  S.data.alleyQ = mtAlleyNorm(q);
+  S.data.alleyRows = null;
+  S.data.alleyErr = "";
+  S.data.alleyLoading = true;
+  openModal(mtAlleyModalHTML());
+  mtAlleySearch(S.data.alleyQ);
+  setTimeout(() => { const i = $("alleyQ"); if(i){ try { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } catch(e){} } }, 120);
+}
+function mtAlleyModalHTML(){
+  return '<h3>볼링장 검색</h3><p>전국 볼링장을 이름·지역·주소로 찾습니다. 고르면 모임 장소에 채워집니다.</p>' +
+    '<div class="alley-search"><input type="text" id="alleyQ" autocomplete="off" placeholder="볼링장 이름 또는 지역 (예: 아리테, 시흥)" value="' + esc(S.data.alleyQ || "") + '" oninput="mtAlleyInput(this.value)"></div>' +
+    '<div class="alley-list" id="alleyList">' + mtAlleyListHTML() + '</div>' +
+    '<div class="rc-modal-acts" style="grid-template-columns:1fr"><button class="ghost" type="button" onclick="closeModal()">닫기</button></div>';
+}
+function mtAlleyInput(v){
+  S.data.alleyQ = v;
+  if(alleyTimer) clearTimeout(alleyTimer);
+  alleyTimer = setTimeout(() => mtAlleySearch(v), 250);
+}
+async function mtAlleySearch(q){
+  const seq = ++alleySeq;
+  S.data.alleyLoading = true;
+  S.data.alleyErr = "";
+  mtAlleyPaint();
+  const term = mtAlleyNorm(q);
+  let path = ALLEY_TB + "?select=id,name,sido,sigungu,dong,address,is_featured&order=is_featured.desc,name.asc&limit=30";
+  if(term) path += "&or=(name.ilike.*" + encodeURIComponent(term) + "*,dong.ilike.*" + encodeURIComponent(term) + "*,sigungu.ilike.*" + encodeURIComponent(term) + "*)";
+  try{
+    const rows = await sbFetch(path);
+    if(seq !== alleySeq) return;
+    S.data.alleyRows = Array.isArray(rows) ? rows : [];
+    S.data.alleyLoading = false;
+    mtAlleyPaint();
+  } catch(e){
+    if(seq !== alleySeq) return;
+    S.data.alleyRows = null;
+    S.data.alleyLoading = false;
+    S.data.alleyErr = e.message || "목록을 불러오지 못했습니다.";
+    mtAlleyPaint();
+  }
+}
+function mtAlleyListHTML(){
+  const q = S.data.alleyQ || "";
+  const rows = S.data.alleyRows;
+  if(S.data.alleyLoading) return '<div class="alley-empty">볼링장 목록을 불러오는 중…</div>';
+  if(S.data.alleyErr) return '<div class="alley-empty"><b>목록을 불러오지 못했습니다.</b><br>' + esc(S.data.alleyErr) + '<br><br>장소는 직접 입력해도 됩니다.</div>';
+  if(!rows || !rows.length) return '<div class="alley-empty"><b>' + (q ? '‘' + esc(q) + '’에 맞는 볼링장이 없습니다.' : '볼링장 목록이 없습니다.') + '</b><br>' + (q ? '다른 이름이나 지역으로 찾아보거나 ' : '') + '장소를 직접 입력해도 됩니다.</div>';
+  return rows.map((a, i) => {
+    const where = [a.sido, a.sigungu, a.dong].filter(Boolean).join(" ");
+    const sub = a.address || where;
+    return '<button type="button" class="alley-row" onclick="mtAlleyPick(' + i + ')">' +
+      '<b>' + esc(a.name) + (a.is_featured ? '<span class="feat">추천</span>' : '') + '</b>' +
+      '<span class="meta">' + esc(sub || "") + (a.address && where ? ' · ' + esc(where) : '') + '</span>' +
+    '</button>';
+  }).join("");
+}
+function mtAlleyPaint(){
+  const box = $("alleyList");
+  if(box) box.innerHTML = mtAlleyListHTML();
+}
+function mtAlleyPick(i){
+  const a = (S.data.alleyRows || [])[i];
+  if(!a) return;
+  const el = $("mtPlace");
+  if(el) el.value = a.name;
+  const f = S.data.mtForm;
+  if(f && f.draft) f.draft.place = a.name;
+  closeModal();
+  toast("장소를 채웠습니다", a.name + (a.address ? " · " + a.address : ""));
 }
 async function mtPrefill(kind){
   mtFormRead();
@@ -8199,6 +8633,37 @@ async function bdaySave(){
     if(btn){ btn.disabled = false; btn.textContent = "저장"; }
   }
 }
+/* 운영진: 회원 계정의 비밀번호를 바로 초기화한다 (admin_reset_password) */
+function adminPwReset(uid, username){
+  openModal('<h3>비밀번호 초기화</h3><p><b>' + esc(username) + '</b> 계정의 새 비밀번호를 정해 주세요. 정한 비밀번호를 그 회원에게 직접 알려 주면 됩니다.</p>' +
+    '<div class="field" style="margin-top:12px"><label class="f" for="admPw1">새 비밀번호</label><div class="pw-wrap"><input type="password" id="admPw1" autocomplete="new-password" placeholder="8자 이상"><button type="button" class="pwtoggle" onclick="togglePw(\'admPw1\', this)" aria-label="비밀번호 보기">보기</button></div></div>' +
+    '<div class="field"><label class="f" for="admPw2">새 비밀번호 확인</label><input type="password" id="admPw2" autocomplete="new-password" placeholder="한 번 더 입력"></div>' +
+    '<p class="hint">8~72자. 초기화하면 기존 비밀번호는 바로 쓸 수 없게 됩니다.</p>' +
+    '<p class="err" id="admPwErr"></p>' +
+    '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="closeModal()">취소</button>' +
+      '<button class="primary" type="button" id="admPwBtn" onclick="adminPwResetDo(\'' + uid + '\',\'' + esc(username) + '\')">초기화</button></div>');
+}
+async function adminPwResetDo(uid, username){
+  const pw = (($("admPw1") || {}).value || "");
+  const pw2 = (($("admPw2") || {}).value || "");
+  const err = $("admPwErr"), btn = $("admPwBtn");
+  if(err) err.textContent = "";
+  if(pw.length < 8){ if(err) err.textContent = "비밀번호는 8자 이상으로 정해 주세요."; return; }
+  if(pw !== pw2){ if(err) err.textContent = "새 비밀번호가 서로 다릅니다."; return; }
+  if(btn){ btn.disabled = true; btn.textContent = "초기화 중…"; }
+  try{
+    await rpc("admin_reset_password", { p_user_id: uid, p_new_password: pw });
+    openModal('<h3>비밀번호를 초기화했습니다</h3><p><b>' + esc(username) + '</b> 계정의 새 비밀번호입니다. 회원에게 직접 전달해 주세요.</p>' +
+      '<div class="rc-idbox"><span class="lb">새 비밀번호</span><b style="font-size:17px">' + esc(pw) + '</b></div>' +
+      '<p class="hint" style="margin-top:10px">이 창을 닫으면 다시 볼 수 없습니다. 전달한 뒤에는 회원이 직접 바꾸는 것이 안전합니다.</p>' +
+      '<div class="rc-modal-acts"><button class="primary" type="button" onclick="closeModal()">확인</button></div>');
+    toast("비밀번호를 초기화했습니다", username || "");
+  } catch(e){
+    if(err) err.textContent = (({ FORBIDDEN: "운영진만 할 수 있습니다.", NOT_FOUND: "계정을 찾을 수 없습니다.", WEAK_PASSWORD: "비밀번호는 8자 이상으로 정해 주세요." })[String(e.message || "").toUpperCase()]) || (e.message || "초기화하지 못했습니다.");
+    if(btn){ btn.disabled = false; btn.textContent = "초기화"; }
+  }
+}
+
 /* 운영진: 가입 계정의 생일 채우기 */
 function adminBdayEdit(uid, name){
   const acc = (S.data.accounts || []).filter(a => a.id === uid)[0] || {};
