@@ -8453,7 +8453,7 @@ function rcRender(){
         rcStatBox(rcNum(Object.keys(members).length), "참여 회원") +
       '</div>' +
       '<div class="mt-seg" style="margin-top:14px">' +
-        ['all:전체', 'regular:정모', 'flash:벙개'].map(x => {
+        ['all:전체', 'regular:정기전·정기벙', 'flash:벙개'].map(x => {
           const k = x.split(":")[0], t = x.split(":")[1];
           return '<button type="button" class="' + (f === k ? "on" : "") + '" onclick="rcSetFilter(\'' + k + '\')">' + t + '</button>';
         }).join("") +
@@ -8494,7 +8494,7 @@ function rcCardHTML(m, expanded){
       '<span class="val">' + rcNum(u.avg, true) + '</span>' +
       '<span class="sub">최고 ' + u.best + '</span></div>').join("");
   return '<article class="rc-card">' +
-    '<div class="rc-top"><span class="mt-kind ' + (m.kind === "flash" ? "flash" : "regular") + '"><span class="dot"></span>' + mtKindLabel(m.kind) + '</span>' +
+    '<div class="rc-top"><span class="mt-kind ' + (m.kind === "flash" ? "flash" : "regular") + '"><span class="dot"></span>' + (m.kind === "flash" ? "벙개" : "정기전·정기벙") + '</span>' +
       '<span class="rc-when">' + esc(mtDateLabel(m.meeting_date)) + (m.meeting_time ? ' · ' + esc(mtTimeLabel(m.meeting_time)) : '') + (mtIsPast(m) ? '' : ' · 예정') + '</span>' +
       '<span class="mt-dday ' + mtDday(m.meeting_date).cls + '" style="margin-left:auto">' + esc(mtDday(m.meeting_date).t) + '</span></div>' +
     '<h3 class="rc-title">' + esc(m.title || "모임") + '</h3>' +
