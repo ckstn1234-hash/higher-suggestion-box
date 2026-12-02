@@ -5478,7 +5478,6 @@ function hrPostHTML(p){
         cmts.map(c => hrCommentHTML(c, p.id)).join("") +
         '<div class="hr-newc">' +
           '<input type="text" id="hrc-' + p.id + '" maxlength="1000" placeholder="댓글 달기… (@로 회원 태그)" value="' + esc(drafts[p.id] || "") + '" oninput="hrInput(event,\'' + p.id + '\')" onkeydown="if(event.key===\'Enter\'){event.preventDefault();hrComment(\'' + p.id + '\');}">' +
-          '<button type="button" class="hr-at" onclick="hrMentionToggle(\'' + p.id + '\')" aria-label="회원 태그">@</button>' +
           '<button type="button" id="hrcb-' + p.id + '" onclick="hrComment(\'' + p.id + '\')">등록</button>' +
         '</div>' +
         '<div class="hr-ment-host" id="hrMent-' + p.id + '">' + ((S.data.hrMention && S.data.hrMention.field === p.id) ? hrMentionPanelHTML(p.id, S.data.hrMention.query || "") : "") + '</div>' +
