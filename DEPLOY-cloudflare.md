@@ -7,12 +7,39 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v38 (Production, 2026-12-02 22:02, 활성 배포 `https://fed3585b.higher-club.pages.dev`, index 해시 `ff5c8fc2…`, sw `69190ca8…`) |
-| 배포 확인용 주소 | https://fed3585b.higher-club.pages.dev (v38 은 `fed3585b`; v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v38-2026-12-02` |
-| 업로드한 파일 | index.html, privacy.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (10개) |
-| 소스 | `work/higher-suggestion-box-live/` (git `66da5ac`), `work/higher-pages-v38.zip` (QA는 `work/higher-pages-v38-qa.zip` + 하니스 `qa/v38qa.html`) |
-| 검증 | 배포본 `/` sha256 `ff5c8fc2…`, `/sw.js` `69190ca8…`, 로컬과 동일, `VERSION` `higher-v38-2026-12-02`, 운영 HTML에 `plCardHTML`·`투표 만들기`·`poll_created` 존재 |
+| 현재 배포 | v39 (Production, 2026-12-02 22:31, 활성 배포 `https://2fa1c639.higher-club.pages.dev`, index 517,392 bytes, sw `543804d1…`) |
+| 배포 확인용 주소 | https://2fa1c639.higher-club.pages.dev (v39; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v39-2026-12-02` |
+| 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
+| 소스 | `work/higher-suggestion-box-live/` (git `ee8a4f8`), `work/higher-pages-v39.zip` (QA는 `work/higher-pages-v39-qa.zip` + 하니스 `qa/v39qa.html`) |
+| 검증 | 배포본 `/` 에 `hrOpenComments`·`rcFindIdOpen`·`mtAlleyOpen`·`adminPwReset`·`memberFormFocus` 존재, `/sw.js` `VERSION` `higher-v39-2026-12-02` (로컬과 같은 바이트), 활성 배포 `2fa1c639` |
+
+## v39에 들어간 변경 (2026-12-02 22:31) — 인스타식 댓글 바텀시트 · 아이디 찾기/비밀번호 재설정 · 볼링장 검색
+
+사용자 요청: “HighRoll 댓글을 인스타그램처럼(피드엔 최신 1~2개만, 말풍선·`댓글 N개 모두 보기`를 누르면 바텀시트)”, “무료 아이디 찾기·비밀번호 재설정”, “모임 장소에서 전국 볼링장을 앱 안에서 검색”. 추가 지적: “회원관리에서 아래쪽 회원의 `수정`을 누르면 폼이 위에 열리는데 화면이 따라 올라가지 않는다”.
+
+1. **HighRoll 댓글 바텀시트 (`#highroll`)** — 피드 카드는 좋아요·말풍선 바와 **최신 댓글 2개**(`<b>이름</b> 내용`, 한 줄 말줄임)만 남기고, 2개를 넘으면 `댓글 N개 모두 보기`를 붙였다. 말풍선/`모두 보기`/미리보기 줄을 누르면 인스타그램처럼 시트가 아래에서 올라온다(모바일 바텀시트, 641px 이상은 가운데 모달). 시트 = 헤더(`댓글`·×) + 원글 요약(아바타·이름·캡션) + 스크롤 목록(아바타·이름·시간·본문·`@` 하이라이트·본인/운영진 ×) + 하단 고정 입력바(내 아바타·`댓글 달기… (@로 회원 태그)`·`게시`). 댓글이 없으면 “첫 댓글을 남겨보세요!”, `@`를 직접 치면 회원 자동완성 칩(별도 `@` 버튼 없음), 등록 즉시 목록 맨 아래로 스크롤하고 카드의 댓글 수·미리보기도 함께 갱신한다. 댓글이 다른 기기에서 달려도 시트 목록이 따라 갱신된다.
+2. **아이디 찾기 / 비밀번호 재설정 (`#login`)** — 로그인 카드의 `회원가입` 스위치 아래에 `아이디 찾기 · 비밀번호 재설정` 링크. 아이디 찾기는 이름 + (생년월일 또는 전화번호)로 `find_login_id`를 부르고, 찾은 아이디를 크게 보여 준 뒤 `로그인에 채우기`로 아이디 칸을 채운다. 비밀번호 재설정은 ① 아이디·이름·생년월일(+ 저장된 전화번호) 본인 확인 → ② 새 비밀번호·확인 2단계이며 `reset_password_with_identity`로 즉시 바꾼다. 생년월일은 숫자만 치면 `1995-07-21`로 자동 정리되는 입력칸이다(모바일 숫자 키패드). 실패는 어느 항목이 틀렸는지 알려 주지 않고, 10분에 5회 제한·8자 이상 규칙을 그대로 안내한다.
+3. **회원관리 비밀번호 초기화 (`#admin-members`)** — 계정 목록의 각 회원(본인 제외)에 `비밀번호 초기화` 버튼. 새 비밀번호를 정하면 `admin_reset_password`로 바꾸고, 방금 정한 비밀번호를 큰 글씨로 한 번 보여 준다(닫으면 다시 볼 수 없음).
+4. **회원 수정 폼 자동 스크롤** — 목록 아래쪽 회원의 `수정`을 눌러도 폼이 화면에 바로 보이도록 `scrollIntoView({block:'start'})`(헤더 높이만큼 여백) + 1.15초 파란 테두리 강조. 손으로 올릴 필요가 없다.
+5. **전국 볼링장 검색 (`#meetings`)** — 모임 만들기 장소칸의 돋보기(지도 새 창)를 **앱 안 볼링장 검색 모달**로 바꿨다. `public.bowling_alleys`(1,025곳, 볼링장 DB 작업에서 적재)에서 250ms 디바운스로 `name`·`dong`·`sigungu`를 `ilike` 검색하고, 지역·주소를 함께 보여 주며 클럽 추천(아리테 볼링장·뉴스타볼링장)은 `추천` 배지로 먼저 나온다. 고르면 장소칸이 상호명으로 채워지고 모달이 닫힌다. 목록을 못 불러와도 “장소는 직접 입력해도 됩니다”로 안내만 한다.
+6. **가입 시 전화번호** — 신규 가입은 물론 명단에서 고르는 기존 회원 가입에도 `전화번호(선택)` 칸을 두어 `set_my_phone`으로 저장한다(아이디 찾기·비밀번호 재설정의 본인 확인에 쓰임).
+7. **DB** — `db/schema_v13_recovery.sql`(네이티브 앱 계약과 동일): `profiles.phone`, `find_login_id`·`reset_password_with_identity`·`admin_reset_password`·`set_my_phone`·`admin_set_phone`, `auth_recovery_attempts`. `bowling_alleys`는 RLS `authenticated` SELECT.
+8. **`sw.js`** — `VERSION` `higher-v39-2026-12-02`.
+
+### 검증 (2026-12-02 22:12~22:32, 미리보기 `v39qa` + 임시 계정 2명 · 끝나고 삭제)
+
+- **댓글 시트(390 실제 UI)** — QA 글로 시트 열기 → “첫 댓글을 남겨보세요!” → 댓글 1개 등록(목록·카드 `댓글 1`·미리보기 즉시 반영) → 2개(미리보기 2줄, `모두 보기` 없음) → 3개(`댓글 3개 모두 보기` + 최신 2줄) → 4개. `게시` 연속 2회(등록 뒤 버튼이 다시 살아남 — 처음엔 비활성으로 남던 버그를 QA에서 잡아 고쳤다). `@` 입력 → 회원 칩 → 칩 선택 시 `@이준행` 삽입(실제 발송 알림을 피해 그 댓글은 지우고 일반 댓글로 시험). 본인 댓글 `×` 삭제 확인창 → 목록·카드 수 즉시 갱신. 시트 닫기(×·바깥 터치·Esc), 다른 탭으로 이동 시 자동 닫힘.
+- **레이아웃** — 390·360은 바텀시트, 768은 가운데 모달. 세 폭 모두 가로 넘침 없고 하단 입력바·`게시`가 화면 안에 들어온다.
+- **아이디 찾기** — 이름+전화번호(`010-3919-0022`)로 `v39uibfd2b` 찾기 성공 → `로그인에 채우기`로 아이디 칸 자동 입력·비밀번호 포커스. 없는 정보는 “일치하는 계정을 찾지 못했습니다”.
+- **비밀번호 재설정** — 2단계로 새 비밀번호(`V39New!2026`) 설정 → 성공 화면 → 그 비밀번호로 실제 로그인까지 확인. 다른 비밀번호 확인·8자 미만은 화면에서 막힌다. 본인 확인이 틀리면 1단계로 돌아가 안내.
+- **운영진 비밀번호 초기화** — `admin_reset_password`로 `V39Admin!77` 설정 → 기존 비밀번호 로그인 400(`invalid_credentials`), 새 비밀번호 200 확인. 화면에도 새 비밀번호가 한 번 표시된다.
+- **회원 수정 폼** — 목록 맨 아래(김민지) `수정` → 폼으로 자동 스크롤·강조(스크린샷 `browser/v39-member-edit-scroll-390-2026-12-02-222347.png`).
+- **볼링장 검색** — `시흥` 검색 결과(주소 포함), `뉴스타` 3건, 추천 우선 정렬. 운영에서 `뉴스타볼링장` 선택 → 장소칸 `뉴스타볼링장` + 토스트 `경기도 시흥시 정왕대로 64 메가쇼핑몰 501~503호`.
+- **운영 반영** — `https://higher-club.pages.dev` 활성 배포 `https://2fa1c639.higher-club.pages.dev`, `/sw.js` `VERSION` `higher-v39-2026-12-02`, 운영 HTML에 `hrOpenComments`·`rcDateMask`·`mtAlleyOpen`·`adminPwReset`·`memberFormFocus` 존재.
+- **정리** — 임시 계정 2명·QA 글 1건·댓글 4건·본인 확인 시도 기록 삭제 → `profiles 3 · auth.users 3 · highroll_posts 2 · highroll_comments 2 · suggestions 1` 원상 복구. 미리보기 `v39qa` 배포 3개 삭제 → `v39qa.higher-club.pages.dev` **404**. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `browser/v39-comments-sheet-390.png`(댓글 시트), `browser/v39-find-id-390.png`(아이디 찾기), `browser/v39-alley-search-390.png`(볼링장 검색), `browser/v39-comments-sheet-empty-390.png`, `browser/v39-comments-sheet-360.png`, `browser/v39-comments-sheet-768.png`, `browser/v39-member-edit-scroll-390.png`.
+- **알아 둘 것** — ①`profiles.phone`은 이제 가입 때만 채워지므로, 예전에 가입한 회원이 전화번호를 넣지 않았으면 아이디 찾기는 생년월일로만 된다(운영진 `admin_set_phone` API는 있으나 웹앱 화면에는 아직 없다). ②생년월일 입력이 `type="date"`가 아니라 숫자 자동 정리 텍스트인 이유: 원격 QA에서 네이티브 날짜 피커 입력이 불안정했고, 숫자 키패드가 더 빨라서다. ③볼링장 검색은 로그인 회원만(테이블 RLS `authenticated`).
 
 ## v38에 들어간 변경 (2026-12-02 22:02) — 모임 탭 사진 투표(운영진 전용 생성)
 
