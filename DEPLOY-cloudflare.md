@@ -11,7 +11,7 @@
 | 배포 확인용 주소 | https://3c4c63ee.higher-club.pages.dev (v40; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
 | 캐시 버전 | `higher-v40-2026-12-03` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md, privacy.html (10개) |
-| 소스 | `work/higher-suggestion-box-live/` (git v40 커밋), `work/higher-pages-v40.zip` (QA는 `work/higher-pages-v40-qa.zip` + 하니스 `qa/v40qa.html`) |
+| 소스 | `work/higher-suggestion-box-live/` (git `35374b0`), `work/higher-pages-v40.zip` (QA는 `work/higher-pages-v40-qa.zip` + 하니스 `qa/v40qa.html`) |
 | 검증 | 배포본 `/` 가 로컬과 같은 바이트(index md5 `dd62cbbf…`), `t710`·`t-quick`·`tOnBack` 존재, `/sw.js` `VERSION` `higher-v40-2026-12-03` (md5 `777b4c39…` 로컬과 동일), 활성 배포 `3c4c63ee` |
 
 ## v40에 들어간 변경 (2026-12-03 03:07 KST) — 모임·기록 칠텐(7TEN) UI · 하단 뒤로가기
