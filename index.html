@@ -787,6 +787,7 @@
   .ibtn:active{transform:scale(.97)}
   .ibtn .tiny{font-size:13px}
   .ibtn.primary{background:linear-gradient(180deg,#f6ae38,#eda018);border-color:rgba(255,255,255,.18);color:#2a1a00;box-shadow:0 2px 8px rgba(240,160,32,.3)}
+  .ibtn.primary.install{background:rgba(240,160,32,.12);border-color:rgba(240,160,32,.42);color:#ffd9a0;box-shadow:none}
   .ibtn.mode{border-color:rgba(240,160,32,.42);background:rgba(240,160,32,.14);color:#ffd9a0;height:32px;padding:0 10px;font-size:11.5px}
   .ibtn.mode.on{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff}
   .ibtn.bell{padding:0 9px}
@@ -1043,6 +1044,7 @@
   .sugcmt-send{border-radius:11px;background:var(--v-navy);padding:10px 14px;font-size:12px;font-weight:800}
 
   /* 내 건의 */
+  @media(min-width:761px){ .sug-card{max-width:680px;margin:0 auto} }
   .sug-hd{margin:0 0 8px;gap:10px;align-items:flex-end}
   .sug-title{min-width:0}
   .sug-title .eyebrow{margin:0 0 3px}
@@ -2276,7 +2278,7 @@ function vSuggest(){
   const mine = S.data.sgTab === "mine";
   const n = mySugList().length;
   $("app").innerHTML =
-    '<div class="card pad">' +
+    '<div class="card pad sug-card">' +
       '<div class="sug-hd">' +
         '<div class="sug-title"><span class="eyebrow">Anonymous</span><h2 class="sec">익명 건의함</h2></div>' +
         '<button type="button" id="sgTabMine" class="sug-switch' + (mine ? " on" : "") + '" onclick="setSgTab(\'' + (mine ? "write" : "mine") + '\')" aria-label="' + (mine ? "건의하기로 돌아가기" : "내 건의 보기") + '">' +
@@ -5934,7 +5936,7 @@ async function hrNotifyMentions(kind, postId, commentId, text, preview){
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   S.installPrompt = e;
-  const b = $("installBtn"); if(b){ b.classList.add("primary"); }
+  const b = $("installBtn"); if(b){ b.classList.add("primary", "install"); }
 });
 window.addEventListener("appinstalled", () => {
   S.installPrompt = null;

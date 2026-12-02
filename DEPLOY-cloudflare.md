@@ -7,12 +7,31 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v34 (Production, 2026-12-02 00:19, 활성 배포 `https://fc5ed0b7.higher-club.pages.dev`, 해시 `8d135bbd…`) |
-| 배포 확인용 주소 | https://fc5ed0b7.higher-club.pages.dev (v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v34-2026-12-02` |
+| 현재 배포 | v35 (Production, 2026-12-02 20:28, 활성 배포 `https://af07d2fa.higher-club.pages.dev`, 해시 `470002702c05…`) |
+| 배포 확인용 주소 | https://af07d2fa.higher-club.pages.dev (v35 첫 배포는 `1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v35-2026-12-02` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v34.zip` (검증은 미리보기 `v34qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v34qa.html`) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `8d135bbd…` / `ad8c8ede…` / `0d19f86e…` / `0400fa65…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v34-2026-12-02`, 라이브 HTML에 `NAV.member` 3탭·`NAV.admin` 4탭만 존재 |
+| 소스 | `work/higher-suggestion-box-live/` (git `b4b96a4`), `work/higher-pages-v35.zip` (검증은 미리보기 `v35qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v35qa.html`) |
+| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `470002702c05…` / `ba367cfbe86a…` / `9f93c53d94db…` / `0d5333a38a87…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v35-2026-12-02`, 운영 HTML에 `sug-card`·`NAV_ICONS`·`brand-sub`·`Designed &amp; Developed by Chancellor` 존재 |
+
+## v35에 들어간 변경 (2026-12-02 20:28) — “대기업이 만든 앱처럼” 전체 UI/UX 개편
+
+사용자 요청: HIGHER 볼링클럽 웹앱 전체 UI/UX를 더 편리하고 예쁘고 자연스럽게 업그레이드.
+
+1. **디자인 시스템** — `--v-*` 토큰으로 색·여백·라운드·그림자 통일. Pretendard/Apple SD Gothic Neo 타이포 위계, 14~22px 라운드, 얇은 보더 + 소프트 섀도, 네이비/핑크 포인트 정제. 카드·표·입력·버튼·배지·칩 전면 재정의.
+2. **내비게이션** — 모바일은 고정 상단 헤더 + **하단 탭 바**(`env(safe-area-inset-bottom)`, 라인 아이콘, 활성 인디케이터, HighRoll 핑크 유지, 미읽음 배지). 768px 이상은 상단 중앙 **세그먼트 내비** + 1040px 중앙 컨테이너. 모바일 헤더는 로고 + `HIGHER` + 아이콘 버튼으로 정리(전체 이름은 스크린리더에 유지).
+3. **피드백** — 버튼/카드 `active:scale`, 토스트, 로딩 스켈레톤, 모바일 **바텀시트** 모달(페이드·슬라이드), 포커스 링, `prefers-reduced-motion` 대응.
+4. **편의성** — 익명 건의 구분을 아이콘 카드로(선택해도 작성 중인 글 유지) + 2000자 카운터, 비밀번호 보기/숨기기, HighRoll 좋아요·댓글 선 아이콘, 회원관리 메타 줄바꿈, 빈 상태/코드박스/내 건의 카드 정돈, 데스크톱 익명 건의 폼 680px 집중 레이아웃.
+5. **유지** — 푸터 `Designed & Developed by Chancellor`, HighRoll(10장 캐러셀·24시간 스토리·더블탭 좋아요·조회자 목록·20초 갱신·핑크 톤), 익명 건의(작성 기본 화면·내 건의·`HG-XXXXXX`·양방향 삭제·시트 동기화), Supabase·Apps Script 연동·익명 보장 로직, 회원 3탭/운영진 4탭.
+6. **`sw.js`** — `VERSION` `higher-v35-2026-12-02`.
+
+### 검증 (2026-12-02 20:10~20:30, 미리보기 `v35qa` + 임시 계정 2개 · 끝나고 삭제)
+
+- **레이아웃** — 390×844·360×760·768×1024·1200×800 모두 문서 가로 넘침 **0px**, JS 오류 0건. 모바일 하단 탭 65px·헤더 55px, 768+ 헤더 110px·세그먼트 내비 45px.
+- **화면** — 회원: HighRoll(스토리·3장 캐러셀·좋아요·댓글), 회원 명단(19명·검색·아바타), 익명 건의(칩 선택 후에도 입력 유지·카운터 38자), 내 건의 빈 상태, 로그인(비밀번호 보기 전환). 운영진: 건의함 관리(세그먼트 필터·상태·의견), 회원관리(카드·계정 역할). 모달 바텀시트·토스트 확인.
+- **운영 반영** — 위 표의 해시가 로컬과 동일, `VERSION` `higher-v35-2026-12-02`, GitHub `b4b96a4` 푸시.
+- **정리** — v35qa 미리보기 배포 6개 전부 삭제(`v35qa.higher-club.pages.dev` **404**), 임시 계정 2개 삭제 → `profiles 3 · auth.users 3 · suggestions 1 · comments 0 · posts 2` 원상 복구. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `work/higher-suggestion-webapp/screenshots/higher-v35-*.png` (390 HighRoll·회원 명단·익명 건의·내 건의·로그인·운영진, 360, 768, 1920 데스크톱).
 
 ## v34에 들어간 변경 (2026-12-02 00:19) — 회계장부·미납회비·점수·티어·통계요약 탭 제거
 
