@@ -7759,7 +7759,7 @@ async function mtAlleySearch(q){
   S.data.alleyErr = "";
   mtAlleyPaint();
   const term = mtAlleyNorm(q);
-  let path = ALLEY_TB + "?select=id,name,sido,sigungu,dong,address,is_featured&order=is_featured.desc,name.asc&limit=30";
+  let path = ALLEY_TB + "?select=id,name,sido,sigungu,dong,address,is_featured,featured_rank&order=featured_rank.asc,name.asc&limit=30";
   if(term) path += "&or=(name.ilike.*" + encodeURIComponent(term) + "*,dong.ilike.*" + encodeURIComponent(term) + "*,sigungu.ilike.*" + encodeURIComponent(term) + "*)";
   try{
     const rows = await sbFetch(path);

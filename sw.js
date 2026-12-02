@@ -4,7 +4,7 @@
  * - Supabase / Apps Script API 요청은 절대 캐시하지 않는다(항상 실시간).
  * - HighRoll @태그 웹 푸시(잠금화면 알림)를 받아 표시한다.
  */
-const VERSION = "higher-v39.1-2026-12-02";
+const VERSION = "higher-v39.2-2026-12-02";
 const SHELL = [
   "./",
   "./index.html",
