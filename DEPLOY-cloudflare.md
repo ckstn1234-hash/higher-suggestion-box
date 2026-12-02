@@ -7,12 +7,39 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v35 (Production, 2026-12-02 20:28, 활성 배포 `https://af07d2fa.higher-club.pages.dev`, 해시 `470002702c05…`) |
-| 배포 확인용 주소 | https://af07d2fa.higher-club.pages.dev (v35 첫 배포는 `1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v35-2026-12-02` |
-| 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (9개) |
-| 소스 | `work/higher-suggestion-box-live/` (git `b4b96a4`), `work/higher-pages-v35.zip` (검증은 미리보기 `v35qa` + QA 하니스 `work/higher-suggestion-webapp/qa/v35qa.html`) |
-| 검증 | 배포본 `/`·`/sw.js`·`/README.md`·`/manifest.json` sha256 `470002702c05…` / `ba367cfbe86a…` / `9f93c53d94db…` / `0d5333a38a87…` = 로컬과 네 파일 모두 동일, `VERSION` `higher-v35-2026-12-02`, 운영 HTML에 `sug-card`·`NAV_ICONS`·`brand-sub`·`Designed &amp; Developed by Chancellor` 존재 |
+| 현재 배포 | v36 (Production, 2026-12-02 20:58, 활성 배포 `https://c2c3f839.higher-club.pages.dev`, 해시 `42658c8afafa…`) |
+| 배포 확인용 주소 | https://c2c3f839.higher-club.pages.dev (v36 첫 배포는 `993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v36-2026-12-02` |
+| 업로드한 파일 | index.html, privacy.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (10개) |
+| 소스 | `work/higher-suggestion-box-live/` (git `a72c2d8`), `work/higher-pages-v36.zip` |
+| 검증 | 배포본 `/` sha256 `42658c8afafa…`, `/sw.js`·`/manifest.json` 로컬과 동일, `VERSION` `higher-v36-2026-12-02`, `/privacy.html` → 308 `/privacy` **200**(11,383B) |
+
+## v36에 들어간 변경 (2026-12-02 20:44·20:58) — 안드로이드 FCM 네이티브 푸시 브리지 + 개인정보처리방침
+
+사용자 요청: HIGHER 안드로이드 FCM 푸시 2단계 연동과 Play Console 등록용 개인정보처리방침, 최종 APK·AAB.
+
+1. **네이티브 푸시 브리지(앱에서만 동작)** — `HR_NATIVE = window.Capacitor.isNativePlatform()` 일 때만
+   `hrNativeBoot()`·`hrNativeAfterAuth()` 가 PushNotifications 를 사용한다. 앱에 주입되는 `native-bridge.js` 에는
+   `registerPlugin`·`PluginHeaders` 가 없어(APK `assets/native-bridge.js` 확인) `cap.nativePromise`·`cap.nativeCallback`
+   으로 `checkPermissions`·`requestPermissions`·`register`·`addListener` 프록시를 직접 만든다.
+2. **토큰 등록** — `registration` 이벤트의 FCM 토큰을 `localStorage(higher.pushToken)` 에 두고
+   `POST /rest/v1/push_devices?on_conflict=token`(merge-duplicates)로 upsert. 로그인 전에는 저장만 하고 로그인 뒤 올린다.
+3. **알림 탭 이동** — `pushNotificationActionPerformed` → `data.url`/`post_id`/`type` 으로 앱 안에서 이동
+   (`#highroll`, 해당 글, 운영진 `?tab=admin`, 새 익명 건의). 앱이 켜져 있을 때 받은 알림은 토스트로 알린다.
+4. **끄기·로그아웃** — 알림 끄기와 로그아웃 시 `DELETE /rest/v1/push_devices?token=eq.<토큰>` 으로 기기 행을 지운다.
+   끈 상태(`higher.pushOff=1`)는 앱을 다시 열어도 자동 등록하지 않는다. 처음 로그인 때 한 번만 권한을 묻는다.
+5. **알림함 문구 분기** — 앱이면 FCM 상태(켜짐/꺼짐/차단)와 “이 기기에서 알림 받기” 버튼, 브라우저면 기존 웹 푸시 그대로.
+6. **privacy.html** — Google Play 등록용 개인정보처리방침(계정·익명 건의(작성자 정보 미저장)·HighRoll 사진·푸시 토큰,
+   보관·파기, Supabase/Cloudflare/Google(FCM·Sheets) 위탁, 문의 `ckstn1234@gmail.com`). 푸터에 링크 추가.
+7. **`sw.js` v36** — `VERSION` `higher-v36-2026-12-02`, SHELL 에 `./privacy.html` 추가.
+
+### 검증 (2026-12-02 20:40~21:00)
+
+- **v35 UI 유지** — `git diff` 에서 삭제된 줄은 푸터 `Designed &amp; Developed by Chancellor` 한 줄(→ 같은 줄 + 개인정보 링크)뿐. 나머지는 전부 추가.
+- **브라우저(웹 푸시 회귀 없음)** — 운영에 임시 회원(`qa36…`)으로 로그인 → 🔔 알림함이 기존 문구·버튼 그대로(스크린샷 `browser/v36-live-inbox-web-2026-12-02-205545.png`), 로그아웃 후 계정 삭제(`profiles 3 · auth.users 3` 원복).
+- **앱 분기 단위검사 20/20 PASS** — `scratch/fcm/bridge-test.mjs`: 실제 브리지 모양(`nativePromise`/`nativeCallback`, `registerPlugin` 없음)에서 토큰 저장·upsert 본문·알림 탭 이동(글 id/해시/건의함)·끄기 DELETE·로그인 전 미전송.
+- **개인정보처리방침** — `https://higher-club.pages.dev/privacy.html` → `308 /privacy` → **200**, 11,383B, 모바일·데스크톱 레이아웃 확인.
+- **정리** — QA 미리보기 `v36qa` 배포 삭제(`3f077af5` → 삭제됨), 임시 계정 전부 삭제.
 
 ## v35에 들어간 변경 (2026-12-02 20:28) — “대기업이 만든 앱처럼” 전체 UI/UX 개편
 
