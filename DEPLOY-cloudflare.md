@@ -7,12 +7,35 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v37 (Production, 2026-12-02 21:26, 활성 배포 `https://f4cf1f25.higher-club.pages.dev`, index 해시 `51d978dd3275…`, sw `e2a311de79aa…`) |
-| 배포 확인용 주소 | https://f4cf1f25.higher-club.pages.dev (v37 은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v37-2026-12-02` |
+| 현재 배포 | v38 (Production, 2026-12-02 22:02, 활성 배포 `https://fed3585b.higher-club.pages.dev`, index 해시 `ff5c8fc2…`, sw `69190ca8…`) |
+| 배포 확인용 주소 | https://fed3585b.higher-club.pages.dev (v38 은 `fed3585b`; v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v38-2026-12-02` |
 | 업로드한 파일 | index.html, privacy.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md (10개) |
-| 소스 | `work/higher-suggestion-box-live/` (git `3d07600`), `work/higher-pages-v37.zip` (QA는 `work/higher-pages-v37-qa.zip` + 하니스 `qa/v37qa.html`) |
-| 검증 | 배포본 `/` sha256 `51d978dd3275…`, `/sw.js` `e2a311de79aa…`, `/manifest.json`·`/README.md` 로컬과 4개 모두 동일, `VERSION` `higher-v37-2026-12-02`, 운영 HTML에 `vMeetings`·`bday-overlay`·`앱 기능 추가` 존재 |
+| 소스 | `work/higher-suggestion-box-live/` (git `66da5ac`), `work/higher-pages-v38.zip` (QA는 `work/higher-pages-v38-qa.zip` + 하니스 `qa/v38qa.html`) |
+| 검증 | 배포본 `/` sha256 `ff5c8fc2…`, `/sw.js` `69190ca8…`, 로컬과 동일, `VERSION` `higher-v38-2026-12-02`, 운영 HTML에 `plCardHTML`·`투표 만들기`·`poll_created` 존재 |
+
+## v38에 들어간 변경 (2026-12-02 22:02) — 모임 탭 사진 투표(운영진 전용 생성)
+
+사용자 요청: "HIGHER 웹앱 모임 탭 사진 투표(Poll) 기능 추가" + 추가 지시 "**투표 만들기 권한을 운영진 전용으로 제한**(버튼·모달·DB RLS), 참여·결과 확인은 전원, 마감/삭제도 운영진 전용".
+
+1. **모임 탭 (`#meetings`)** — 상단 세그먼트를 `전체 · 정모 · 벙개 · 투표` 4개로 늘리고, 플로팅 버튼에 보라색 **`투표`**를 추가했다. `투표` 버튼과 만들기 모달은 `role='admin'`에게만 그려진다(회원 화면에는 없음). `전체`는 진행 중인 투표 → 마감된 투표 → 다가오는 정모·벙개 → 지난 모임 순으로 보여 준다.
+2. **투표 만들기 모달** — 제목(80자), 설명(선택, 1000자), 마감 일시(선택·비우면 상시, KST +09:00으로 저장), `복수 선택 허용`·`익명 투표`·`클럽원에게 푸시 발송` 토글, 항목 2~10개. 항목마다 텍스트와 사진 1장을 붙일 수 있고, 사진은 기존 `hrPrepImage`(1600px JPEG) → Supabase Storage `highroll-images/<uid>/poll-…` 업로드, 선택 즉시 썸네일 미리보기·변경·빼기가 된다. 사진만 있는 항목도 허용한다.
+3. **카카오톡 스타일 카드** — 진행중/마감·익명·복수선택 배지, 작성자(서버가 `profiles`에서 확정), 마감 일시, 참여 인원. 사진 항목은 56px 정사각 썸네일(누르면 크게 보기). 투표 전 라디오/체크박스 선택 후 `투표하기`, 투표 후 **득표율 막대·득표수(표/%)·내 선택 강조**와 `다시 투표하기`(이전 표는 서버가 정리). 익명이 아닌 투표는 득표수를 눌러 **투표한 회원 명단**(항목별 이름 칩)을 보고, 익명 투표는 toast로 안내하고 명단을 주지 않는다. 운영진은 `마감하기`·`삭제`.
+4. **푸시** — `send-highroll-push` **v1.4.0**(배포 버전 11)에 `poll_created` kind 추가. JWT 확인 → `club_polls.created_by` 본인 확인 → `push_sent_at` 조건부 PATCH로 1회 클레임 → 본인 제외 전원에게 웹 푸시 + FCM. 문구 `HIGHER · 투표` / `[투표] {제목} 투표가 등록되었어요!`, 누르면 `#meetings`(PWA `sw.js` 기본 이동에도 `poll_created` 추가).
+5. **DB** — `db/schema_v12_polls.sql`: `club_polls`·`club_poll_options`·`club_poll_votes` + `poll_option_stats()`·`poll_voters()`. RLS: 투표/항목 INSERT·UPDATE·DELETE는 `public.is_admin()`만, `anon` 전면 차단, 투표 기록 SELECT는 **내 행만**(익명 보장), 득표수는 SECURITY DEFINER 함수가 숫자만 돌려주고 명단은 익명이 아닐 때만. 단일 선택이면 트리거가 같은 사람의 이전 표를 지우고, 마감(시각 포함) 후 INSERT는 `마감된 투표입니다.`(22023)로 거부. 작성자 이름·투표자 표시 이름은 서버 트리거가 `profiles`에서 찍는다.
+6. **`sw.js`** — `VERSION` `higher-v38-2026-12-02`.
+
+### 검증 (2026-12-02 21:40~22:05, 미리보기 `v38qa` + 임시 계정 2명 · 끝나고 삭제)
+
+- **백엔드 E2E** `work/v38-polls-e2e.py` **48/48 PASS** — anon 차단, 일반 회원 투표/항목 생성 차단(RLS 403), 운영진 생성·작성자명 서버 확정, 단일 선택 재투표 시 한 행만, 내 행만 조회(운영진도 남의 행 불가), 일반 투표 명단 공개·익명 명단 비공개(운영진 포함), 복수 선택 2행 유지·내 표 삭제, 다른 투표 항목 거부, 회원 마감/수정/삭제/항목 삭제 불가, 마감 후·마감 시각 경과 후 투표 거부, 삭제 cascade, `push_sent_at` 1회 클레임.
+- **푸시(발송 없이 검증)** — 토큰 없음 401, 잘못된 id 400, 없는 투표 404, 남의 투표 403 `not_poll_author`, `push_sent_at` 선점 시 200 `skipped: duplicate` 2회. 실제 발송은 클럽원 알림이 가므로 하지 않았다(같은 `sendOne`·FCM 경로는 11-29 테스트 37/37로 검증됨).
+- **UI E2E(390)** — 운영진 로그인 → 모임 탭 `투표` FAB → 제목·설명·마감(2026-12-05, 시간 미입력→23:59)·항목 3개(사진 3장 업로드, 3번은 사진만) → 카드에서 썸네일·`0명 참여` 확인. 회원 로그인 → **투표 FAB 없음** 확인 → `아리테 근처 고기집` 투표 → `1표 100% · 내 선택` 막대 → 득표수 눌러 명단(`QA투표회원`) → `다시 투표하기`로 `시흥 브런치 카페`로 변경(이전 항목 0표) → 익명·복수 선택·상시 투표 생성 후 두 항목 선택(각 1표, `내 선택 2개`) → 익명 득표수 누르면 명단 대신 안내 toast → 운영진 `마감하기` → `마감된 투표입니다`·재투표 버튼 사라짐 → `삭제` 2건.
+- **레이아웃** — 390·360·768 모두 가로 넘침 없음, 360에서 필터 4칸·플로팅 버튼 3개+위로가 한 줄, 768은 카드 폭·막대가 자연스럽게 늘어난다.
+- **운영 반영** — 배포본 `/` sha256 `ff5c8fc2…`, `/sw.js` `69190ca8…` 로컬과 동일, `VERSION` `higher-v38-2026-12-02`, 운영 HTML에 `plCardHTML`·`투표 만들기`·`poll_created` 존재. 활성 배포 `https://fed3585b.higher-club.pages.dev`. GitHub `66da5ac`.
+- **정리** — 미리보기 `v38qa` 배포 3개 삭제(`v38qa.higher-club.pages.dev` **404**). 임시 계정 2개·투표 2건·사진 3장 삭제 → `profiles 3 · auth.users 3 · club_polls 0 · club_poll_options 0 · club_poll_votes 0 · highroll_posts 2 · suggestions 1 · push_subscriptions 2 · push_devices 0` 원상 복구(작업 중 실제 회원이 만든 정모 `오늘 나와` 1건은 그대로 두었다). 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `browser/v38-poll-create-390.png`, `browser/v38-poll-card-390.png`, `browser/v38-poll-result-390.png`, `browser/v38-poll-voters-390.png`, `browser/v38-poll-360.png`, `browser/v38-poll-768.png`, `browser/v38-poll-create-empty-390.png`, `browser/v38-poll-create-filled-390.png`.
+- **알아 둘 것** — ①실제 투표 푸시는 클럽원 알림이 가므로 보내지 않았다(첫 실제 투표 등록 때 확인 필요). ②투표 삭제 시 Storage 사진은 지우지 않는다(DB 행만 cascade) — 필요하면 후속으로 정리. ③득표수는 모임 탭을 열거나 앱으로 돌아올 때 갱신된다(20초 자동 갱신은 화면이 주기적으로 다시 그려지는 문제로 넣지 않았다).
+
 
 ## v37에 들어간 변경 (2026-12-02 21:26) — 모임(정모·벙개)·참불·기록 + 생일 축하 + 3개월 미참석
 

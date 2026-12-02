@@ -1,10 +1,20 @@
 # HIGHER 볼링클럽 통합 웹앱
 
-익명 건의함 + 회원/운영진 로그인 권한 분리 + `HIGHER볼링클럽 장부` 구글 스프레드시트 실시간 양방향 연동 + **모임(정모·벙개)·참불·기록**.
+익명 건의함 + 회원/운영진 로그인 권한 분리 + `HIGHER볼링클럽 장부` 구글 스프레드시트 실시간 양방향 연동 + **모임(정모·벙개)·참불·기록** + **모임 탭 사진 투표**.
 
 - **운영 주소**: https://higher-club.pages.dev
 - **앱 주소(미러)**: https://ckstn1234-hash.github.io/higher-suggestion-box/
 - 홈 화면에 추가하면 바탕화면의 **HIGHER 로고**로 앱처럼 열립니다(iOS Safari · Android Chrome · 삼성 인터넷).
+
+## v38 모임 탭 사진 투표 (2026-12-02)
+
+카카오톡 투표처럼 **사진이 붙은 투표**를 모임 탭에서 만들고 참여한다. 만들기·마감·삭제는 **운영진(role='admin') 전용**이고, 참여와 결과 확인은 로그인 회원 전원이 할 수 있다(2026-12-02 사용자 지시).
+
+- **모임 탭 (`#meetings`)** — 상단 필터가 `전체 · 정모 · 벙개 · 투표` 4개가 되고, 하단 플로팅 버튼에 보라색 **`투표`**가 더해진다(운영진에게만 보임). `전체`에서는 진행 중인 투표를 먼저, 그다음 정모·벙개 일정을 보여 준다.
+- **투표 만들기 모달** — 제목·설명(선택)·마감 일시(선택, 비우면 상시)·`복수 선택 허용`·`익명 투표`·`클럽원에게 푸시 발송` 토글, 항목 2~10개. 항목마다 텍스트와 **사진 1장**(Supabase Storage `highroll-images`의 본인 폴더에 업로드, 선택 즉시 썸네일 미리보기).
+- **카카오톡 스타일 투표 카드** — 진행중/마감·익명·복수선택 배지, 작성자, 마감 일시, 참여 인원. 사진 항목은 56px 정사각 썸네일이고 누르면 크게 본다. 투표 전에는 항목을 골라 `투표하기`, 투표 후에는 **득표율 막대·득표수·내 선택 강조**와 `다시 투표하기`가 나온다(다시 고르면 이전 표는 서버가 정리). 익명이 아닌 투표는 득표수를 눌러 **투표한 회원 명단**을 보고, 익명 투표는 득표수만 공개된다. 운영진은 `마감하기`·`삭제`를 할 수 있다.
+- **푸시** — `클럽원에게 푸시 발송`을 켜면 Edge Function `send-highroll-push` v1.4.0(`poll_created`)이 본인을 뺀 클럽원에게 `[투표] {제목} 투표가 등록되었어요!` 웹 푸시 + 안드로이드 FCM을 보낸다. 만든 운영진만 호출할 수 있고(`club_polls.created_by` 확인), `push_sent_at` 조건부 갱신으로 같은 투표는 한 번만 발송한다. 알림을 누르면 `#meetings`로 열린다.
+- **DB** — `club_polls` · `club_poll_options` · `club_poll_votes` (`db/schema_v12_polls.sql`). 투표 만들기/항목 쓰기는 `is_admin()` RLS로 막고, 투표 기록은 **내 행만 조회**된다. 득표수는 `poll_option_stats()`, 익명이 아닌 투표의 명단만 `poll_voters()`(SECURITY DEFINER)가 돌려준다.
 
 ## v37 모임·기록·생일 (2026-12-02)
 
@@ -31,7 +41,7 @@
 | 역할 | 볼 수 있는 메뉴 |
 | --- | --- |
 | 비로그인 | 익명 건의 작성 (작성자 정보 저장 없음 · 실시간 알림: 텔레그램 + 운영진 폰 푸시) |
-| 일반 회원 `member` | **첫 화면 HighRoll**, 모임(정모·벙개·참불), 기록, 회원 명단(이름·직책만), HighRoll(글·댓글·좋아요·@태그), 익명 건의 — 탭 순서 `HighRoll · 모임 · 기록 · 회원 명단 · 익명 건의` (v37) |
+| 일반 회원 `member` | **첫 화면 HighRoll**, 모임(정모·벙개·참불·사진 투표 참여), 기록, 회원 명단(이름·직책만), HighRoll(글·댓글·좋아요·@태그), 익명 건의 — 탭 순서 `HighRoll · 모임 · 기록 · 회원 명단 · 익명 건의` (v38) |
 | 운영진 `admin` | 건의함 관리, 회원관리(전체 정보·웹앱 계정 역할·회원 삭제·3개월 미참석·생일), 모임, 기록, HighRoll, 익명 건의 — 탭 순서 `건의함 관리 · 회원관리 · 모임 · 기록 · HighRoll · 익명 건의` (v37, 좁은 화면은 짧은 이름) |
 
 운영진 메뉴는 일반 회원 화면에서 **UI에 아예 그려지지 않고**, 같은 요청을 직접 보내도 Apps Script 백엔드가 `profiles.role` 을 확인해 403으로 막습니다.
@@ -45,6 +55,7 @@
 | `logo.png` 등 | HIGHER 공식 로고와 아이콘 (192/512/apple-touch) |
 | Supabase `public.profiles` | 계정별 아이디·역할(member/admin)·생일. 본인 행만 읽기 가능(RLS), 생일은 `set_my_birthday`/`admin_set_birthday`로만 쓴다 |
 | Supabase `public.club_meetings` · `meeting_rsvps` · `meeting_scores` | 모임(정모·벙개)·참불 투표·게임 점수. `authenticated` 읽기/본인 쓰기, `anon` 차단 (`db/schema_v10_meetings.sql`) |
+| Supabase `public.club_polls` · `club_poll_options` · `club_poll_votes` | 모임 탭 사진 투표. 만들기·마감·삭제는 `is_admin()`만, 투표는 본인 행만 조회·쓰기, 득표 집계는 `poll_option_stats()`/`poll_voters()` (`db/schema_v12_polls.sql`) |
 | Supabase `public.today_birthdays` | 오늘(KST) 생일인 가입 회원의 표시 이름만 돌려준다(생년 비공개) |
 | Supabase `public.my_profile` / `admin_list_accounts` / `admin_set_role` | 역할 확인·계정 목록·역할 변경 RPC |
 | Supabase `public.submit_suggestion` | 익명 건의 제출 + 실시간 텔레그램 알림 + 조회 코드 발급 |
