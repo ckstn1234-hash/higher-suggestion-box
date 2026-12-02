@@ -1273,7 +1273,8 @@
 <footer class="foot">
   <img src="./logo.png" alt="HIGHER BOWLING CLUB">
   © 2026 HIGHER. All rights reserved.<br>
-  Designed &amp; Developed by Chancellor
+  Designed &amp; Developed by Chancellor<br>
+  <a href="./privacy.html" style="color:inherit;text-decoration:underline;text-underline-offset:2px">개인정보처리방침</a>
 </footer>
 <div id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
 <div id="toasts"></div>
@@ -1834,6 +1835,7 @@ async function afterAuth(){
   hrStartUnread();
   setTimeout(() => { prefetchRole(); }, 800);   // 첫 화면을 그린 뒤 나머지 탭 자료를 미리 받아 둔다
   setTimeout(() => { hrResumePending(); }, 1200); // 신규 회원 명단 등록이 남아 있으면 다시 시도
+  hrNativeAfterAuth();                            // 앱이면 푸시 토큰을 이 계정에 연결(처음 한 번 권한 요청)
 }
 function profileOf(p){
   if(!p || !p.role) return { id: "", username: "", role: "member", member_name: "", avatar_url: "" };
@@ -1842,6 +1844,7 @@ function profileOf(p){
 
 async function logout(){
   closeModal();
+  try { await hrNativeRemoveToken(); } catch(e){}   // 앱: 이 기기 FCM 토큰 행을 서버에서 지운다
   try { if(S.session) await fetch(SUPABASE_URL + "/auth/v1/logout?scope=local", { method:"POST", headers:{ "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token } }); } catch(e){}
   clearSession(); S.data = {}; cacheClear(); stopPolling(); hrAutoStop(); hrStopUnread(); go("suggest"); renderHeader(); toast("로그아웃되었습니다");
 }
@@ -5769,6 +5772,15 @@ function hrJumpGo(){
 
 /* ── 이 기기 푸시 상태 · 켜기/끄기 ── */
 async function hrPushStateCheck(){
+  if(HR_NATIVE){
+    const PN = hrNativePN();
+    if(!PN){ S.data.hrPushState = "unsupported"; return; }
+    try {
+      const perm = await PN.checkPermissions();
+      S.data.hrPushState = perm.receive === "granted" ? "on" : (perm.receive === "denied" ? "denied" : "off");
+    } catch(e){ S.data.hrPushState = hrNativeToken ? "on" : "off"; }
+    return;
+  }
   if(!hrPushSupported()){ S.data.hrPushState = "unsupported"; return; }
   let perm = "default";
   try { perm = Notification.permission; } catch(e){}
@@ -5781,6 +5793,23 @@ async function hrPushStateCheck(){
 }
 function hrPushBoxInner(){
   const st = S.data.hrPushState || "checking";
+  /* 앱(안드로이드)은 웹 PushManager 가 아니라 FCM 네이티브 알림을 쓴다 */
+  if(HR_NATIVE){
+    let cls = "", txt = "";
+    if(st === "checking"){ txt = "이 기기 알림 상태를 확인하는 중…"; }
+    else if(st === "unsupported"){ cls = "bad"; txt = "이 앱에서는 알림을 켤 수 없습니다."; }
+    else if(st === "on"){ cls = "on"; txt = "이 기기 알림 <b>켜짐 ✓</b> — 앱을 닫아도 새 알림이 잠금화면에 표시됩니다."; }
+    else if(st === "denied"){ cls = "bad"; txt = "알림이 <b>차단</b>되어 있습니다. 폰 설정 → 알림 → HIGHER 에서 허용해 주세요."; }
+    else { txt = "이 기기 알림이 <b>꺼져</b> 있습니다. 켜면 앱을 닫아도 잠금화면에서 바로 확인할 수 있습니다."; }
+    let act = "";
+    if(st === "on") act = '<button class="pbtn off" type="button" id="hrPushBtn" onclick="hrDisablePush()">알림 끄기</button>';
+    else if(st === "off") act = '<button class="pbtn" type="button" id="hrPushBtn" onclick="hrEnablePush()">이 기기에서 알림 받기</button>';
+    return '<div class="hr-push">' +
+      '<div class="pst ' + cls + '"><span class="dot"></span><span>' + txt + '</span></div>' +
+      '<div class="pact">' + act + '</div>' +
+      '<p class="err" id="hrPushErr" style="margin:6px 0 0"></p>' +
+    '</div>';
+  }
   const ios = hrIsIOS(), stand = isStandalone();
   let cls = "", txt = "";
   if(st === "checking"){ txt = "이 기기 알림 상태를 확인하는 중…"; }
@@ -5805,6 +5834,24 @@ function hrPushBoxInner(){
 async function hrEnablePush(){
   const err = $("hrPushErr"), btn = $("hrPushBtn");
   if(err) err.textContent = "";
+  /* 앱(안드로이드): Capacitor PushNotifications(FCM) 로 등록 */
+  if(HR_NATIVE){
+    if(!S.session){ if(err) err.textContent = "로그인이 필요합니다."; return; }
+    if(hrNativeBusy) return;
+    hrNativeBusy = true;
+    if(btn){ btn.disabled = true; btn.textContent = "연결 중…"; }
+    try {
+      await hrNativeEnable();
+      hrInboxPaint();
+      toast("이 기기 알림을 켰습니다", "앱을 닫아도 새 알림이 잠금화면에 표시됩니다");
+    } catch(e){
+      if(err) err.textContent = e.message || "알림을 켜지 못했습니다.";
+      if(btn){ btn.disabled = false; btn.textContent = "이 기기에서 알림 받기"; }
+      hrInboxPaint();
+      toast("알림을 켜지 못했습니다", e.message, "bad");
+    } finally { hrNativeBusy = false; }
+    return;
+  }
   if(!hrPushSupported()){ if(err) err.textContent = "이 브라우저는 알림을 지원하지 않습니다."; return; }
   if(!S.session){ if(err) err.textContent = "로그인이 필요합니다."; return; }
   if(btn){ btn.disabled = true; btn.textContent = "연결 중…"; }
@@ -5862,6 +5909,19 @@ async function hrDisablePush(){
   const err = $("hrPushErr");
   if(err) err.textContent = "";
   const btn = $("hrPushBtn");
+  /* 앱(안드로이드): 서버에서 이 기기 토큰을 지워 발송을 멈춘다 */
+  if(HR_NATIVE){
+    if(btn){ btn.disabled = true; btn.textContent = "끄는 중…"; }
+    try {
+      await hrNativeDisable();
+      hrInboxPaint();
+      toast("이 기기 알림을 껐습니다");
+    } catch(e){
+      if(err) err.textContent = e.message || "알림을 끄지 못했습니다.";
+      if(btn){ btn.disabled = false; btn.textContent = "알림 끄기"; }
+    }
+    return;
+  }
   if(btn){ btn.disabled = true; btn.textContent = "끄는 중…"; }
   try {
     const reg = await hrSWReady();
@@ -5878,6 +5938,217 @@ async function hrDisablePush(){
     if(err) err.textContent = e.message || "알림을 끄지 못했습니다.";
     if(btn){ btn.disabled = false; btn.textContent = "알림 끄기"; }
   }
+}
+
+/* ────────── 14-b. 📱 앱(안드로이드) 네이티브 푸시 — FCM ──────────
+ * 앱은 원격 웹앱(server.url)을 그대로 불러오므로 Android WebView 에는 Push API 가 없다.
+ * Capacitor PushNotifications 플러그인이 발급한 FCM 등록 토큰을 push_devices 에 올리고,
+ * 알림을 누르면 그 알림의 data.url 로 이동한다. 브라우저(웹·PWA)에서는 이 절이 동작하지 않는다.
+ */
+const HR_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+const HR_PUSH_DEVICES = "/rest/v1/push_devices";
+const HR_APP_VERSION = "1.0.2 (3)";
+const HR_TOKEN_KEY = "higher.pushToken";
+const HR_PUSH_OFF_KEY = "higher.pushOff";
+const HR_PUSH_ASKED_KEY = "higher.pushAsked";
+let hrNativeBound = false;
+let hrNativeToken = "";
+let hrNativeBusy = false;
+
+/* 원격 페이지에는 플러그인 JS 가 번들되지 않으므로, Capacitor 브리지의 registerPlugin 으로
+   네이티브 플러그인 프록시를 직접 만든다(플러그인을 두 번 등록하면 같은 프록시가 돌아온다). */
+function hrNativePN(){
+  if(!HR_NATIVE) return null;
+  try {
+    const C = window.Capacitor;
+    if(C.Plugins && C.Plugins.PushNotifications) return C.Plugins.PushNotifications;
+    if(typeof C.registerPlugin === "function") return C.registerPlugin("PushNotifications");
+  } catch(e){}
+  return null;
+}
+function hrNativeSavedToken(){ try { return localStorage.getItem(HR_TOKEN_KEY) || ""; } catch(e){ return ""; } }
+function hrNativeSaveToken(t){ try { if(t) localStorage.setItem(HR_TOKEN_KEY, t); else localStorage.removeItem(HR_TOKEN_KEY); } catch(e){} }
+function hrNativePushOff(){ try { return localStorage.getItem(HR_PUSH_OFF_KEY) === "1"; } catch(e){ return false; } }
+function hrNativeSetOff(v){ try { if(v) localStorage.setItem(HR_PUSH_OFF_KEY, "1"); else localStorage.removeItem(HR_PUSH_OFF_KEY); } catch(e){} }
+function hrNativeAsked(){ try { return localStorage.getItem(HR_PUSH_ASKED_KEY) === "1"; } catch(e){ return false; } }
+function hrNativeMarkAsked(){ try { localStorage.setItem(HR_PUSH_ASKED_KEY, "1"); } catch(e){} }
+function hrNativeLabel(){
+  const ua = String(navigator.userAgent || "");
+  const ver = (ua.match(/Android\s+([\d.]+)/) || [])[1] || "";
+  const model = (ua.match(/;\s*([^;()]+?)\s+Build\//) || [])[1] || "Android";
+  return (model + (ver ? " / Android " + ver : "")).slice(0, 80);
+}
+function hrJwtSub(t){
+  try {
+    const p = JSON.parse(atob(String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return p && p.sub ? p.sub : "";
+  } catch(e){ return ""; }
+}
+function hrNativeUserId(){ return (S.profile && S.profile.id) || hrJwtSub((S.session && S.session.access_token) || ""); }
+
+/* 토큰 → push_devices upsert(같은 token 은 한 행). 로그인 전에는 저장만 해 두었다가 로그인 뒤 올린다. */
+async function hrNativeUpsertToken(token){
+  if(!HR_NATIVE || !token || !S.session) return false;
+  try { await ensureFresh(); } catch(e){}
+  const uid = hrNativeUserId();
+  if(!S.session || !uid) return false;
+  const H = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token, "Content-Type": "application/json" };
+  const row = {
+    user_id: uid, platform: "android", token,
+    device_label: hrNativeLabel(), app_version: HR_APP_VERSION,
+    last_seen_at: new Date().toISOString()
+  };
+  const post = () => fetch(SUPABASE_URL + HR_PUSH_DEVICES + "?on_conflict=token", {
+    method: "POST",
+    headers: Object.assign({ "Prefer": "resolution=merge-duplicates,return=minimal" }, H),
+    body: JSON.stringify([row])
+  });
+  try {
+    let res = await post();
+    if(res.status === 409 || res.status === 403){
+      /* 예전에 다른 계정으로 쓰던 기기(로그아웃 없이 계정을 바꾼 경우) — 내 행이면 지우고 다시 넣는다 */
+      await fetch(SUPABASE_URL + HR_PUSH_DEVICES + "?token=eq." + encodeURIComponent(token), { method: "DELETE", headers: H });
+      res = await post();
+    }
+    if(!res.ok){ console.warn("push_devices 등록 실패", res.status); return false; }
+    return true;
+  } catch(e){ console.warn("push_devices 등록 실패", e); return false; }
+}
+/* 로그아웃·알림 끄기 — 이 기기 토큰 행을 지워 발송을 멈춘다(토큰 자체는 기기에 남긴다) */
+async function hrNativeRemoveToken(){
+  if(!HR_NATIVE) return false;
+  const t = hrNativeToken || hrNativeSavedToken();
+  if(!t || !S.session) return false;
+  try {
+    const res = await fetch(SUPABASE_URL + HR_PUSH_DEVICES + "?token=eq." + encodeURIComponent(t), {
+      method: "DELETE",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token }
+    });
+    return res.ok;
+  } catch(e){ return false; }
+}
+
+/* 알림을 눌러 들어온 경우: 앱 안에서 해당 탭·글로 이동한다(같은 화면을 다시 받지 않게) */
+function hrNativeOpen(n){
+  const d = (n && n.data) || {};
+  let hash = "", search = "";
+  try { const u = new URL(String(d.url || ""), location.href); hash = (u.hash || "").replace(/^#/, ""); search = u.search || ""; } catch(e){}
+  try {
+    if(search.indexOf("tab=admin") >= 0 && realRole() === "admin"){
+      S.viewAs = "admin";
+      try { sessionStorage.removeItem("higher.viewAs"); } catch(e){}
+      renderHeader();
+      go("admin-suggest");
+      return;
+    }
+    const allowed = (NAV[role()] || NAV.guest).map(x => x.k);
+    if(d.post_id && d.type === "highroll_mention"){ hrOpenPost(d.post_id); return; }   // 그 글까지 바로 이동
+    if(hash && allowed.indexOf(hash) >= 0 && hash !== S.view){ go(hash); return; }
+    if(d.url){ location.href = String(d.url); return; }
+  } catch(e){ if(d.url) location.href = String(d.url); }
+}
+
+function hrNativeBind(){
+  const PN = hrNativePN();
+  if(!PN || hrNativeBound) return;
+  hrNativeBound = true;
+  PN.addListener("registration", (t) => {
+    hrNativeToken = (t && t.value) || "";
+    if(hrNativeToken) hrNativeSaveToken(hrNativeToken);
+    S.data.hrPushState = "on";
+    hrNativeUpsertToken(hrNativeToken);
+    try { hrInboxPaint(); } catch(e){}
+  });
+  PN.addListener("registrationError", (e) => {
+    console.warn("FCM 등록 실패", e);
+    S.data.hrPushState = "off";
+    try { hrInboxPaint(); } catch(e){}
+  });
+  PN.addListener("pushNotificationActionPerformed", (a) => {
+    /* 앱이 꺼져 있다가 알림으로 켜진 경우에도 이벤트가 남아 있다가 도착한다 */
+    setTimeout(() => hrNativeOpen((a && a.notification) || {}), 500);
+  });
+  PN.addListener("pushNotificationReceived", (n) => {
+    /* 앱을 보고 있는 동안 도착한 알림은 시스템 트레이 대신 화면에 짧게 알려 준다 */
+    try {
+      toast((n && n.title) || "새 알림", (n && n.body) || "", "ok");
+      hrRefreshUnread();
+    } catch(e){}
+  });
+}
+
+/* 앱 부팅 시: 리스너 연결 → 권한이 이미 허용돼 있으면 토큰 등록·서버 동기화 */
+async function hrNativeBoot(){
+  if(!HR_NATIVE) return;
+  const PN = hrNativePN();
+  if(!PN){ S.data.hrPushState = "unsupported"; return; }
+  hrNativeToken = hrNativeSavedToken();
+  hrNativeBind();
+  if(hrNativePushOff()){ S.data.hrPushState = "off"; return; }
+  let perm = null;
+  try { perm = await PN.checkPermissions(); } catch(e){ return; }
+  if(perm.receive === "granted"){
+    S.data.hrPushState = "on";
+    try { await PN.register(); } catch(e){}
+    if(hrNativeToken) hrNativeUpsertToken(hrNativeToken);
+    return;
+  }
+  if(perm.receive === "denied"){ S.data.hrPushState = "denied"; return; }
+  S.data.hrPushState = "off";
+  if(!S.session) return;              // 로그인 전에는 묻지 않는다 — 로그인 직후 hrNativeAfterAuth 가 한 번 묻는다
+  if(hrNativeAsked()) return;
+  hrNativeMarkAsked();
+  try {
+    const p = await PN.requestPermissions();
+    if(p.receive === "granted"){ S.data.hrPushState = "on"; await PN.register(); }
+    else S.data.hrPushState = p.receive === "denied" ? "denied" : "off";
+  } catch(e){}
+}
+
+/* 로그인·가입 직후: 이미 받아 둔 토큰을 이 계정에 연결하거나, 처음 한 번만 권한을 묻는다 */
+async function hrNativeAfterAuth(){
+  if(!HR_NATIVE) return;
+  const PN = hrNativePN();
+  if(!PN) return;
+  hrNativeBind();
+  if(hrNativePushOff()) return;
+  let perm = null;
+  try { perm = await PN.checkPermissions(); } catch(e){ return; }
+  if(perm.receive === "granted"){
+    S.data.hrPushState = "on";
+    if(hrNativeToken) await hrNativeUpsertToken(hrNativeToken);
+    else { try { await PN.register(); } catch(e){} }
+    return;
+  }
+  if(perm.receive === "denied"){ S.data.hrPushState = "denied"; return; }
+  if(hrNativeAsked()) return;
+  hrNativeMarkAsked();
+  try {
+    const p = await PN.requestPermissions();
+    if(p.receive === "granted"){ S.data.hrPushState = "on"; await PN.register(); }
+    else S.data.hrPushState = p.receive === "denied" ? "denied" : "off";
+  } catch(e){}
+}
+
+async function hrNativeEnable(){
+  const PN = hrNativePN();
+  if(!PN) throw new Error("이 앱에서 알림 기능을 찾지 못했습니다. 앱을 다시 열어 주세요.");
+  hrNativeBind();
+  let perm = await PN.checkPermissions();
+  if(perm.receive !== "granted") perm = await PN.requestPermissions();
+  if(perm.receive !== "granted"){
+    throw new Error(perm.receive === "denied" ? "폰 설정 → 알림 → HIGHER 에서 알림을 허용해 주세요." : "알림 권한이 필요합니다.");
+  }
+  hrNativeSetOff(false);
+  await PN.register();
+  if(hrNativeToken) await hrNativeUpsertToken(hrNativeToken);
+  S.data.hrPushState = "on";
+}
+
+async function hrNativeDisable(){
+  hrNativeSetOff(true);
+  await hrNativeRemoveToken();
+  S.data.hrPushState = "off";
 }
 
 /* ── 글·댓글 작성 시 @태그된 회원에게 알림 요청 ──
@@ -6348,6 +6619,7 @@ window.addEventListener("scroll", () => {
   try { if(sessionStorage.getItem("higher.viewAs") === "member") S.viewAs = "member"; } catch(e){}
   renderHeader();
   syncHeaderHeight();
+  hrNativeBoot();            // 앱(안드로이드)이면 FCM 리스너 연결·토큰 동기화 — 알림 탭으로 켜진 경우도 처리
   if(!S.session){ go(adminDeepLink() ? "login" : "suggest"); return; }
   (async () => {
     try {
