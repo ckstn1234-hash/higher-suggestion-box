@@ -1,8 +1,8 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 개인정보처리방침 v2.0 (2026-12-03 04:58 KST) · 앱 v42 (2026-12-03 04:35 KST)**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 개인정보처리방침 v2.0 (2026-12-03 05:04 KST) · 앱 v42 (2026-12-03 04:35 KST)**
 
-## 개인정보처리방침 v2.0 (2026-12-03 04:58 KST) — 앱 v42 기준 전면 개정
+## 개인정보처리방침 v2.0 (2026-12-03 05:04 KST) — 앱 v42 기준 전면 개정
 
 요청: `/privacy`를 v42 실제 서비스 내용에 맞게 업데이트하고 운영(`https://higher-club.pages.dev`) 배포·GitHub 푸시.
 
@@ -13,8 +13,8 @@
    - **4. 위탁·국외 이전** — Supabase(DB·로그인·사진), Cloudflare Pages(호스팅), Google Firebase Cloud Messaging(안드로이드 푸시), Google Sheets·Apps Script(회원 이름·성별·생년월일·연락처·가입일·회비·점수), **Telegram(새 익명 건의를 운영진 대화방으로 알림)** 을 실제 연동대로 기재.
    - **5~10** 권리(조회·수정, 탈퇴 요청, 알림 끄기, 조회 코드, 가입 승인 결과), 쿠키·기기 저장소, 아동, 안전성(HTTPS·행 수준 보안·승인제·bcrypt·서버 키 비노출), 문의처, 변경.
    - **모바일** — 560px 이하에서 표를 카드형으로 바꾸고 `data-label`로 항목명을 붙여 읽기 쉽게 정리.
-2. **검증(2026-12-03 04:57~04:59)** — 운영 `/privacy` **200**, 19,542 bytes, 로컬과 md5 `04190882fa18990ad7e4cb3653d2b68c` 동일. `/privacy.html` → **308** → `/privacy`. 390×844·360×760·1280×900 렌더 확인(가로 넘침 없음: scrollWidth 375 ≤ 390), 스크린샷 `browser/privacy-v2-390-top-*.png`·`privacy-v2-390-table-*.png`·`privacy-v2-390-scope-*.png`·`privacy-v2-390-bottom-*.png`·`privacy-v2-1280-top-*.png`. `index.html`은 v42 그대로(md5 `e6b1741d…`), `sw.js` `VERSION` `higher-v42-2026-12-03` 그대로.
-3. **배포** — Production `https://4c688f18.higher-club.pages.dev` (alias `higher-club.pages.dev`). 확인용 미리보기 `privacypolicy`·`privacyqa`는 검증 후 삭제(둘 다 404).
+2. **검증(2026-12-03 04:57~05:04)** — 운영 `/privacy` **200**, 19,553 bytes, 로컬과 md5 `d65e70089742837c54bcaab81f4530af` 동일. `/privacy.html` → **308** → `/privacy`. 390×844·360×760·1280×900 렌더 확인(가로 넘침 없음: scrollWidth 375 ≤ 390), 스크린샷 `browser/privacy-v2-390-top-*.png`·`privacy-v2-390-table-*.png`·`privacy-v2-390-scope-*.png`·`privacy-v2-390-bottom-*.png`·`privacy-v2-1280-top-*.png`. `index.html`은 v42 그대로(md5 `e6b1741d…`), `sw.js` `VERSION` `higher-v42-2026-12-03` 그대로.
+3. **배포** — Production `https://725616b9.higher-club.pages.dev` (alias `higher-club.pages.dev`). 처음 올린 `4c688f18`(19,542 bytes md5 `04190882…`)에서 “레인배치(참석자·게스트 이름·기준 에버)” 한 줄을 보완해 다시 올렸다. 확인용 미리보기 `privacypolicy`·`privacyqa`는 검증 후 삭제(둘 다 404).
 4. **QA 하니스** — `qa/privacyqa.html` 추가(390/360/768/1280 iframe). 배포 zip에는 넣지 않는다.
 
 ## v42에 들어간 변경 (2026-12-03 04:35 KST) — 신입 회원가입 운영진 승인제 · 승인 요청 푸시 · 기록 탭 서브탭
@@ -92,7 +92,7 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v42 index + 개인정보처리방침 v2.0 (Production 2026-12-03 04:58 KST, 활성 배포 `https://4c688f18.higher-club.pages.dev`, index 677,943 bytes md5 `e6b1741d…`, privacy 19,542 bytes md5 `04190882…`) |
+| 현재 배포 | v42 index + 개인정보처리방침 v2.0 (Production 2026-12-03 05:04 KST, 활성 배포 `https://725616b9.higher-club.pages.dev`, index 677,943 bytes md5 `e6b1741d…`, privacy 19,553 bytes md5 `d65e7008…`) |
 | 배포 확인용 주소 | https://3c4c63ee.higher-club.pages.dev (v40; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
 | 캐시 버전 | `higher-v42-2026-12-03` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md, privacy.html (10개) |
