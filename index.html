@@ -1265,10 +1265,14 @@
   .rc-step span.on{color:#16305c}
 
   /* ── v39 볼링장 검색 ── */
-  .alley-search{margin:12px 0 9px}
-  .alley-search input{width:100%;border:1px solid #dfe4ee;border-radius:12px;background:#fbfcfe;padding:12px 14px;font-size:14px}
+  #modal.top-sheet{align-items:flex-start;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 14px}
+  #modal.top-sheet .sheet{border-radius:20px;max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px));padding:18px 16px 16px;transform:translateY(-10px) scale(.985)}
+  #modal.top-sheet .sheet::before{display:none}
+  #modal.top-sheet.on .sheet{transform:none}
+  .alley-search{margin:10px 0 9px}
+  .alley-search input{width:100%;border:1px solid #dfe4ee;border-radius:12px;background:#fbfcfe;padding:11px 14px;font-size:16px}
   .alley-search input:focus{border-color:#4f74d8;box-shadow:0 0 0 3.5px rgba(79,116,216,.13);background:#fff}
-  .alley-list{max-height:min(54dvh,430px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid #eef1f6;border-radius:13px;background:#fff}
+  .alley-list{height:min(36dvh,290px);min-height:170px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid #eef1f6;border-radius:13px;background:#fff}
   .alley-row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f3f5f9;background:#fff;padding:11px 13px;font-family:inherit;cursor:pointer}
   .alley-row:last-child{border-bottom:0}
   .alley-row:active{background:#f7faff}
@@ -1788,15 +1792,17 @@ function toast(title, body, kind){
   setTimeout(()=>{ el.style.transition="opacity .3s, transform .3s"; el.style.opacity="0"; el.style.transform="translateY(6px)"; setTimeout(()=>el.remove(), 320); }, 3800);
 }
 let modalSeq = 0;
-function openModal(html){
+function openModal(html, opt){
   modalSeq++;
   $("sheet").innerHTML = html;
+  $("modal").classList.toggle("top-sheet", !!(opt && opt.top));
   $("modal").classList.add("on");
   $("modal").onclick = function(e){ if(e.target === this) closeModal(); };
 }
 function closeModal(){
   const s = ++modalSeq;
   $("modal").classList.remove("on");
+  $("modal").classList.remove("top-sheet");
   /* 닫는 애니메이션이 끝난 뒤 내용을 비운다. 곧바로 다시 열리면 그 내용은 건드리지 않는다. */
   setTimeout(() => { if(s === modalSeq && !$("modal").classList.contains("on")) $("sheet").innerHTML = ""; }, 240);
   if(S.data && S.data.hrStory) hrStoryResume();
@@ -7732,7 +7738,7 @@ function mtAlleyOpen(q){
   S.data.alleyRows = null;
   S.data.alleyErr = "";
   S.data.alleyLoading = true;
-  openModal(mtAlleyModalHTML());
+  openModal(mtAlleyModalHTML(), { top: true });
   mtAlleySearch(S.data.alleyQ);
   setTimeout(() => { const i = $("alleyQ"); if(i){ try { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } catch(e){} } }, 120);
 }
