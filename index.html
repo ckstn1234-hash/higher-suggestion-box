@@ -7545,7 +7545,7 @@ function mtCardHTML(m){
       '<span>' + MT_I_CAL + esc(mtDateLabel(m.meeting_date)) + (m.meeting_time ? ' · <b>' + esc(mtTimeLabel(m.meeting_time)) + '</b>' : '') + '</span>' +
       '<span>' + MT_I_PIN + esc(m.place || MT_DEFAULT_PLACE) + '</span>' +
       (m.kind === "flash" && m.host_name ? '<span>' + MT_I_HOST + '주최자 <b>' + esc(m.host_name) + '</b></span>' : '') +
-      '<span>' + MT_I_GAME + '게임 <b>' + (Number(m.games) || 4) + '게임</b>' + (cap ? ' · 정원 <b>' + cap + '명</b>' : '') + '</span>' +
+      '<span>' + MT_I_GAME + '게임 <b>' + ((m.games !== null && m.games !== undefined && Number(m.games) > 0) ? (Number(m.games) + '게임') : '미정') + '</b>' + (cap ? ' · 정원 <b>' + cap + '명</b>' : '') + '</span>' +
     '</div>' +
     (m.fee_text ? '<div class="mt-fee"><b>회비</b>' + esc(m.fee_text) + '</div>' : '') +
     (m.note ? '<div class="mt-note">' + esc(m.note) + '</div>' : '') +
@@ -7617,7 +7617,8 @@ function mtFormOpen(kind, editId){
   const m = editId ? mtFind(editId) : null;
   if(m){
     d.title = m.title || ""; d.date = m.meeting_date || todayISO(); d.time = mtTimeLabel(m.meeting_time) || "";
-    d.place = m.place || MT_DEFAULT_PLACE; d.fee = m.fee_text || ""; d.games = Number(m.games) || 4;
+    d.place = m.place || MT_DEFAULT_PLACE; d.fee = m.fee_text || "";
+    d.games = (m.games !== null && m.games !== undefined && Number(m.games) > 0) ? Number(m.games) : 0;
     d.capacity = m.capacity ? String(m.capacity) : ""; d.note = m.note || "";
   }
   S.data.mtForm = { kind: kind === "flash" ? "flash" : "regular", step: 1, editingId: editId || "", draft: d };
@@ -7676,6 +7677,7 @@ function mtRenderForm(){
   const step2 =
     '<div class="mt-fields">' +
       '<div class="mt-f"><label for="mtGames">게임</label><div class="inp"><select id="mtGames">' +
+        '<option value="0"' + (!d.games || Number(d.games) === 0 ? " selected" : "") + '>미정 (추후 결정)</option>' +
         MT_GAMES.map(n => '<option value="' + n + '"' + (Number(d.games) === n ? " selected" : "") + '>' + n + '게임</option>').join("") + '</select></div></div>' +
       '<div class="mt-f"><label for="mtCap">참석인원</label><div class="inp"><select id="mtCap">' +
         '<option value="">제한 없음</option>' + MT_CAPS.map(n => '<option value="' + n + '"' + (String(d.capacity) === String(n) ? " selected" : "") + '>' + n + '명</option>').join("") + '</select></div></div>' +
@@ -7833,6 +7835,7 @@ async function mtSubmit(){
   if(!flash && f.step === 1){ f.step = 2; mtRenderForm(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const btn = $("mtSubmitBtn");
   if(btn){ btn.disabled = true; btn.textContent = f.editingId ? "저장 중…" : "등록 중…"; }
+  const numG = Number(d.games);
   const payload = {
     kind: f.kind,
     title: String(d.title).trim().slice(0, 60),
@@ -7840,7 +7843,7 @@ async function mtSubmit(){
     meeting_time: d.time ? d.time : null,
     place: String(d.place).trim().slice(0, 120),
     fee_text: String(d.fee || "").trim() || null,
-    games: Number(d.games) || 4,
+    games: (numG > 0) ? numG : null,
     capacity: d.capacity ? Number(d.capacity) : null,
     note: String(d.note || "").trim() || null
   };
