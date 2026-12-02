@@ -1456,6 +1456,112 @@
     .bday-pc{display:none}
     .bday-ov,.bday-card,.bday-emoji,.ibtn.bday-hbtn{animation:none}
   }
+
+  /* ══════════════════════════════════════════════════════════════
+     v38 · 모임 탭 사진 투표(Poll)
+     ══════════════════════════════════════════════════════════════ */
+  .mt-seg.four{grid-template-columns:repeat(4,1fr)}
+  .mt-seg.four button{font-size:12px}
+  @media(max-width:380px){ .mt-seg.four button{font-size:11.3px;padding:8px 2px} }
+
+  /* 플로팅 투표 버튼(퍼플/인디고) — 운영진에게만 보인다 */
+  .fab.poll{background:linear-gradient(180deg,#7a63e8,#5a3fc4);color:#fff;box-shadow:0 8px 22px rgba(90,63,196,.32)}
+  @media(max-width:380px){ .fab{padding:0 14px;font-size:12.8px} .fab.up{padding:0;width:44px} }
+
+  .pl-sec{margin:0 0 2px}
+  .pl-sechd{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#667085;margin:0 2px 9px;letter-spacing:-.01em}
+  .pl-sechd b{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;color:#5a3fc4;background:#f1edff;border:1px solid #ddd4fb;border-radius:999px;padding:2px 8px}
+
+  .pl-card{background:#fff;border:1px solid #e7ebf3;border-radius:20px;box-shadow:var(--v-sh);padding:16px;margin:0 0 12px}
+  .pl-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 9px}
+  .pl-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:-.01em;padding:3px 9px;border-radius:999px;border:1.5px solid transparent;line-height:1.5}
+  .pl-badge.live{color:#4a3ab5;background:#f1edff;border-color:#ddd4fb}
+  .pl-badge.live i{width:5px;height:5px;border-radius:50%;background:#6a53d8;animation:plPulse 1.8s ease-in-out infinite}
+  @keyframes plPulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .pl-badge.closed{color:#98a2b3;background:#f2f4f8;border-color:#e9edf4}
+  .pl-badge.anon{color:#5a3fc4;background:#fff;border-color:#ddd4fb}
+  .pl-badge.multi{color:#0f7d61;background:#eafaf4;border-color:#b7e6d6}
+  .pl-title{font-size:17px;font-weight:800;letter-spacing:-.035em;line-height:1.35;margin:0 0 7px;color:#101828;word-break:keep-all}
+  .pl-desc{font-size:12.6px;line-height:1.6;color:#475467;white-space:pre-wrap;word-break:break-word;margin:0 0 9px}
+  .pl-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:#667085;font-weight:600;margin:0 0 12px}
+  .pl-meta b{font-weight:800;color:#344054}
+  .pl-meta .sep{color:#d5dbe6}
+
+  .pl-opts{display:flex;flex-direction:column;gap:8px}
+  .pl-opt{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1.5px solid #e7ebf3;background:#fff;border-radius:14px;padding:9px;font-family:inherit;cursor:pointer;transition:border-color .16s var(--ease),background .16s var(--ease),transform .12s var(--ease)}
+  .pl-opt:active{transform:scale(.995)}
+  .pl-opt.pick:hover{border-color:#cfc6f7;background:#fcfbff}
+  .pl-opt.sel{border-color:#6a53d8;background:#f7f5ff;box-shadow:0 0 0 3px rgba(106,83,216,.09)}
+  .pl-opt.mine{border-color:#6a53d8;background:#f8f6ff}
+  .pl-thumb{width:56px;height:56px;flex:none;border-radius:10px;overflow:hidden;background:#f2f4f8;display:grid;place-items:center;position:relative}
+  .pl-thumb img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+  .pl-thumb .pl-noimg{font-size:15px;color:#c3cad6;font-weight:700}
+  .pl-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .pl-oline{display:flex;align-items:center;gap:8px}
+  .pl-oname{flex:1;min-width:0;font-size:13.5px;font-weight:800;color:#101828;line-height:1.35;word-break:keep-all}
+  .pl-opt.sel .pl-oname{color:#3b2ba3}
+  .pl-ohint{font-size:10.5px;color:#98a2b3;font-weight:700}
+  .pl-onum{flex:none;font-size:11.5px;font-weight:800;color:#475467;font-variant-numeric:tabular-nums}
+  .pl-bar{height:6px;border-radius:99px;background:#eef1f7;overflow:hidden;margin-top:2px}
+  .pl-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9a8bf2,#6a53d8);transition:width .35s var(--ease)}
+  .pl-opt.mine .pl-bar i{background:linear-gradient(90deg,#6a53d8,#43299e)}
+  .pl-opct{font-size:10.5px;font-weight:700;color:#98a2b3;font-variant-numeric:tabular-nums}
+  .pl-opt.mine .pl-opct{color:#5a3fc4;font-weight:800}
+  .pl-check{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #d5dbe6;display:grid;place-items:center;color:#fff;background:#fff}
+  .pl-check.multi{border-radius:7px}
+  .pl-check.on{border-color:#5a3fc4;background:#5a3fc4}
+  .pl-check svg{width:13px;height:13px}
+
+  .pl-foot{display:flex;align-items:center;gap:9px;margin-top:12px}
+  .pl-votebtn{flex:1;border:0;border-radius:12px;background:linear-gradient(180deg,#7259e0,#5238bd);color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.02em;padding:12px;cursor:pointer;box-shadow:0 6px 16px rgba(82,56,189,.24);transition:transform .12s var(--ease),filter .16s var(--ease)}
+  .pl-votebtn:active{transform:scale(.985)}
+  .pl-votebtn:disabled{background:#e7eaf1;color:#98a2b3;box-shadow:none;cursor:default;transform:none}
+  .pl-revote{flex:none;border:1px solid #ddd4fb;background:#fff;color:#4a3ab5;border-radius:10px;padding:10px 13px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+  .pl-revote:hover{background:#f7f5ff}
+  .pl-cancel{flex:none;border:1px solid #e3e8f1;background:#fff;color:#475467;border-radius:11px;padding:11px 15px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+  .pl-votednote{flex:1;min-width:0;font-size:11.5px;color:#667085;font-weight:700;line-height:1.5}
+  .pl-hintline{font-size:11.5px;color:#98a2b3;font-weight:700;margin:11px 2px 7px}
+  .pl-tip{font-size:11px;color:#98a2b3;font-weight:600;margin:8px 2px 0}
+  .pl-closednote{font-size:11.8px;color:#98a2b3;font-weight:700;margin-top:11px;padding-top:11px;border-top:1px solid #f1f4f9}
+  .pl-owner{display:flex;justify-content:flex-end;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #f1f4f9}
+  .pl-owner button{border:1px solid #e3e8f1;background:#fff;color:#475467;border-radius:9px;padding:6px 11px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+  .pl-owner button.del{color:#b42318;border-color:#f0d0d0}
+
+  /* 투표 만들기 모달 */
+  .plf h3{margin-bottom:5px}
+  .plf p{margin-bottom:14px}
+  .plf textarea{min-height:62px;line-height:1.55;font-size:14px;font-weight:600}
+  .plf-opt-lb{font-weight:600;color:#98a2b3;font-size:11px}
+  .plf-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .plf-row input{font-size:14px}
+  .plf-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 1px;border-top:1px solid #f1f4f9;font-size:12.8px;font-weight:700;color:#344054}
+  .plf-sect{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 1px 8px}
+  .plf-sect .f{margin:0}
+  .plf-sect b{color:#5a3fc4;font-variant-numeric:tabular-nums}
+  .plf-tip{font-size:10.8px;color:#98a2b3;font-weight:600}
+  .plf-opts{display:flex;flex-direction:column;gap:9px;margin:0 0 9px}
+  .plf-opt{display:flex;align-items:center;gap:9px}
+  .plf-thumb{position:relative;width:52px;height:52px;flex:none;border:1.5px dashed #cfd6e6;border-radius:11px;background:#f8fafc;display:grid;place-items:center;overflow:hidden;padding:0;cursor:pointer;color:#98a2b3;font-family:inherit}
+  .plf-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .plf-thumb .plf-plus{font-size:19px;font-weight:600;line-height:1}
+  .plf-thumb .plf-cam{position:absolute;right:0;bottom:0;background:#5a3fc4;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:6px 0 0 0}
+  .plf-opt input[type=text]{flex:1;min-width:0;border:1.5px solid #e3e8f1;border-radius:11px;padding:11px 12px;font-size:13.5px;font-weight:700;font-family:inherit;background:#fbfbfd}
+  .plf-del{flex:none;width:30px;height:30px;border:0;border-radius:9px;background:#f4f6fa;color:#98a2b3;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
+  .plf-add{width:100%;border:1px dashed #d5dfec;background:#fbfcfe;color:#3b4f8f;border-radius:11px;padding:10px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;margin:0 0 4px}
+  .plf-acts{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:16px}
+  .plf-acts button.primary{font-size:14px;padding:13px 10px}
+  .plf-acts button.ghost{padding:13px 10px;font-size:13px}
+
+  /* 투표자 명단 */
+  .pl-vtotal{font-size:12px;font-weight:800;color:#5a3fc4;margin-left:4px}
+  .pl-vlist{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow:auto;margin-top:4px}
+  .pl-vrow{border:1px solid #eef1f7;border-radius:12px;padding:10px 12px;background:#fbfcfe}
+  .pl-vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;color:#344054;margin-bottom:6px}
+  .pl-vhead b{font-size:11px;color:#5a3fc4;background:#f1edff;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+  .pl-vnames{display:flex;flex-wrap:wrap;gap:5px}
+  .pl-vname{font-size:11.5px;font-weight:700;color:#344054;background:#fff;border:1px solid #e7ebf3;border-radius:999px;padding:3px 9px}
+  .pl-vnone{font-size:11.5px;color:#98a2b3;font-weight:600}
+  .pl-imgview{width:100%;border-radius:14px;display:block;background:#0b1020}
 </style>
 </head>
 <body>
@@ -6960,8 +7066,28 @@ function mtFetch(){
   return Promise.all([
     sbFetch(MT_TB + "?select=*&order=meeting_date.desc,meeting_time.desc&limit=200"),
     sbFetch(RSVP_TB + "?select=meeting_id,user_id,status,display_name&limit=4000"),
-    sbFetch(SCORE_TB + "?select=meeting_id,user_id,display_name,game_no,score&limit=8000")
-  ]).then(r => ({ meetings: r[0] || [], rsvps: r[1] || [], scores: r[2] || [] }));
+    sbFetch(SCORE_TB + "?select=meeting_id,user_id,display_name,game_no,score&limit=8000"),
+    /* v38 사진 투표 — 한쪽이 잠시 실패해도 모임 일정은 그대로 보여 준다 */
+    sbFetch(POLL_TB + "?select=*,club_poll_options(*)&order=created_at.desc&limit=80").catch(() => []),
+    rpc("poll_option_stats", {}).catch(() => []),
+    sbFetch(POLL_VOTE_TB + "?select=poll_id,option_id&limit=5000").catch(() => [])
+  ]).then(r => {
+    const data = {
+      meetings: r[0] || [], rsvps: r[1] || [], scores: r[2] || [],
+      polls: r[3] || [], pollStats: r[4] || [], myVotes: r[5] || []
+    };
+    data.plSig = plSigOf(data.polls, data.pollStats, data.myVotes);
+    return data;
+  });
+}
+/* 화면에 보이는 투표 값의 서명 — 20초 갱신에서 같은 값이면 다시 그리지 않는다 */
+function plSigOf(polls, stats, votes){
+  return JSON.stringify({
+    p: (polls || []).map(p => [p.id, p.title, p.description, p.is_closed, p.closes_at, p.author_name,
+          (p.club_poll_options || []).map(o => [o.id, o.sort_order, o.title, o.image_url]).sort()]).sort(),
+    s: (stats || []).map(r => [r.poll_id, r.option_id, r.votes, r.voters]).sort(),
+    v: (votes || []).map(v => [v.poll_id, v.option_id]).sort()
+  });
 }
 function mtJSONHeaders(prefer){
   return { "Content-Type": "application/json", "Prefer": prefer };
@@ -6986,29 +7112,41 @@ async function vMeetings(){
 function mtRender(){
   if(S.data.mtForm) return mtRenderForm();
   const f = S.data.mtFilter || "all";
-  const list = mtSorted(mtAll()).filter(m => f === "all" || m.kind === f);
-  const total = mtAll().length;
+  const listM = mtSorted(mtAll()).filter(m => f === "all" || m.kind === f);
+  const listP = (f === "all" || f === "poll") ? plSorted(plAll()) : [];
+  const total = mtAll().length + plAll().length;
   const upc = mtAll().filter(m => !mtIsPast(m)).length;
+  const openPolls = plAll().filter(p => !plClosed(p)).length;
+  const cards = [];
+  if(listP.length){
+    cards.push('<div class="pl-sec">' +
+      (f === "all" && listM.length ? '<div class="pl-sechd"><span>투표</span><b>' + openPolls + ' 진행중</b></div>' : '') +
+      listP.map(plCardHTML).join("") + '</div>');
+  }
+  if(listM.length) cards.push(listM.map(mtCardHTML).join(""));
+  let blank = "";
+  if(!cards.length){
+    blank = total
+      ? '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div>' + (f === "poll" ? "아직 등록된 투표가 없습니다." : (f === "all" ? "아직 등록된 투표·모임이 없습니다." : "해당하는 모임이 없습니다.")) + '</div></div>'
+      : '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div><b style="display:block;font-size:15px;font-weight:800;color:#344054;margin-bottom:3px">현재 등록된 모임 일정이 없습니다</b>새로운 모임을 등록해주세요!</div></div>';
+  }
   setApp(
     '<div class="mt">' +
       '<div class="mt-head"><span class="eyebrow pink">Meetings</span><h2>모임</h2>' +
-        '<p class="sub">정모와 벙개 일정을 확인하고 참석 여부를 알려 주세요.' + (total ? ' 다가오는 모임 <b style="color:#12294f">' + upc + '개</b>' : '') + '</p></div>' +
-      '<div class="mt-seg">' +
-        ['all:전체', 'regular:정모', 'flash:벙개'].map(x => {
+        '<p class="sub">정모·벙개 일정과 사진 투표를 한곳에서 확인해요.' + (upc ? ' 다가오는 모임 <b style="color:#12294f">' + upc + '개</b>' : '') + '</p></div>' +
+      '<div class="mt-seg four">' +
+        ['all:전체', 'regular:정모', 'flash:벙개', 'poll:투표'].map(x => {
           const k = x.split(":")[0], t = x.split(":")[1];
           return '<button type="button" class="' + (f === k ? "on" : "") + '" onclick="mtSetFilter(\'' + k + '\')">' + t + '</button>';
         }).join("") +
       '</div>' +
-      (list.length
-        ? list.map(mtCardHTML).join("")
-        : (total
-          ? '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div>해당하는 모임이 없습니다.</div></div>'
-          : '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div><b style="display:block;font-size:15px;font-weight:800;color:#344054;margin-bottom:3px">현재 등록된 모임 일정이 없습니다</b>새로운 모임을 등록해주세요!</div></div>')) +
+      cards.join("") + blank +
       '<div style="height:8px"></div>' +
     '</div>' +
     '<div class="fabbar">' +
       '<button type="button" class="fab regular" onclick="mtFormOpen(\'regular\')">정모 만들기</button>' +
       '<button type="button" class="fab flash" onclick="mtFormOpen(\'flash\')">벙개</button>' +
+      (plIsAdmin() ? '<button type="button" class="fab poll" onclick="plFormOpen()">투표</button>' : '') +
       '<button type="button" class="fab up" aria-label="맨 위로" onclick="mtScrollTop()">↑</button>' +
     '</div>'
   );
@@ -7310,6 +7448,437 @@ async function mtNotify(meetingId){
     let j = null; try { j = await res.json(); } catch(e){}
     return j;
   } catch(e){ return null; }   // 알림은 부가 기능 — 모임 등록을 막지 않는다
+}
+
+/* ────────── 15b. 🗳️ 모임 사진 투표 (v38) ──────────
+ * 운영진이 모임 탭에서 사진이 붙은 투표를 만들고, 회원은 항목을 골라 참여한다.
+ *   · 만들기·마감·삭제는 운영진(role='admin') 전용 — 화면과 DB(RLS) 양쪽에서 막는다.
+ *   · 익명 투표는 득표수만 공개한다(누가 찍었는지는 서버 poll_voters 가 돌려주지 않는다).
+ *   · 내 표는 club_poll_votes 에서 RLS 로 내 행만 받아오고, 득표수는 poll_option_stats 로 집계한다.
+ */
+const POLL_TB = "/rest/v1/club_polls";
+const POLL_OPT_TB = "/rest/v1/club_poll_options";
+const POLL_VOTE_TB = "/rest/v1/club_poll_votes";
+const PL_MAX_OPTS = 10;
+const PL_MIN_OPTS = 2;
+
+function plAll(){ return (S.data.mt && S.data.mt.polls) || []; }
+function plStatRows(){ return (S.data.mt && S.data.mt.pollStats) || []; }
+function plMyVoteRows(){ return (S.data.mt && S.data.mt.myVotes) || []; }
+function plFind(id){ return plAll().filter(p => p.id === id)[0] || null; }
+function plIsAdmin(){ return realRole() === "admin"; }
+function plOptions(p){
+  return ((p && p.club_poll_options) || []).slice().sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+}
+function plClosed(p){
+  if(!p) return true;
+  if(p.is_closed) return true;
+  if(p.closes_at){
+    const t = new Date(p.closes_at).getTime();
+    if(!isNaN(t) && t <= Date.now()) return true;
+  }
+  return false;
+}
+function plMyVotesOf(pid){ return plMyVoteRows().filter(v => v.poll_id === pid).map(v => v.option_id); }
+function plStatMap(pid){
+  const m = {};
+  plStatRows().forEach(r => { if(r.poll_id === pid) m[r.option_id] = r; });
+  return m;
+}
+function plVotersCount(pid){
+  const rows = plStatRows().filter(r => r.poll_id === pid);
+  return rows.length ? Math.max.apply(null, rows.map(r => Number(r.voters) || 0)) : 0;
+}
+function plSorted(list){
+  const open = [], closed = [];
+  list.forEach(p => (plClosed(p) ? closed : open).push(p));
+  const byNew = (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""));
+  open.sort(byNew); closed.sort(byNew);
+  return open.concat(closed);
+}
+function plCanManage(p){ return !!p && (plIsAdmin() || p.created_by === myUid()); }
+
+/* ── 카드 ── */
+function plCardHTML(p){
+  const opts = plOptions(p);
+  const closed = plClosed(p);
+  const mine = plMyVotesOf(p.id);
+  const voted = mine.length > 0;
+  const editing = !!(S.data.plEditing && S.data.plEditing[p.id]);
+  const picking = !closed && (!voted || editing);
+  const sel = ((S.data.plSel && S.data.plSel[p.id]) || []);
+  const stats = plStatMap(p.id);
+  const voters = plVotersCount(p.id);
+  const can = plCanManage(p);
+  const anon = !!p.is_anonymous;
+  const multi = !!p.allow_multiple;
+  const checkIcn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>';
+  const optHTML = opts.map(o => {
+    const st = stats[o.id] || {};
+    const v = Number(st.votes) || 0;
+    const pct = voters ? Math.round(v / voters * 1000) / 10 : 0;
+    const isMine = mine.indexOf(o.id) >= 0;
+    const isSel = picking ? sel.indexOf(o.id) >= 0 : isMine;
+    const nm = esc(o.title || "사진 항목");
+    const thumb = o.image_url
+      ? '<span class="pl-thumb"><img src="' + esc(o.image_url) + '" alt="' + nm + '" loading="lazy" onclick="event.stopPropagation();plImageView(this.src)"></span>'
+      : '<span class="pl-thumb"><span class="pl-noimg">' + (multi ? "☑" : "○") + '</span></span>';
+    if(!picking){
+      return '<button type="button" class="pl-opt voted' + (isMine ? " mine" : "") + '" onclick="plVotersOpen(\'' + p.id + '\',\'' + o.id + '\')">' + thumb +
+        '<span class="pl-body"><span class="pl-oline"><span class="pl-oname">' + nm + '</span><span class="pl-onum">' + v + '표</span></span>' +
+          '<span class="pl-bar"><i style="width:' + pct + '%"></i></span>' +
+          '<span class="pl-opct">' + pct + '%' + (isMine ? " · 내 선택" : "") + '</span></span>' +
+        (isMine ? '<span class="pl-check on">' + checkIcn + '</span>' : '<span class="pl-check"></span>') + '</button>';
+    }
+    return '<button type="button" class="pl-opt pick' + (isSel ? " sel" : "") + '" onclick="plToggleOption(\'' + p.id + '\',\'' + o.id + '\')" aria-pressed="' + (isSel ? "true" : "false") + '">' + thumb +
+      '<span class="pl-body"><span class="pl-oline"><span class="pl-oname">' + nm + '</span></span>' +
+        (o.image_url ? '<span class="pl-ohint">사진 항목</span>' : '') + '</span>' +
+      '<span class="pl-check' + (multi ? " multi" : "") + (isSel ? " on" : "") + '">' + (isSel ? checkIcn : '') + '</span></button>';
+  }).join("");
+
+  let foot = "";
+  if(closed){
+    foot = '<div class="pl-closednote">' + (voters ? voters + '명 참여 · 마감된 투표입니다' : '마감된 투표입니다') + '</div>';
+  } else if(!voted){
+    foot = '<div class="pl-hintline">' + (sel.length ? sel.length + '개 선택됨' : (multi ? '항목을 하나 이상 선택해 주세요' : '항목을 선택해 주세요')) + '</div>' +
+      '<div class="pl-foot"><button type="button" class="pl-votebtn"' + (sel.length ? '' : ' disabled') + ' onclick="plVote(\'' + p.id + '\')">투표하기</button></div>';
+  } else if(editing){
+    foot = '<div class="pl-hintline">' + (multi ? '다시 고를 항목을 눌러 주세요 (여러 개 가능)' : '다시 고를 항목을 눌러 주세요') + '</div>' +
+      '<div class="pl-foot"><button type="button" class="pl-cancel" onclick="plCancelEdit(\'' + p.id + '\')">취소</button>' +
+      '<button type="button" class="pl-votebtn"' + (sel.length ? '' : ' disabled') + ' onclick="plVote(\'' + p.id + '\')">투표하기</button></div>';
+  } else {
+    foot = '<div class="pl-foot"><span class="pl-votednote">내 선택 ' + mine.length + '개 · ' + voters + '명 참여</span>' +
+      '<button type="button" class="pl-revote" onclick="plEdit(\'' + p.id + '\')">다시 투표하기</button></div>' +
+      (anon ? '' : '<div class="pl-tip">득표수를 누르면 투표한 회원을 볼 수 있어요</div>');
+  }
+
+  const owner = can
+    ? '<div class="pl-owner">' + (closed ? '' : '<button type="button" onclick="plCloseAsk(\'' + p.id + '\')">마감하기</button>') +
+        '<button type="button" class="del" onclick="plDeleteAsk(\'' + p.id + '\')">삭제</button></div>'
+    : '';
+  const when = p.closes_at ? kst(p.closes_at) + ' 마감' : '상시 진행';
+  return '<article class="pl-card" id="plp-' + p.id + '">' +
+    '<div class="pl-top">' +
+      (closed ? '<span class="pl-badge closed">마감</span>' : '<span class="pl-badge live"><i></i>진행중</span>') +
+      (anon ? '<span class="pl-badge anon">익명</span>' : '') +
+      (multi ? '<span class="pl-badge multi">복수선택</span>' : '') +
+    '</div>' +
+    '<h3 class="pl-title">' + esc(p.title || '투표') + '</h3>' +
+    (p.description ? '<div class="pl-desc">' + esc(p.description) + '</div>' : '') +
+    '<div class="pl-meta"><span>작성 <b>' + esc(p.author_name || '운영진') + '</b></span><span class="sep">·</span>' +
+      '<span>' + esc(when) + '</span><span class="sep">·</span><span><b>' + voters + '</b>명 참여</span></div>' +
+    '<div class="pl-opts">' + optHTML + '</div>' +
+    foot + owner +
+  '</article>';
+}
+function plRefreshCard(pid){
+  const el = $("plp-" + pid), p = plFind(pid);
+  if(el && p) el.outerHTML = plCardHTML(p);
+  else if(S.view === "meetings" && !S.data.mtForm) mtRender();
+}
+function plToggleOption(pid, oid){
+  const p = plFind(pid); if(!p) return;
+  if(plClosed(p)){ toast("마감된 투표입니다", "", "bad"); return; }
+  const all = Object.assign({}, S.data.plSel || {});
+  const cur = (all[pid] || []).slice();
+  const i = cur.indexOf(oid);
+  if(i >= 0) cur.splice(i, 1);
+  else if(p.allow_multiple) cur.push(oid);
+  else { cur.length = 0; cur.push(oid); }
+  all[pid] = cur; S.data.plSel = all;
+  plRefreshCard(pid);
+}
+function plEdit(pid){
+  const p = plFind(pid); if(!p) return;
+  if(plClosed(p)){ toast("마감된 투표입니다", "", "bad"); return; }
+  S.data.plEditing = Object.assign({}, S.data.plEditing || {});
+  S.data.plEditing[pid] = true;
+  S.data.plSel = Object.assign({}, S.data.plSel || {});
+  S.data.plSel[pid] = plMyVotesOf(pid);
+  plRefreshCard(pid);
+}
+function plCancelEdit(pid){
+  if(S.data.plEditing) delete S.data.plEditing[pid];
+  if(S.data.plSel) delete S.data.plSel[pid];
+  plRefreshCard(pid);
+}
+async function plVote(pid){
+  const p = plFind(pid); if(!p) return;
+  if(plClosed(p)){ toast("마감된 투표입니다", "", "bad"); return; }
+  const me = myUid(); if(!me){ toast("로그인이 필요합니다"); return; }
+  const sel = ((S.data.plSel && S.data.plSel[pid]) || []).slice();
+  if(!sel.length){ toast("항목을 선택해 주세요", "", "bad"); return; }
+  try{
+    const rows = sel.map(oid => ({ poll_id: pid, option_id: oid, user_id: me }));
+    await sbFetch(POLL_VOTE_TB + "?on_conflict=poll_id,option_id,user_id", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Prefer": "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify(rows)
+    });
+    /* 복수 선택에서 해제한 항목은 내 표만 지운다(단일 선택은 서버가 이전 표를 지운다) */
+    const gone = plMyVotesOf(pid).filter(oid => sel.indexOf(oid) < 0);
+    if(gone.length){
+      await sbFetch(POLL_VOTE_TB + "?poll_id=eq." + encodeURIComponent(pid) +
+        "&user_id=eq." + encodeURIComponent(me) +
+        "&option_id=in.(" + gone.map(encodeURIComponent).join(",") + ")",
+        { method: "DELETE", headers: { "Prefer": "return=minimal" } });
+    }
+    if(!S.data.mt) S.data.mt = { meetings: [], rsvps: [], scores: [], polls: [], pollStats: [], myVotes: [] };
+    const keep = plMyVoteRows().filter(v => v.poll_id !== pid);
+    S.data.mt.myVotes = keep.concat(sel.map(oid => ({ poll_id: pid, option_id: oid })));
+    if(S.data.plEditing) delete S.data.plEditing[pid];
+    if(S.data.plSel) delete S.data.plSel[pid];
+    S.data["plv-" + pid] = null;
+    try{
+      const stats = await rpc("poll_option_stats", {});
+      S.data.mt.pollStats = Array.isArray(stats) ? stats : [];
+    } catch(e){}
+    S.data.mt.plSig = plSigOf(S.data.mt.polls, S.data.mt.pollStats, S.data.mt.myVotes);
+    cacheSet("meetings", S.data.mt);
+    plRefreshCard(pid);
+    toast("투표했습니다");
+  } catch(e){
+    toast("투표를 저장하지 못했습니다", e.message || "", "bad");
+  }
+}
+
+/* ── 투표한 회원 명단(익명이 아닌 투표만) ── */
+async function plVotersOpen(pid){
+  const p = plFind(pid); if(!p) return;
+  if(p.is_anonymous){ toast("익명 투표예요", "누가 투표했는지는 공개되지 않아요"); return; }
+  let rows = S.data["plv-" + pid];
+  if(!rows){
+    try{
+      rows = await rpc("poll_voters", { p_poll_id: pid });
+      rows = Array.isArray(rows) ? rows : [];
+      S.data["plv-" + pid] = rows;
+    } catch(e){ toast("투표자 명단을 불러오지 못했습니다", e.message || "", "bad"); return; }
+  }
+  const opts = plOptions(p);
+  const groups = {};
+  rows.forEach(r => { (groups[r.option_id] = groups[r.option_id] || []).push(r.display_name || "회원"); });
+  openModal(
+    '<h3>투표한 회원<span class="pl-vtotal">' + rows.length + '명</span></h3>' +
+    '<p>' + esc(p.title || "투표") + '</p>' +
+    '<div class="pl-vlist">' + opts.map(o => {
+      const names = groups[o.id] || [];
+      return '<div class="pl-vrow"><div class="pl-vhead"><span>' + esc(o.title || "사진 항목") + '</span><b>' + names.length + '명</b></div>' +
+        (names.length ? '<div class="pl-vnames">' + names.map(n => '<span class="pl-vname">' + esc(n) + '</span>').join("") + '</div>' : '<div class="pl-vnone">아직 없음</div>') + '</div>';
+    }).join("") + '</div>' +
+    '<button class="ghost" type="button" style="width:100%;margin-top:12px;padding:11px" onclick="closeModal()">닫기</button>'
+  );
+}
+function plImageView(src){
+  if(!src) return;
+  openModal('<h3>사진</h3><img class="pl-imgview" src="' + esc(src) + '" alt="투표 항목 사진">' +
+    '<button class="ghost" type="button" style="width:100%;margin-top:12px;padding:11px" onclick="closeModal()">닫기</button>');
+}
+
+/* ── 마감·삭제(운영진) ── */
+function plCloseAsk(id){
+  const p = plFind(id); if(!p) return;
+  openModal('<h3>투표를 마감할까요?</h3><p>' + esc(p.title || "투표") + '</p>' +
+    '<p style="color:#98a2b3;font-size:12px">마감하면 더 이상 투표할 수 없고, 결과만 볼 수 있습니다.</p>' +
+    '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="closeModal()">취소</button>' +
+    '<button class="primary" type="button" onclick="plCloseDo(\'' + id + '\')">마감하기</button></div>');
+}
+async function plCloseDo(id){
+  try{
+    const rows = await sbFetch(POLL_TB + "?id=eq." + encodeURIComponent(id) + "&select=*", {
+      method: "PATCH", headers: { "Content-Type": "application/json", "Prefer": "return=representation" },
+      body: JSON.stringify({ is_closed: true })
+    });
+    if(!Array.isArray(rows) || !rows.length) throw new Error("마감 권한이 없거나 이미 삭제된 투표입니다.");
+    const p = plFind(id); if(p) p.is_closed = true;
+    closeModal();
+    if(S.data.mt){ S.data.mt.plSig = plSigOf(S.data.mt.polls, S.data.mt.pollStats, S.data.mt.myVotes); cacheSet("meetings", S.data.mt); }
+    if(S.view === "meetings") mtRender();
+    toast("투표를 마감했습니다");
+  } catch(e){ toast("투표를 마감하지 못했습니다", e.message || "", "bad"); }
+}
+function plDeleteAsk(id){
+  const p = plFind(id); if(!p) return;
+  openModal('<h3>투표를 삭제할까요?</h3><p>' + esc(p.title || "투표") + '</p>' +
+    '<p style="color:#98a2b3;font-size:12px">항목과 투표 기록도 함께 삭제됩니다. 되돌릴 수 없습니다.</p>' +
+    '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="closeModal()">취소</button>' +
+    '<button class="primary" type="button" onclick="plDeleteDo(\'' + id + '\')">삭제</button></div>');
+}
+async function plDeleteDo(id){
+  try{
+    const rows = await sbFetch(POLL_TB + "?id=eq." + encodeURIComponent(id), {
+      method: "DELETE", headers: { "Prefer": "return=representation" }
+    });
+    if(!Array.isArray(rows) || !rows.length) throw new Error("삭제 권한이 없거나 이미 삭제된 투표입니다.");
+    closeModal();
+    if(S.data.mt && S.data.mt.polls) S.data.mt.polls = S.data.mt.polls.filter(p => p.id !== id);
+    if(S.data.mt && S.data.mt.pollStats) S.data.mt.pollStats = S.data.mt.pollStats.filter(r => r.poll_id !== id);
+    if(S.data.mt && S.data.mt.myVotes) S.data.mt.myVotes = S.data.mt.myVotes.filter(v => v.poll_id !== id);
+    S.data["plv-" + id] = null;
+    invalidate("meetings");
+    if(S.data.mt){ S.data.mt.plSig = plSigOf(S.data.mt.polls, S.data.mt.pollStats, S.data.mt.myVotes); cacheSet("meetings", S.data.mt); }
+    if(S.view === "meetings") mtRender();
+    toast("투표를 삭제했습니다");
+  } catch(e){ toast("투표를 삭제하지 못했습니다", e.message || "", "bad"); }
+}
+
+/* ── 투표 만들기(운영진 전용 모달) ── */
+function plFormOpen(){
+  if(!plIsAdmin()){ toast("투표 만들기는 운영진만 할 수 있어요"); return; }
+  S.data.plForm = { title: "", desc: "", date: "", time: "", multiple: false, anonymous: false, push: false,
+    options: [{ text: "", img: null }, { text: "", img: null }] };
+  plFormDraw();
+}
+function plFormDraw(){ openModal(plFormHTML()); }
+function plFormHTML(){
+  const f = S.data.plForm || { title: "", desc: "", date: "", time: "", options: [] };
+  const opts = f.options || [];
+  const rows = opts.map((o, i) =>
+    '<div class="plf-opt">' +
+      '<button type="button" class="plf-thumb" onclick="plFormPick(' + i + ')" aria-label="항목 ' + (i + 1) + ' 사진">' +
+        (o.img ? '<img src="' + esc(o.img.url) + '" alt="선택한 사진">' : '<span class="plf-plus">+</span>') +
+        '<span class="plf-cam">' + (o.img ? '변경' : '사진') + '</span>' +
+      '</button>' +
+      '<input type="text" id="plfOpt' + i + '" maxlength="100" value="' + esc(o.text || "") + '" placeholder="항목 ' + (i + 1) + ' (예: 고기집)">' +
+      (opts.length > PL_MIN_OPTS ? '<button type="button" class="plf-del" onclick="plFormRemove(' + i + ')" aria-label="항목 빼기">×</button>' : '') +
+    '</div>').join("");
+  return '<div class="plf">' +
+    '<h3>사진 투표 만들기</h3>' +
+    '<p>모임 탭에서 클럽원과 함께 고를 내용을 올려 주세요. (운영진 전용)</p>' +
+    '<div class="field"><label class="f">제목</label><input type="text" id="plfTitle" maxlength="80" value="' + esc(f.title || "") + '" placeholder="예) 12월 회식 장소"></div>' +
+    '<div class="field"><label class="f">설명 <span class="plf-opt-lb">(선택)</span></label><textarea id="plfDesc" maxlength="1000" placeholder="투표 안내를 적어 주세요">' + esc(f.desc || "") + '</textarea></div>' +
+    '<div class="field"><label class="f">마감 일시 <span class="plf-opt-lb">(선택 · 비우면 상시)</span></label>' +
+      '<div class="plf-row"><input type="date" id="plfDate" value="' + esc(f.date || "") + '"><input type="time" id="plfTime" value="' + esc(f.time || "") + '"></div></div>' +
+    '<div class="plf-tog">복수 선택 허용<label class="sw"><input type="checkbox" id="plfMultiple"' + (f.multiple ? " checked" : "") + '><i></i></label></div>' +
+    '<div class="plf-tog">익명 투표<label class="sw"><input type="checkbox" id="plfAnon"' + (f.anonymous ? " checked" : "") + '><i></i></label></div>' +
+    '<div class="plf-tog">클럽원에게 푸시 발송<label class="sw"><input type="checkbox" id="plfPush"' + (f.push ? " checked" : "") + '><i></i></label></div>' +
+    '<div class="plf-sect"><span class="f">항목 <b>' + opts.length + ' / ' + PL_MAX_OPTS + '</b></span><span class="plf-tip">사진은 항목마다 1장</span></div>' +
+    '<div class="plf-opts">' + rows + '</div>' +
+    (opts.length < PL_MAX_OPTS ? '<button type="button" class="plf-add" onclick="plFormAdd()">+ 항목 추가</button>' : '') +
+    '<input type="file" id="plfFile" accept="image/*" style="display:none" onchange="plFormImagePicked(this)">' +
+    '<div class="plf-acts"><button type="button" class="ghost" onclick="closeModal()">취소</button>' +
+      '<button type="button" class="primary" id="plfSubmit" onclick="plFormSubmit()">투표 만들기</button></div>' +
+  '</div>';
+}
+function plFormRead(){
+  const f = S.data.plForm; if(!f) return null;
+  const g = id => { const el = $(id); return el ? el.value : undefined; };
+  const t = g("plfTitle"); if(t !== undefined) f.title = t;
+  const d = g("plfDesc"); if(d !== undefined) f.desc = d;
+  const dt = g("plfDate"); if(dt !== undefined) f.date = dt;
+  const tm = g("plfTime"); if(tm !== undefined) f.time = tm;
+  const mu = $("plfMultiple"); if(mu) f.multiple = !!mu.checked;
+  const an = $("plfAnon"); if(an) f.anonymous = !!an.checked;
+  const ps = $("plfPush"); if(ps) f.push = !!ps.checked;
+  (f.options || []).forEach((o, i) => { const el = $("plfOpt" + i); if(el) o.text = el.value; });
+  return f;
+}
+function plFormAdd(){
+  const f = plFormRead(); if(!f) return;
+  if(f.options.length >= PL_MAX_OPTS){ toast("항목은 최대 " + PL_MAX_OPTS + "개까지", "", "bad"); return; }
+  f.options.push({ text: "", img: null });
+  plFormDraw();
+}
+function plFormRemove(i){
+  const f = plFormRead(); if(!f) return;
+  if(f.options.length <= PL_MIN_OPTS){ toast("항목은 최소 " + PL_MIN_OPTS + "개가 필요해요", "", "bad"); return; }
+  const o = f.options.splice(i, 1)[0];
+  if(o && o.img){ try { URL.revokeObjectURL(o.img.url); } catch(e){} }
+  plFormDraw();
+}
+function plFormPick(i){
+  plFormRead();
+  S.data.plfPick = i;
+  const el = $("plfFile"); if(el) el.click();
+}
+async function plFormImagePicked(input){
+  const file = input && input.files ? input.files[0] : null;
+  const idx = Number(S.data.plfPick || 0);
+  if(input) input.value = "";
+  if(!file) return;
+  const f = plFormRead(); if(!f) return;
+  try{
+    const prep = await hrPrepImage(file);
+    if(f.options[idx]) f.options[idx].img = { url: URL.createObjectURL(prep.blob), blob: prep.blob, type: prep.type, ext: prep.ext };
+    plFormDraw();
+  } catch(e){ toast("사진을 읽지 못했습니다", e.message || "", "bad"); }
+}
+async function plFormSubmit(){
+  if(!plIsAdmin()){ toast("투표 만들기는 운영진만 할 수 있어요", "", "bad"); return; }
+  const f = plFormRead(); if(!f) return;
+  const title = String(f.title || "").trim();
+  if(!title){ toast("투표 제목을 입력해 주세요", "", "bad"); const el = $("plfTitle"); if(el) el.focus(); return; }
+  const opts = (f.options || []).filter(o => String(o.text || "").trim() || o.img);
+  if(opts.length < PL_MIN_OPTS){ toast("항목을 " + PL_MIN_OPTS + "개 이상 입력해 주세요", "사진만 있는 항목도 됩니다", "bad"); return; }
+  if(opts.length > PL_MAX_OPTS){ toast("항목은 최대 " + PL_MAX_OPTS + "개까지", "", "bad"); return; }
+  let closes = null;
+  if(f.date){
+    const t = new Date(f.date + "T" + (f.time || "23:59") + ":00+09:00");
+    if(isNaN(t.getTime())){ toast("마감 일시를 확인해 주세요", "", "bad"); return; }
+    closes = t.toISOString();
+  }
+  const btn = $("plfSubmit");
+  if(btn){ btn.disabled = true; btn.textContent = "올리는 중…"; }
+  try{
+    const urls = [];
+    for(let i = 0; i < opts.length; i++){
+      if(opts[i].img){
+        if(btn) btn.textContent = "사진 " + (i + 1) + "/" + opts.length + " 올리는 중…";
+        urls.push(await hrUpload(opts[i].img, "poll-"));
+      } else urls.push(null);
+    }
+    if(btn) btn.textContent = "저장 중…";
+    const ins = await sbFetch(POLL_TB + "?select=*", {
+      method: "POST", headers: { "Content-Type": "application/json", "Prefer": "return=representation" },
+      body: JSON.stringify([{
+        title: title,
+        description: String(f.desc || "").trim() || null,
+        is_anonymous: !!f.anonymous,
+        allow_multiple: !!f.multiple,
+        closes_at: closes
+      }])
+    });
+    const poll = Array.isArray(ins) ? ins[0] : ins;
+    if(!poll || !poll.id) throw new Error("투표를 저장하지 못했습니다.");
+    try{
+      const rows = opts.map((o, i) => ({
+        poll_id: poll.id,
+        title: String(o.text || "").trim(),
+        image_url: urls[i] || null,
+        sort_order: i
+      }));
+      await sbFetch(POLL_OPT_TB, {
+        method: "POST", headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
+        body: JSON.stringify(rows)
+      });
+    } catch(e){
+      try{ await sbFetch(POLL_TB + "?id=eq." + encodeURIComponent(poll.id), { method: "DELETE", headers: { "Prefer": "return=minimal" } }); } catch(e2){}
+      throw e;
+    }
+    opts.forEach(o => { if(o.img){ try { URL.revokeObjectURL(o.img.url); } catch(e){} } });
+    S.data.plForm = null;
+    S.data.plEditing = {}; S.data.plSel = {}; S.data.plfPick = 0;
+    closeModal();
+    invalidate("meetings");
+    if(S.view === "meetings") await vMeetings(); else go("meetings");
+    toast("투표를 만들었습니다", f.push ? "클럽원에게 알림을 보내는 중…" : (f.date ? kst(closes) + " 마감" : "상시 진행"));
+    if(f.push) plNotify(poll.id);
+  } catch(e){
+    toast("투표를 만들지 못했습니다", e.message || "", "bad");
+    if(btn){ btn.disabled = false; btn.textContent = "투표 만들기"; }
+  }
+}
+async function plNotify(pollId){
+  try{
+    await ensureFresh();
+    if(!S.session) return null;
+    const res = await fetch(SUPABASE_URL + HR_PUSH_FN, {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + S.session.access_token, "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "poll_created", poll_id: pollId })
+    });
+    let j = null; try { j = await res.json(); } catch(e){}
+    return j;
+  } catch(e){ return null; }   // 알림은 부가 기능 — 투표 등록을 막지 않는다
 }
 
 /* ────────── 16. 📊 기록 — 모임별 게임 점수·개인/전체 기록 ────────── */

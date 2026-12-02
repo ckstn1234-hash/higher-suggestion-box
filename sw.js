@@ -4,7 +4,7 @@
  * - Supabase / Apps Script API 요청은 절대 캐시하지 않는다(항상 실시간).
  * - HighRoll @태그 웹 푸시(잠금화면 알림)를 받아 표시한다.
  */
-const VERSION = "higher-v37-2026-12-02";
+const VERSION = "higher-v38-2026-12-02";
 const SHELL = [
   "./",
   "./index.html",
@@ -90,7 +90,7 @@ self.addEventListener("push", event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) {}
   const data = d.data || {};
-  let url = d.url || (data.type === "new_suggestion" ? "./?tab=admin" : data.type === "meeting_invite" ? "./#meetings" : "./#highroll");
+  let url = d.url || (data.type === "new_suggestion" ? "./?tab=admin" : data.type === "meeting_invite" || data.type === "poll_created" ? "./#meetings" : "./#highroll");
   // HighRoll 알림은 해당 글로 바로 이동할 수 있게 글 id를 쿼리로 붙인다 (?hrpost=<id>#highroll)
   if (data.post_id) {
     const q = (url.indexOf("?") >= 0 ? "&" : "?") + "hrpost=" + encodeURIComponent(data.post_id);
