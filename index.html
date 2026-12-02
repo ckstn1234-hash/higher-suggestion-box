@@ -7477,28 +7477,26 @@ async function vMeetings(){
 function mtRender(){
   if(S.data.mtForm) return mtRenderForm();
   const f = S.data.mtFilter || "all";
-  const listM = mtSorted(mtAll()).filter(m => f === "all" || m.kind === f);
-  const listP = (f === "all" || f === "poll") ? plSorted(plAll()) : [];
-  const total = mtAll().length + plAll().length;
+  const listM = f === "poll" ? [] : mtSorted(mtAll()).filter(m => f === "all" || m.kind === f);
+  const listP = (f === "poll") ? plSorted(plAll()) : [];
+  const total = f === "poll" ? plAll().length : mtAll().length;
   const upc = mtAll().filter(m => !mtIsPast(m)).length;
   const openPolls = plAll().filter(p => !plClosed(p)).length;
   const cards = [];
   if(listP.length){
-    cards.push('<div class="pl-sec">' +
-      (f === "all" && listM.length ? '<div class="pl-sechd"><span>투표</span><b>' + openPolls + ' 진행중</b></div>' : '') +
-      listP.map(plCardHTML).join("") + '</div>');
+    cards.push('<div class="pl-sec">' + listP.map(plCardHTML).join("") + '</div>');
   }
   if(listM.length) cards.push(listM.map(mtCardHTML).join(""));
   let blank = "";
   if(!cards.length){
     blank = total
-      ? '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div>' + (f === "poll" ? "아직 등록된 투표가 없습니다." : (f === "all" ? "아직 등록된 투표·모임이 없습니다." : "해당하는 모임이 없습니다.")) + '</div></div>'
-      : '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div><b style="display:block;font-size:15px;font-weight:800;color:#344054;margin-bottom:3px">현재 등록된 모임 일정이 없습니다</b>새로운 모임을 등록해주세요!</div></div>';
+      ? '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div>' + (f === "poll" ? "아직 등록된 투표가 없습니다." : "해당하는 모임이 없습니다.") + '</div></div>'
+      : '<div class="card pad"><div class="empty"><div>' + MT_ICON_CAL + '</div><b style="display:block;font-size:15px;font-weight:800;color:#344054;margin-bottom:3px">' + (f === "poll" ? "아직 등록된 투표가 없습니다" : "현재 등록된 모임 일정이 없습니다") + '</b>' + (f === "poll" ? "운영진이 새 투표를 올리면 이곳에 표시됩니다." : "새로운 모임을 등록해주세요!") + '</div></div>';
   }
   setApp(
     '<div class="mt">' +
       '<div class="mt-head"><span class="eyebrow pink">Meetings</span><h2>모임</h2>' +
-        '<p class="sub">정모·벙개 일정과 사진 투표를 한곳에서 확인해요.' + (upc ? ' 다가오는 모임 <b style="color:#12294f">' + upc + '개</b>' : '') + '</p></div>' +
+        '<p class="sub">정모·벙개 일정은 전체에서, 사진 투표는 <b style="color:#5a3fc4">투표</b> 탭에서 확인해요.' + (upc ? ' 다가오는 모임 <b style="color:#12294f">' + upc + '개</b>' : '') + (openPolls ? ' · 진행 중 투표 <b style="color:#5a3fc4">' + openPolls + '개</b>' : '') + '</p></div>' +
       '<div class="mt-seg four">' +
         ['all:전체', 'regular:정모', 'flash:벙개', 'poll:투표'].map(x => {
           const k = x.split(":")[0], t = x.split(":")[1];
@@ -8346,6 +8344,7 @@ async function plFormSubmit(){
     opts.forEach(o => { if(o.img){ try { URL.revokeObjectURL(o.img.url); } catch(e){} } });
     S.data.plForm = null;
     S.data.plEditing = {}; S.data.plSel = {}; S.data.plfPick = 0;
+    S.data.mtFilter = "poll";
     closeModal();
     invalidate("meetings");
     if(S.view === "meetings") await vMeetings(); else go("meetings");
