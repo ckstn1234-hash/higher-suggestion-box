@@ -5955,14 +5955,33 @@ let hrNativeBound = false;
 let hrNativeToken = "";
 let hrNativeBusy = false;
 
-/* 원격 페이지에는 플러그인 JS 가 번들되지 않으므로, Capacitor 브리지의 registerPlugin 으로
-   네이티브 플러그인 프록시를 직접 만든다(플러그인을 두 번 등록하면 같은 프록시가 돌아온다). */
+/* 원격 페이지에는 플러그인 JS 가 번들되지 않고, 앱에 주입되는 Capacitor 브리지에는
+   registerPlugin 이 없다. 그래서 브리지가 제공하는 nativePromise / nativeCallback 으로
+   PushNotifications 메서드 프록시를 직접 만든다(플러그인 JS 가 있으면 그것을 먼저 쓴다). */
+let hrNativeProxy = null;
 function hrNativePN(){
   if(!HR_NATIVE) return null;
   try {
     const C = window.Capacitor;
+    if(!C) return null;
     if(C.Plugins && C.Plugins.PushNotifications) return C.Plugins.PushNotifications;
     if(typeof C.registerPlugin === "function") return C.registerPlugin("PushNotifications");
+    if(typeof C.nativePromise === "function" && typeof C.nativeCallback === "function"){
+      if(hrNativeProxy) return hrNativeProxy;
+      const P = "PushNotifications";
+      hrNativeProxy = {
+        checkPermissions: () => C.nativePromise(P, "checkPermissions", {}),
+        requestPermissions: () => C.nativePromise(P, "requestPermissions", {}),
+        register: () => C.nativePromise(P, "register", {}),
+        unregister: () => C.nativePromise(P, "unregister", {}),
+        removeAllListeners: () => C.nativePromise(P, "removeAllListeners", {}),
+        addListener: (eventName, cb) => {
+          C.nativeCallback(P, "addListener", { eventName }, cb);
+          return { remove: async () => {} };
+        }
+      };
+      return hrNativeProxy;
+    }
   } catch(e){}
   return null;
 }
