@@ -1,6 +1,38 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.1 (2026-12-03 14:20 KST) · 개인정보처리방침 v2.0**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.2 (2026-12-03 14:50 KST) · 개인정보처리방침 v2.1**
+
+## v42.2에 들어간 변경 (2026-12-03 14:50 KST) — 생일 입력칸 UI · admin→관리자 · 클럽원 출생연도 · HighRoll 탭 hover · 댓글 사진 크게 보기 · 누적회비 제거 · 710→HIGHER · 참석자만 점수 입력
+
+사용자 요청 9건을 한 번에 반영했다.
+
+1. **생일 입력칸 UI** — iOS Safari에서 `appearance:none`인 `input[type=date]`가 빈 값일 때 납작한 빈 줄로 보이던 문제. `.field` 안 날짜칸은 `min-height:46px`를 보장하고, 새 래퍼 `.date-fld`가 값이 없고 포커스도 없을 때만 `연도 - 월 - 일 선택` 안내와 달력 아이콘(SVG, `pointer-events:none`)을 겹쳐 보여 준다. `dateFldHTML()`/`dateFldState()`로 `myBday`·`admBday`·`suBday`·`suBirth`·`mBirth`·`mJoined`·`sDate`·`accRow` 날짜·`duesMonth`(month)에 적용. 모임 만들기 `.t-u`는 자체 자리표시가 있어 제외.
+2. **admin 계정 표시 이름 → `관리자`** — Supabase `profiles.member_name`(id `884c0c22…`)과 `auth.users.raw_user_meta_data.member_name`을 `관리자`로 변경. `emailOf()`에 별칭 추가로 로그인 입력 `관리자` → `admin@higher.club`. `profiles.username`은 `admin` 유지, 권한 체크는 `role==='admin'` 그대로.
+3. **클럽원 명단에 출생연도** — Apps Script `roster` 응답에 `birth_year`만 추가(v9, 월·일·전화번호는 응답에 없음). `renderRoster()`가 `이름·출생연도·직책` 3열(모바일 `93년생`)로 표시, 출생연도 없는 회원은 `-`. 검색은 `93`·`1993` 모두 매칭. 상단 안내·생일 입력 안내·`privacy.html` v2.1 문구를 실제 동작에 맞게 수정.
+4. **HighRoll 탭 hover 버그** — iOS에서 `홈` 탭을 터치하면 남는 `:hover` 때문에 `nav.tabs button.hr.on:hover`의 진한 핑크 그라데이션이 먹혀 핑크 바탕에 핑크 글자가 묻히던 문제. 모바일 하단 탭 규칙에 `nav.tabs button.hr.on:hover{background:none;color:#c81e6e;box-shadow:none}`을 추가.
+5. **댓글 사진 크게 보기** — 모임 상세 댓글 사진에 `imgViewerOpen()` 연결. 전체화면 라이트박스(`.img-view`, z 400)로 열리고 × 버튼·사진/배경 탭·Escape·기기 뒤로가기로 닫힌다.
+6. **모임 상세 푸터** — `.mt-dt-in` 맨 아래(댓글 아래)에 기본 `footer.foot`과 같은 HIGHER 로고·©·`Designed & Developed by Chancellor`·개인정보처리방침 링크를 넣었다(`.mt-dt-scroll` 하단 패딩 108px로 고정 댓글바와 겹치지 않음).
+7. **운영진 회원관리 누적회비 제거** — 모바일 카드 `참석 N · 평균 N`, 데스크톱 표에서 `누적회비` 열과 셀 삭제(시트 데이터는 그대로).
+8. **모임·기록 빈 화면 710 → HIGHER** — `t710()` SVG의 `710` 글자를 검은색(`#111827`) `HIGHER`(font-size 11.5, y 48)로 교체.
+9. **참석자만 점수 입력** — `mtGoing(id)`/`mtScoreGate(id)` 추가. `rcScoreOpen`·`mtGameMyRecord`가 `rsvp.status==='going'`이 아니면 `모임에 '참석'으로 표시한 회원만 점수를 기록할 수 있습니다` 토스트로 막고, `rcCardHTML`은 `참석자만 입력`(흐림) 버튼을 보여 준다. DB `meeting_scores` RLS의 INSERT/UPDATE/DELETE도 본인 행에 한해 `meeting_rsvps.status='going'`을 요구하도록 교체(운영진 `전체 수정`은 SECURITY DEFINER RPC라 영향 없음).
+10. **`sw.js`** — `VERSION` `higher-v42.2-2026-12-03`.
+
+### 검증 (2026-12-03 14:25~14:55)
+
+- **날짜 입력칸(390×844, 임시 미리보기 `v422qa`)** — `bdayEdit`·`adminBdayEdit` 빈 값=안내 문구+달력 아이콘, 값 있음(1990-01-15)=날짜만 표시. 회원가입 `suBday`·신규회원 `suBirth`도 같은 모양. 입력칸 높이 46px, 안내는 `pointer-events:none`.
+- **클럽원(회원 뷰)** — 19명 전원 `93년생` 식으로 표시, 검색 `93`·`1993` 모두 3명.
+- **HighRoll 홈 탭 hover** — 마우스를 올린 상태에서 버튼 `background-image:none`, 글자 `rgb(200,30,110)`, 아이콘 박스 `rgb(253,241,247)`(연핑크) 확인.
+- **댓글 사진** — 모임 상세 댓글 사진 탭 → 전체화면, × 닫기·배경 탭 닫기 확인. **푸터** — 상세 하단에 로고·저작권·Chancellor·개인정보처리방침 링크, 고정 댓글바와 겹침 없음(스크롤 하단 패딩 108px).
+- **회원관리** — 390 카드 `참석 0 · 평균 -`(누적회비 없음), 768 표에서 `누적회비` 열 없음.
+- **710→HIGHER** — 투표 빈 화면 아이콘에서 `HIGHER` 글자 확인.
+- **점수 입력 게이트** — 불참 회원: 기록 카드 `참석자만 입력` → 클릭 시 차단 토스트, REST 직접 INSERT도 **403 RLS**. `참석` 표시 후 같은 화면 `점수 입력` → 1게임 180 저장 성공(클럽 기록 1명 반영). QA 모임·참석·점수는 검증 후 삭제.
+- **백엔드** — Apps Script v9 라이브(`GET /exec` → `9.0.0`), 승인 회원 토큰 `roster` 응답 19명 전원 `birth_year`, 키는 `name·position·birth_year·active`뿐.
+- **로그인 별칭** — `emailOf('관리자')` → `admin@higher.club`, 공백·일반 아이디·전체 이메일 동작 그대로. **admin 계정 실제 로그인은 하지 않았다**(refresh token 교체로 사용자 폰 세션이 풀릴 수 있어 정책상 금지).
+- **운영 반영** — `https://higher-club.pages.dev` index md5 `2d8459e2…`(로컬과 동일), `/sw.js` `VERSION` `higher-v42.2-2026-12-03`, `/privacy` 20,595 bytes(버전 2.1).
+- **푸시** — `send-highroll-push` 호출 0회(모임·참석·점수는 REST/UI로만 만들었고 QA 계정에는 구독 기기 없음).
+- **정리** — 미리보기 `v422qa` 배포 삭제, 임시 계정 2명 삭제, QA 모임·참석·점수 삭제. 운영진 `admin`·`wnsgod7079`·`lwh7079` 로그인 없음.
+- **스크린샷** — `browser/v422-bday-empty-final-390-*.png`, `v422-adminbday-empty-390-*.png`, `v422-adminbday-filled-390-*.png`, `v422-signup-new-member-390-*.png`, `v422-roster-year-390-*.png`, `v422-members-mobile-nofee-390-*.png`, `v422-hr-hover-fixed-390-*.png`, `v422-detail-float-right-390-*.png`(중앙 정렬 되돌리기 전), `v422-detail-footer-390-wide-*.png`, `v422-comment-image-viewer-390-*.png`, `v422-empty-icon-higher-390-*.png`, `v422-record-nonattend-390-*.png`, `v422-record-attend-saved-390-*.png`.
+- **알림** — 검증 중이던 12.3·12.4 모임 2건이 14:47 무렵 DB에서 사라졌다(`club_meetings` 0건). 이 작업은 그 모임들을 삭제하지 않았고(필터된 QA 참석/점수 행만 정리), 다른 화면에서 지워진 것으로 보인다.
 
 ## v42.1에 들어간 변경 (2026-12-03 14:20 KST) — 회원 뷰 `클럽원` 탭 복구 · 탭 이동 시 스크롤 맨 위로
 
@@ -110,9 +142,9 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v42.1 index + 개인정보처리방침 v2.0 (Production 2026-12-03 14:20 KST, index 679,079 bytes md5 `a2eb5bee…`, privacy 20,012 bytes md5 `6bcc4619…`) |
+| 현재 배포 | v42.2 index + 개인정보처리방침 v2.1 (Production 2026-12-03 14:50 KST, index 687,242 bytes md5 `2d8459e2…`, privacy 20,595 bytes) |
 | 배포 확인용 주소 | https://3c4c63ee.higher-club.pages.dev (v40; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v42.1-2026-12-03` |
+| 캐시 버전 | `higher-v42.2-2026-12-03` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md, privacy.html (10개) |
 | 소스 | `work/higher-suggestion-box-live/` (git `35374b0`), `work/higher-pages-v40.zip` (QA는 `work/higher-pages-v40-qa.zip` + 하니스 `qa/v40qa.html`) |
 | 검증 | 배포본 `/` 가 로컬과 같은 바이트(index md5 `dd62cbbf…`), `t710`·`t-quick`·`tOnBack` 존재, `/sw.js` `VERSION` `higher-v40-2026-12-03` (md5 `777b4c39…` 로컬과 동일), 활성 배포 `3c4c63ee` |

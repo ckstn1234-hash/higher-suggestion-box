@@ -142,6 +142,33 @@
   }
   input[type=date]::-webkit-calendar-picker-indicator,
   input[type=month]::-webkit-calendar-picker-indicator{margin-left:auto;margin-right:0;padding:0}
+  /* ── 빈 날짜 입력칸 (v42.2) ──
+     iOS Safari는 appearance:none 인 date/month 입력이 비어 있으면 내용 높이가 0으로 줄어
+     납작한 빈 줄처럼 보이고 안내 문구·달력 아이콘도 없다. .field 안의 날짜칸은 일반 입력칸과
+     같은 46px 높이를 보장하고, 값이 비어 있을 때만 안내 문구와 달력 아이콘을 겹쳐 보여 준다.
+     (모임 만들기 폼 .t-u 는 자체 자리표시(.t-ph)가 있어 대상에서 뺀다) */
+  .field input[type=date],.field input[type=month]{min-height:46px}
+  .date-fld{position:relative;display:block;min-width:0;max-width:100%}
+  .date-fld input[type=date],.date-fld input[type=month]{
+    min-height:46px;height:46px;padding:0 44px 0 13px;line-height:normal;
+  }
+  .date-fld input[type=date]::-webkit-date-and-time-value,
+  .date-fld input[type=month]::-webkit-date-and-time-value{height:100%;display:flex;align-items:center}
+  .date-fld.empty:not(:focus-within) input[type=date],
+  .date-fld.empty:not(:focus-within) input[type=month]{color:transparent}
+  .date-fld .date-ph{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    font-size:15px;font-weight:500;color:#6b7280;pointer-events:none;
+    line-height:1;letter-spacing:-.2px;white-space:nowrap;
+  }
+  .date-fld:not(.empty) .date-ph,.date-fld:focus-within .date-ph{display:none}
+  .date-fld .date-ic{
+    position:absolute;right:12px;top:50%;transform:translateY(-50%);
+    width:20px;height:20px;color:#8b94a5;pointer-events:none;display:block;
+  }
+  .date-fld.empty:not(:focus-within) .date-ic{color:#98a1b0}
+  .date-fld input[type=date]::-webkit-calendar-picker-indicator,
+  .date-fld input[type=month]::-webkit-calendar-picker-indicator{opacity:0;width:36px;height:36px}
   input:focus,select:focus,textarea:focus{border-color:var(--navy);background:#fff}
   textarea{min-height:140px;line-height:1.6;resize:vertical}
   .field{margin-bottom:12px;min-width:0;max-width:100%;box-sizing:border-box}
@@ -558,6 +585,11 @@
   /* 1장부터 10장까지 모두 같은 좌우 스와이프 캐러셀(인스타그램 피드 방식) */
   /* 사진 크게 보기(전체 화면 · 좌우 스와이프) */
   .hr-view{position:fixed;inset:0;z-index:120;background:#000;display:flex;align-items:center;justify-content:center}
+  /* v42.2 — 댓글 사진 크게 보기(전체화면 라이트박스): 배경·사진을 탭하거나 × 로 닫는다 */
+  .img-view{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+  .img-view img{max-width:100%;max-height:100%;object-fit:contain;display:block;cursor:zoom-out}
+  .img-view-x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
+  .img-view-x:active{background:rgba(255,255,255,.3)}
   .hr-view-track{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .hr-view-track::-webkit-scrollbar{display:none}
   .hr-view-slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:start}
@@ -848,6 +880,10 @@
   nav.tabs button.hr{background:none;color:#d9287a;box-shadow:none;font-weight:800}
   nav.tabs button.hr:hover{background:none;color:#c81e6e}
   nav.tabs button.hr.on{background:none;color:#c81e6e;box-shadow:none}
+  /* v42.2 — iOS Safari는 탭을 터치한 뒤 :hover가 남는다. 위(데스크톱) 규칙의 진한 핑크
+     그라데이션이 그대로 먹히면 진한 핑크 글자가 핑크 바탕에 묻혀 탭이 깨져 보인다.
+     모바일 하단 탭에서는 활성 탭도 hover 배경·그림자를 쓰지 않는다. */
+  nav.tabs button.hr.on:hover{background:none;color:#c81e6e;box-shadow:none}
   nav.tabs button.hr.on .ni{background:var(--v-pink-soft)}
   nav.tabs button.lead{margin-right:0;max-width:none}
   nav.tabs button .dot{
@@ -1931,6 +1967,8 @@
   .mt-dt-share svg{width:27px; height:27px; display:block}
   .mt-dt-scroll{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 0 108px}
   .mt-dt-in{width:100%; max-width:560px; margin:0 auto; padding:8px 18px 0}
+  /* v42.2 — 상세 화면 맨 아래 푸터(기본 화면 footer.foot 과 같은 내용) */
+  footer.foot.mt-dt-foot{margin:18px 0 0;padding:20px 0 8px;border-top:1px solid #F0F1F3}
   .mt-dt-head{display:flex; align-items:center; gap:11px; margin:2px 0 2px}
   .mt-dt-badge{flex:none; min-width:56px; height:34px; padding:0 12px; border-radius:4px; background:var(--t-magenta); color:#fff; font-size:13.5px; font-weight:700; letter-spacing:-.02em; display:inline-flex; align-items:center; justify-content:center}
   .mt-dt-badge.flash{background:var(--t-mint)}
@@ -2002,6 +2040,7 @@
   .mt-dt-cm-empty{padding:18px 0; text-align:center; font-size:12.5px; color:#B0B6BE}
 
   /* 상세: 하단 플로팅 + 입력바 */
+  .rc-edit.off{opacity:.55;box-shadow:none}
   .mt-dt-float{position:absolute; left:0; right:0; bottom:calc(74px + env(safe-area-inset-bottom,0px)); display:flex; align-items:center; justify-content:center; gap:10px; pointer-events:none; z-index:6}
   .mt-dt-float > *{pointer-events:auto}
   .mt-dt-lanebtn{height:48px; padding:0 26px; border:0; border-radius:999px; color:#fff; font-family:inherit; font-size:16px; font-weight:700; letter-spacing:-.02em; background:linear-gradient(90deg,#3FA98B 0%,#8F5E8E 52%,#C93A63 100%); box-shadow:0 8px 20px rgba(16,24,40,.18); cursor:pointer}
@@ -2400,6 +2439,29 @@ const NAV_ICONS = {
 /* ────────── 유틸 ────────── */
 const $ = id => document.getElementById(id);
 function esc(v){ return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+/* 날짜 입력칸 래퍼(v42.2) — iOS Safari에서 빈 date/month 입력이 납작해지고 아무 표시도 없는 문제.
+   값이 비어 있고 포커스가 없을 때만 "연도 - 월 - 일 선택" 안내와 달력 아이콘을 보여 준다.
+   안내·아이콘은 pointer-events:none 이라 탭하면 그대로 <input>이 열린다. */
+function dateFldHTML(id, value, opts){
+  const o = opts || {};
+  const v = (value === null || value === undefined) ? "" : String(value);
+  const type = o.month ? "month" : "date";
+  const ph = o.placeholder || (o.month ? "연도 - 월 선택" : "연도 - 월 - 일 선택");
+  const onchg = "dateFldState(this)" + (o.onchange ? ";" + o.onchange : "");
+  return '<div class="date-fld' + (v.trim() ? "" : " empty") + '">' +
+    '<input type="' + type + '"' + (id ? ' id="' + esc(id) + '"' : "") + ' value="' + esc(v) + '"' +
+      (o.attrs ? " " + o.attrs : "") +
+      ' oninput="dateFldState(this)" onchange="' + esc(onchg) + '"' +
+      ' onfocus="dateFldState(this)" onblur="dateFldState(this)">' +
+    '<span class="date-ph" aria-hidden="true">' + esc(ph) + '</span>' +
+    '<svg class="date-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M8 3.2v3.4M16 3.2v3.4M3.5 9.6h17"></path></svg>' +
+    '</div>';
+}
+function dateFldState(el){
+  const w = el && el.closest ? el.closest(".date-fld") : null;
+  if(!w) return;
+  w.classList.toggle("empty", !String(el.value || "").trim());
+}
 function nfmt(v){ if(v === null || v === undefined || v === "") return "-"; const n = Number(v); if(isNaN(n)) return esc(v); return n.toLocaleString("ko-KR"); }
 function r2(v){ if(v === null || v === undefined || v === "") return "-"; const n = Number(v); if(isNaN(n)) return esc(v); return Math.round(n * 100) / 100; }
 function won(v){ if(v === null || v === undefined || v === "") return "-"; return nfmt(v) + "원"; }
@@ -2770,6 +2832,9 @@ async function api(action, payload){
 const emailOf = id => {
   const v = String(id || "").trim();
   if(v.includes("@")) return v.toLowerCase();
+  // v42.2: 화면에 보이는 관리자 계정 이름('관리자')으로도 로그인되게 admin 계정과 잇는다.
+  // profiles.username 은 'admin' 그대로이고, 이 별칭은 로그인 이메일을 만들 때만 쓴다.
+  if(v === "관리자") return "admin" + DOMAIN;
   return v.toLowerCase() + DOMAIN;
 };
 
@@ -3022,7 +3087,7 @@ function onUserClick(){
       '<div class="bday-info"><span class="bday-lb">생일</span><b>' + (p.birthday ? bdayLabel(p.birthday) : "아직 없음") + '</b></div>' +
       '<button class="ghost sm" type="button" onclick="bdayEdit()">' + (p.birthday ? "변경" : "생일 입력") + '</button>' +
     '</div>' +
-    '<p class="hint" style="margin:-4px 0 12px">생일을 채우면 그날 클럽원 모두에게 축하 메시지가 떠요. 생년은 본인과 운영진만 봅니다.</p>' +
+    '<p class="hint" style="margin:-4px 0 12px">생일을 채우면 그날 클럽원 모두에게 축하 메시지가 떠요. 출생연도는 클럽원 명단에 표시되고, 월·일은 본인과 운영진만 봅니다.</p>' +
     '<button class="ghost" style="width:100%;padding:12px" onclick="closeModal()">닫기</button>' +
     '<button class="link-danger" type="button" onclick="logout()">로그아웃</button>'
   );
@@ -3870,7 +3935,7 @@ function vLogin(){
           '</div><div id="suExtra">' + (mode === "existing" ? existingMemberHTML() : newMemberHTML()) + '</div>'
         : "") +
       '<div class="field"><label class="f" for="loginId">아이디</label><input type="text" id="loginId" autocomplete="username" placeholder="예: higher1234" onkeydown="if(event.key===\'Enter\')document.getElementById(\'loginPw\').focus()"></div>' +
-      (signup ? '<div class="field"><label class="f" for="suBday">생일 (선택)</label><input type="date" id="suBday"><p class="hint" style="margin:6px 0 0">생일을 넣으면 당일 클럽원 모두에게 축하 메시지가 떠요. 나중에 내 계정에서도 바꿀 수 있습니다.</p></div>' : '') +
+      (signup ? '<div class="field"><label class="f" for="suBday">생일 (선택)</label>' + dateFldHTML("suBday", "") + '<p class="hint" style="margin:6px 0 0">생일을 넣으면 당일 클럽원 모두에게 축하 메시지가 떠요. 나중에 내 계정에서도 바꿀 수 있습니다.</p></div>' : '') +
       '<div class="field"><label class="f" for="loginPw">비밀번호</label><div class="pw-wrap"><input type="password" id="loginPw" autocomplete="' + (signup ? "new-password" : "current-password") + '" placeholder="6자 이상" onkeydown="if(event.key===\'Enter\')' + (signup ? 'doSignup()' : 'doLogin()') + '"><button type="button" class="pwtoggle" onclick="togglePw(\'loginPw\', this)" aria-label="비밀번호 보기">보기</button></div></div>' +
       (signup ? '<div class="field"><label class="f" for="loginPw2">비밀번호 확인</label><div class="pw-wrap"><input type="password" id="loginPw2" autocomplete="new-password" placeholder="한 번 더 입력" onkeydown="if(event.key===\'Enter\')doSignup()"><button type="button" class="pwtoggle" onclick="togglePw(\'loginPw2\', this)" aria-label="비밀번호 보기">보기</button></div></div>' : '') +
       '<p class="err" id="loginErr"></p>' +
@@ -3916,7 +3981,7 @@ function newMemberHTML(){
   return '<div class="field" style="text-align:left"><label class="f">이름 *</label><input type="text" id="suName" maxlength="20" placeholder="실명" autocomplete="name"></div>' +
     '<div class="grid2">' +
       '<div class="field"><label class="f">성별</label><select id="suGender"><option>남</option><option>여</option></select></div>' +
-      '<div class="field"><label class="f">생년월일</label><input type="date" id="suBirth"></div>' +
+      '<div class="field"><label class="f">생년월일</label>' + dateFldHTML("suBirth", "") + '</div>' +
     '</div>' +
     '<div class="field"><label class="f">전화번호</label><input type="tel" id="suPhone" placeholder="010-0000-0000" autocomplete="tel"><p class="hint">가입하면 회원관리 시트에 직책 <b>회원</b>·활성 <b>예</b>로 자동 등록됩니다.</p></div>';
 }
@@ -4193,24 +4258,42 @@ async function loadMemberAvatars(){
   S.data.avaLoaded = true;
   return map;
 }
+/* v42.2: 클럽원 명단에 출생연도만 보여 준다(월·일은 본인과 운영진만).
+   시트/API의 birth_year 가 없으면 '-'로 둔다. */
+function rosterBirthYear(m){
+  const y = Number(m && m.birth_year);
+  return (Number.isFinite(y) && y > 1900 && y < 2100) ? Math.trunc(y) : null;
+}
+function rosterBirthText(m){
+  const y = rosterBirthYear(m);
+  return y ? String(y).slice(-2) + "년생" : "-";
+}
+function rosterMatch(m, q){
+  if(!q) return true;
+  const y = rosterBirthYear(m);
+  const yTxt = y ? (String(y) + " " + String(y).slice(-2) + "년생") : "";
+  return String(m.name || "").includes(q) || String(m.position || "").includes(q) || (!!yTxt && yTxt.includes(q));
+}
 function rosterRow(m){
   const url = avaUrl(null, m.name);
-  return '<tr><td><span class="ros-who">' + avaBlock(m.name, url, "pava ros") + '<b>' + esc(m.name) + '</b></span></td><td>' + esc(m.position || "-") + '</td></tr>';
+  return '<tr><td><span class="ros-who">' + avaBlock(m.name, url, "pava ros") + '<b>' + esc(m.name) + '</b></span></td>' +
+    '<td class="ros-year">' + esc(rosterBirthText(m)) + '</td>' +
+    '<td>' + esc(m.position || "-") + '</td></tr>';
 }
 function renderRoster(){
   const d = S.data.roster || { members: [], total: 0, active: 0 };
   const q = (S.data.rosterQuery || "").trim();
-  const list = (d.members || []).filter(m => !q || m.name.includes(q) || m.position.includes(q));
+  const list = (d.members || []).filter(m => rosterMatch(m, q));
   setApp(
     '<div class="card pad">' +
       '<span class="eyebrow">Members</span>' +
       '<h2 class="sec">회원 명단</h2>' +
-      '<p class="sub">이름과 직책만 표시됩니다. 명단은 운영진이 관리하는 시트와 같습니다.</p>' +
+      '<p class="sub">이름·출생연도·직책이 표시됩니다. 월·일 등 나머지 정보는 공개되지 않습니다.</p>' +
       '<div class="countpill"><b>' + d.total + '</b><span>총 회원 · 지금 <em id="rosterCount" style="font-style:normal;color:#101828">' + list.length + '</em>명 표시</span></div>' +
-      '<div class="field"><input type="text" id="rosterQ" value="' + esc(q) + '" placeholder="이름·직책 검색" oninput="rosterFilter(this.value)"></div>' +
-      '<div class="table-wrap"><table><thead><tr><th>이름</th><th>직책</th></tr></thead><tbody id="rosterBody">' +
+      '<div class="field"><input type="text" id="rosterQ" value="' + esc(q) + '" placeholder="이름·출생연도·직책 검색" oninput="rosterFilter(this.value)"></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>이름</th><th>출생연도</th><th>직책</th></tr></thead><tbody id="rosterBody">' +
       list.map(rosterRow).join("") +
-      (list.length ? "" : '<tr><td colspan="2" class="empty">해당하는 회원이 없습니다.</td></tr>') +
+      (list.length ? "" : '<tr><td colspan="3" class="empty">해당하는 회원이 없습니다.</td></tr>') +
       '</tbody></table></div>' +
     '</div>'
   );
@@ -4223,8 +4306,8 @@ function rosterFilter(v){
   S.data.rosterQuery = v;
   const d = S.data.roster; if(!d) return;
   const q = v.trim();
-  const list = d.members.filter(m => !q || m.name.includes(q) || m.position.includes(q));
-  $("rosterBody").innerHTML = list.length ? list.map(rosterRow).join("") : '<tr><td colspan="2" class="empty">해당하는 회원이 없습니다.</td></tr>';
+  const list = d.members.filter(m => rosterMatch(m, q));
+  $("rosterBody").innerHTML = list.length ? list.map(rosterRow).join("") : '<tr><td colspan="3" class="empty">해당하는 회원이 없습니다.</td></tr>';
   if($("rosterCount")) $("rosterCount").textContent = list.length;
 }
 
@@ -4658,19 +4741,19 @@ function renderMembers(){
             '<div class="mcard">' +
               '<div class="mc-top"><b>' + esc(m.name) + '</b><span class="tag">' + esc(m.position) + '</span>' + (m.active ? "" : '<span class="tag off">비활성</span>') + (miss ? '<span class="badge-miss">3개월 미참석</span>' : '') + '</div>' +
               '<div class="mc-sub">' + [m.birth ? '<span>생년월일 ' + esc(m.birth) + '</span>' : "", phoneCell(m) ? '<span>' + phoneCell(m) + '</span>' : "", m.joined ? '<span>가입 ' + esc(m.joined) + '</span>' : "", '<span class="att' + (miss ? ' miss' : '') + '">' + mtAttendLabel(a) + '</span>'].filter(Boolean).join('<span class="sep" aria-hidden="true">·</span>') + '</div>' +
-              '<div class="mc-foot"><span class="mc-fig">참석 ' + (m.attendance === null ? "-" : m.attendance) + ' · 평균 ' + r2(m.avg) + ' · 누적회비 ' + nfmt(m.dues) + '</span>' +
+              '<div class="mc-foot"><span class="mc-fig">참석 ' + (m.attendance === null ? "-" : m.attendance) + ' · 평균 ' + r2(m.avg) + '</span>' +
                 '<div class="mc-acts">' +
                   '<button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button>' +
                   '<button class="ghost sm danger" onclick="deleteMember(' + m.row + ')">삭제</button>' +
                 '</div></div>' +
             '</div>'); }).join("") : '<div class="empty">3개월 미참석 회원이 없습니다.</div>') + '</div>'
-        : '<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>이름</th><th>직책</th><th>성별</th><th>생년월일</th><th>전화번호</th><th>가입일</th><th>활성</th><th class="num">참석</th><th class="num">평균</th><th class="num">누적회비</th><th></th></tr></thead><tbody>' +
+        : '<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>이름</th><th>직책</th><th>성별</th><th>생년월일</th><th>전화번호</th><th>가입일</th><th>활성</th><th class="num">참석</th><th class="num">평균</th><th></th></tr></thead><tbody>' +
           (list.length ? list.map(x => { const m = x.m, a = x.a; const miss = isMiss(x); return (
             '<tr><td><b>' + esc(m.name) + '</b>' + (miss ? ' <span class="badge-miss">3개월 미참석</span>' : '') +
               '<div class="att' + (miss ? ' miss' : '') + '" style="margin-top:2px;font-size:11px;font-weight:600">' + mtAttendLabel(a) + '</div></td>' +
             '<td>' + esc(m.position) + '</td><td>' + esc(m.gender) + '</td><td>' + esc(m.birth) + '</td><td>' + phoneCell(m) + '</td><td>' + esc(m.joined) + '</td><td>' + (m.active ? "예" : "아니오") + '</td>' +
-            '<td class="num">' + (m.attendance === null ? "-" : m.attendance) + '</td><td class="num">' + r2(m.avg) + '</td><td class="num">' + nfmt(m.dues) + '</td>' +
-            '<td><div class="acc-btns" style="justify-content:flex-start"><button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button><button class="ghost sm danger" onclick="deleteMember(' + m.row + ')">삭제</button></div></td></tr>'); }).join("") : '<tr><td colspan="11" class="empty">3개월 미참석 회원이 없습니다.</td></tr>') +
+            '<td class="num">' + (m.attendance === null ? "-" : m.attendance) + '</td><td class="num">' + r2(m.avg) + '</td>' +
+            '<td><div class="acc-btns" style="justify-content:flex-start"><button class="ghost sm" onclick="editMember(' + m.row + ')">수정</button><button class="ghost sm danger" onclick="deleteMember(' + m.row + ')">삭제</button></div></td></tr>'); }).join("") : '<tr><td colspan="10" class="empty">3개월 미참석 회원이 없습니다.</td></tr>') +
           '</tbody></table></div>') +
       '<h3 style="font-size:14.5px;margin:22px 0 6px">웹앱 계정 역할</h3>'
       + '<p class="sub">가입한 계정의 역할 변경·탈퇴. (본인 계정은 바꾸거나 탈퇴시킬 수 없습니다)</p>' +
@@ -4723,9 +4806,9 @@ function memberForm(ed){
       '<div class="field"><label class="f">이름 *</label><input type="text" id="mName" value="' + esc(m.name) + '"></div>' +
       '<div class="field"><label class="f">직책</label><input type="text" id="mPosition" value="' + esc(m.position) + '" placeholder="회원 / 운영진 / 모임장"></div>' +
       '<div class="field"><label class="f">성별</label><select id="mGender"><option' + (m.gender === "남" ? " selected" : "") + '>남</option><option' + (m.gender === "여" ? " selected" : "") + '>여</option></select></div>' +
-      '<div class="field"><label class="f">생년월일</label><input type="date" id="mBirth" value="' + esc(m.birth) + '"></div>' +
+      '<div class="field"><label class="f">생년월일</label>' + dateFldHTML("mBirth", m.birth) + '</div>' +
       '<div class="field"><label class="f">전화번호</label><input type="text" id="mPhone" value="' + esc(m.phone) + '" placeholder="010-0000-0000"></div>' +
-      '<div class="field"><label class="f">가입일</label><input type="date" id="mJoined" value="' + esc(m.joined) + '"></div>' +
+      '<div class="field"><label class="f">가입일</label>' + dateFldHTML("mJoined", m.joined) + '</div>' +
       '<div class="field"><label class="f">활성 여부</label><select id="mActive"><option value="예"' + (m.active ? " selected" : "") + '>예</option><option value="아니오"' + (!m.active ? " selected" : "") + '>아니오</option></select></div>' +
       '<div class="field"><label class="f">비고</label><input type="text" id="mNote" value="' + esc(m.note || "") + '"></div>' +
     '</div>' +
@@ -5077,7 +5160,7 @@ function accRowHTML(r, i){
       (multi ? '<button class="ghost sm danger ar-del" type="button" onclick="removeAccRow(' + i + ')" aria-label="' + (i + 1) + '번째 항목 삭제">삭제</button>' : "") +
     '</div>' +
     '<div class="ar-grid">' +
-      '<div class="field ar-date"><label class="f">날짜</label><input type="date" data-k="date" value="' + esc(r.date || todayISO()) + '"></div>' +
+      '<div class="field ar-date"><label class="f">날짜</label>' + dateFldHTML("", r.date || todayISO(), { attrs: 'data-k="date"' }) + '</div>' +
       '<div class="field ar-type"><label class="f">구분</label><select data-k="type">' + ["수입", "지출"].map(t => '<option' + (r.type === t ? " selected" : "") + '>' + t + '</option>').join("") + '</select></div>' +
       '<div class="field ar-cat"><label class="f">세부유형</label><select data-k="category">' + ACC_CATS.map(c => '<option' + (r.category === c ? " selected" : "") + '>' + c + '</option>').join("") + '</select></div>' +
       '<div class="field ar-amount"><label class="f">금액</label><input type="number" inputmode="numeric" data-k="amount" placeholder="10000" value="' + esc(r.amount) + '"></div>' +
@@ -5411,7 +5494,7 @@ function renderDues(){
       '<div class="row spread"><h2 class="sec">미납회비 추적</h2><button class="ghost sm" onclick="loadDues()">새로고침</button></div>' +
       '<p class="sub">선택한 달에 회비 납부 기록이 없는 <b>활성 회원</b>만 모아서 보여 줍니다.</p>' +
       '<div class="grid2">' +
-        '<div class="field"><label class="f">기준월</label><input type="month" id="duesMonth" value="' + esc(month) + '" onchange="changeDuesMonth(this.value)"></div>' +
+        '<div class="field"><label class="f">기준월</label>' + dateFldHTML("duesMonth", month, { month: true, onchange: "changeDuesMonth(this.value)" }) + '</div>' +
         '<div class="field"><label class="f">월 회비(원)</label><input type="number" id="duesFee" value="' + (d.sheetFee || d.fee || 10000) + '" inputmode="numeric"></div>' +
       '</div>' +
       '<div class="row spread" style="margin-bottom:8px"><span class="hint">시트 기준월: <b>' + esc(d.sheetMonth || "-") + '</b> · 시트 월회비: <b>' + nfmt(d.sheetFee) + '원</b></span>' +
@@ -5632,7 +5715,7 @@ function renderScoresAdmin(){
       '<p class="sub">점수를 입력하면 시트 <b>점수관리</b>에 행이 추가되고 총점·평균·최고점이 자동 계산됩니다. 아래 목록에서 체크해 기록을 지울 수 있습니다.</p>' +
       '<div class="card pad" style="background:#fbfcff;border-color:#cdd9f4">' +
         '<div class="grid2">' +
-          '<div class="field"><label class="f">날짜</label><input type="date" id="sDate" value="' + todayISO() + '"></div>' +
+          '<div class="field"><label class="f">날짜</label>' + dateFldHTML("sDate", todayISO()) + '</div>' +
           '<div class="field"><label class="f">행사명</label><input type="text" id="sEvent" value="정기전" placeholder="정기전 / 정기벙"></div>' +
           '<div class="field"><label class="f">회원명</label><input type="text" id="sName" list="nameList" placeholder="이름 입력"><datalist id="nameList">' + names.map(n => '<option value="' + esc(n) + '">').join("") + '</datalist></div>' +
           '<div class="field"><label class="f">비고</label><input type="text" id="sNote"></div>' +
@@ -6872,6 +6955,35 @@ function hrViewCount(){
   const w = tr.clientWidth || 1;
   const i = Math.max(0, Math.min(st.imgs.length - 1, Math.round(tr.scrollLeft / w)));
   n.textContent = (i + 1) + " / " + st.imgs.length;
+}
+/* v42.2 — 모임 상세 댓글 사진을 전체화면으로 크게 본다.
+   × 버튼, 사진·검은 배경 탭, Escape, 기기 뒤로가기 어느 쪽으로도 닫힌다. */
+function imgViewerOpen(url, alt){
+  if(!url) return;
+  imgViewerClose();
+  const host = document.createElement("div");
+  host.className = "img-view";
+  host.id = "imgView";
+  host.innerHTML = '<button type="button" class="img-view-x" aria-label="닫기">×</button>' +
+    '<img src="' + esc(url) + '" alt="' + esc(alt || "사진") + '">';
+  host.addEventListener("click", e => {
+    if(e.target === host || e.target.tagName === "IMG" || e.target.classList.contains("img-view-x")) imgViewerClose();
+  });
+  document.body.appendChild(host);
+  document.body.classList.add("hr-lock");
+  S.data.imgViewKey = e => { if(e.key === "Escape") imgViewerClose(); };
+  document.addEventListener("keydown", S.data.imgViewKey);
+  history.pushState({ imgView: true }, "");
+  window.addEventListener("popstate", imgViewerClose);
+}
+function imgViewerClose(ev){
+  const fromPop = !!(ev && ev.type === "popstate");
+  const host = $("imgView");
+  if(host){ try { host.remove(); } catch(e){} }
+  if(S.data.imgViewKey){ document.removeEventListener("keydown", S.data.imgViewKey); S.data.imgViewKey = null; }
+  window.removeEventListener("popstate", imgViewerClose);
+  document.body.classList.remove("hr-lock");
+  if(!fromPop && history.state && history.state.imgView){ try { tSkipBackPop++; history.back(); } catch(e){ tSkipBackPop--; } }
 }
 function hrCloseViewer(ev){
   const fromPop = !!(ev && ev.type === "popstate");
@@ -8363,6 +8475,13 @@ function mtScoreRows(){ return (S.data.mt && S.data.mt.scores) || []; }
 function mtRsvpsOf(id){ return mtRsvpRows().filter(r => r.meeting_id === id); }
 function mtScoresOf(id){ return mtScoreRows().filter(r => r.meeting_id === id); }
 function mtMyRsvp(id){ const me = myUid(); return mtRsvpRows().filter(r => r.meeting_id === id && r.user_id === me)[0] || null; }
+/* v42.2 — 본인 점수는 그 모임에 '참석'으로 표시한 회원만 기록·수정할 수 있다. */
+function mtGoing(id){ const r = mtMyRsvp(id); return !!(r && r.status === "going"); }
+function mtScoreGate(id){
+  if(mtGoing(id)) return true;
+  toast("모임에 '참석'으로 표시한 회원만 점수를 기록할 수 있습니다", "모임에서 '참석'을 먼저 선택해 주세요", "bad");
+  return false;
+}
 function mtFind(id){ return mtAll().filter(m => m.id === id)[0] || null; }
 function mtCanEdit(m){ return !!m && (m.created_by === myUid() || realRole() === "admin"); }
 function mtKindLabel(k){ return k === "flash" ? "벙개" : "정모"; }
@@ -8454,7 +8573,7 @@ function t710(size){
     '<rect x="8.6" y="12.6" width="54.8" height="47.4" rx="6.4" stroke="#A7ADB6" stroke-width="2.3"/>' +
     '<path d="M8.6 26.4h54.8" stroke="#A7ADB6" stroke-width="2.3"/>' +
     '<circle cx="23.4" cy="19.8" r="2.05" fill="#A7ADB6"/><circle cx="33" cy="19.8" r="2.05" fill="#A7ADB6"/>' +
-    '<text x="36" y="53" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="22" font-weight="800" letter-spacing="-2" fill="#20379B">710</text></svg>';
+    '<text x="36" y="48" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="11.5" font-weight="800" letter-spacing="-0.3" fill="#111827">HIGHER</text></svg>';
 }
 const MT_ICON_CAL = t710(56);
 const T_I_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5V5"/><path d="m5.2 11.6 6.8-6.8 6.8 6.8"/></svg>';
@@ -8785,7 +8904,7 @@ function mtDetailRender(){
         (own ? '<button type="button" class="del" onclick="mtCommentDelete(\'' + c.id + '\')">삭제</button>' : '') +
       '</div>' +
       (c.content ? '<div class="txt">' + esc(c.content) + '</div>' : '') +
-      (c.image_url ? '<img class="pic" src="' + esc(c.image_url) + '" alt="댓글 사진" loading="lazy">' : '') +
+      (c.image_url ? '<img class="pic" src="' + esc(c.image_url) + '" alt="댓글 사진" loading="lazy" onclick="imgViewerOpen(this.src,\'댓글 사진\')">' : '') +
       '</div></div>';
   }).join("");
 
@@ -8821,6 +8940,9 @@ function mtDetailRender(){
     '<div class="mt-dt-scroll"><div class="mt-dt-in">' + head + mainBody +
       (st.gameMode ? '' : laneBox) + social +
       '<div class="mt-dt-cmts">' + (cmts.length ? cmtRows : '<div class="mt-dt-cm-empty">첫 댓글을 남겨보세요!</div>') + '</div>' +
+      '<footer class="foot mt-dt-foot"><img src="./logo.png" alt="HIGHER BOWLING CLUB">' +
+        '© 2026 HIGHER. All rights reserved.<br>Designed &amp; Developed by Chancellor<br>' +
+        '<a href="./privacy.html" style="color:inherit;text-decoration:underline;text-underline-offset:2px">개인정보처리방침</a></footer>' +
     '</div></div>' +
     attach +
     '<div class="mt-dt-float">' + splitPill +
@@ -9871,6 +9993,7 @@ function mtGameEditAsk(no){
 }
 /* v41.1 — 모임 상세의 '나의 기록'은 기록 탭과 같은 전체 게임 입력(1G~NG)을 연다 */
 function mtGameMyRecord(mid){
+  if(!mtScoreGate(mid)) return;
   closeModal();
   setTimeout(() => { try{ rcScoreOpen(mid); }catch(e){} }, 60);
 }
@@ -11044,7 +11167,7 @@ function rcCardHTML(m, expanded){
     '<h3 class="rc-title">' + esc(m.title || "모임") + '</h3>' +
     '<div class="rc-mine">' + chips.join("") +
       (mine.length ? '<span class="rc-avg"><i>평균</i><b>' + rcNum(avg, true) + '</b></span>' : '') +
-      '<button type="button" class="rc-edit' + (mine.length ? '' : ' cta') + '" onclick="rcScoreOpen(\'' + m.id + '\')">' + (mine.length ? "점수 수정" : "점수 입력") + '</button></div>' +
+      '<button type="button" class="rc-edit' + (mine.length ? '' : (mtGoing(m.id) ? ' cta' : ' off')) + '" onclick="rcScoreOpen(\'' + m.id + '\')">' + (mine.length ? "점수 수정" : (mtGoing(m.id) ? "점수 입력" : "참석자만 입력")) + '</button></div>' +
     '<div class="rc-club">' +
       '<div class="rc-club-hd"><span>클럽 기록 · ' + users.length + '명 · ' + all.length + '게임</span>' +
         (users.length > 3 ? '<button type="button" onclick="rcToggle(\'' + m.id + '\')">' + (expanded ? "접기" : "전체 보기") + '</button>' : '') + '</div>' +
@@ -11054,6 +11177,7 @@ function rcCardHTML(m, expanded){
 }
 function rcScoreOpen(mid){
   const m = mtFind(mid); if(!m) return;
+  if(!mtScoreGate(mid)) return;
   const me = myUid();
   const mine = mtScoresOf(mid).filter(s => s.user_id === me);
   const maxSaved = mine.reduce((a, s) => Math.max(a, Number(s.game_no) || 0), 0);
@@ -11214,8 +11338,8 @@ function bdayPillShow(names){
 function bdayEdit(){
   const p = S.profile || {};
   openModal('<h3>생일 입력</h3><p>생일을 저장하면 그날 클럽원 모두에게 축하 메시지가 떠요.</p>' +
-    '<div class="field" style="margin-top:12px"><label class="f" for="myBday">생일</label><input type="date" id="myBday" value="' + esc(p.birthday || "") + '"></div>' +
-    '<p class="hint">연도는 본인과 운영진만 볼 수 있고, 다른 회원에게는 이름만 보입니다.</p>' +
+    '<div class="field" style="margin-top:12px"><label class="f" for="myBday">생일</label>' + dateFldHTML("myBday", p.birthday || "") + '</div>' +
+    '<p class="hint">출생연도는 클럽원 명단에 표시되고, 생일 당일에는 이름만 축하 메시지로 보입니다. 월·일은 본인과 운영진만 볼 수 있습니다.</p>' +
     '<p class="err" id="myBdayErr"></p>' +
     '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="onUserClick()">취소</button>' +
       '<button class="primary" type="button" id="myBdayBtn" onclick="bdaySave()">저장</button></div>');
@@ -11270,7 +11394,7 @@ async function adminPwResetDo(uid, username){
 function adminBdayEdit(uid, name){
   const acc = (S.data.accounts || []).filter(a => a.id === uid)[0] || {};
   openModal('<h3>생일 입력</h3><p>' + esc(name || acc.member_name || acc.username || "회원") + ' 계정의 생일입니다.</p>' +
-    '<div class="field" style="margin-top:12px"><label class="f" for="admBday">생일</label><input type="date" id="admBday" value="' + esc(acc.birthday || "") + '"></div>' +
+    '<div class="field" style="margin-top:12px"><label class="f" for="admBday">생일</label>' + dateFldHTML("admBday", acc.birthday || "") + '</div>' +
     '<p class="hint">비워 두고 저장하면 생일을 지웁니다.</p>' +
     '<p class="err" id="admBdayErr"></p>' +
     '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="closeModal()">취소</button>' +
@@ -11308,7 +11432,7 @@ function adminBdayBulk(){
   if(!list.length){ toast("채울 생일이 없습니다", "명단에 생년월일이 있는 계정만 채웁니다", "bad"); return; }
   openModal('<h3>생일 채우기</h3><p>회원관리 명단의 생년월일로 가입 계정의 생일을 채웁니다. (' + list.length + '명)</p>' +
     '<div class="bday-bulk">' + list.map(x => '<div><b>' + esc(x.name) + '</b><span>' + esc(bdayLabel(x.birth)) + '</span></div>').join("") + '</div>' +
-    '<p class="hint">생년월일은 본인과 운영진만 봅니다. 다른 회원에게는 당일 생일 이름만 보입니다.</p>' +
+    '<p class="hint">출생연도는 클럽원 명단에 표시되고, 월·일은 본인과 운영진만 봅니다. 다른 회원에게는 당일 생일 이름만 보입니다.</p>' +
     '<div class="rc-modal-acts"><button class="ghost" type="button" onclick="closeModal()">취소</button>' +
       '<button class="primary" type="button" id="admBulkBtn" onclick="adminBdayBulkDo()">' + list.length + '명 채우기</button></div>');
 }
