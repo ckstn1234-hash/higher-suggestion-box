@@ -326,15 +326,15 @@
      제목 오른쪽 위 전환 버튼, 진행 상태 배지, 조회 코드 줄, 목록에서 빼기.
      390px 아이폰·갤럭시에서 코드·배지·시간이 한 줄에 다 들어가고,
      넘치면 flex-wrap 으로 다음 줄로 내려간다(가로 스크롤 없음). */
-  /* ── 익명 건의 머리글: 제목(왼쪽) + 오른쪽 위 '내 건의' 전환 버튼 (v32) ──
-     긴 화면에서도 한 줄을 유지하고, 아주 좁은 화면에서는 글자만 살짝 줄인다. */
-  .sug-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+  /* ── 건의함 머리글 (v32, v42.4 개편) ──
+     한 탭 안에서 [건의하기] ↔ [내 건의함] 을 오가는 2칸 세그먼트. 어느 화면인지 한눈에 보이게 한다. */
+  .sug-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
   .sug-hd h2.sec{margin:0;min-width:0;line-height:1.3}
-  .sug-switch{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid #d5dceb;background:#f7f9fc;color:#243b6b;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;line-height:1.2;transition:.15s}
-  .sug-switch:hover{border-color:#b9c5db;background:#eef2f9}
-  .sug-switch.on{background:var(--navy);border-color:var(--navy);color:#fff}
-  .sug-switch .cnt{display:inline-block;min-width:17px;padding:0 5px;border-radius:9px;background:#eef2ff;color:#3b4f8f;font-size:11px;line-height:17px;font-weight:800;text-align:center}
-  .sug-switch.on .cnt{background:rgba(255,255,255,.24);color:#fff}
+  .sug-seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#eef1f7;border:1px solid #e7ebf3;border-radius:13px;padding:4px;margin:0 0 12px}
+  .sug-seg button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;border:0;background:transparent;border-radius:10px;padding:9px 6px;font-size:13px;font-weight:700;color:#667085;font-family:inherit;cursor:pointer;white-space:nowrap;line-height:1.2;transition:background .16s var(--ease),color .16s var(--ease)}
+  .sug-seg button.on{background:#fff;color:var(--navy);font-weight:800;box-shadow:0 1px 2px rgba(16,24,40,.08),0 2px 6px rgba(16,24,40,.05)}
+  .sug-seg .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e5ebf6;color:#3b4f8f;font-size:11px;line-height:18px;font-weight:800;text-align:center}
+  .sug-seg button.on .cnt{background:var(--navy);color:#fff}
   .mysug-bar{margin:0 0 10px}
   .mysug-count{font-size:12.5px;color:var(--muted);font-weight:700}
   .mysug-count b{color:var(--ink)}
@@ -371,7 +371,7 @@
     .mysug-item .item-head{gap:6px}
     .sugcmt-when{font-size:10.5px}
     .sug-hd h2.sec{font-size:17px}
-    .sug-switch{padding:6px 10px;font-size:12px}
+    .sug-seg button{padding:8px 4px;font-size:12.5px}
   }
 
   .empty{text-align:center;padding:38px 18px;color:var(--muted);font-size:13.5px}
@@ -1086,14 +1086,9 @@
 
   /* 내 건의 */
   @media(min-width:761px){ .sug-card{max-width:680px;margin:0 auto} }
-  .sug-hd{margin:0 0 8px;gap:10px;align-items:flex-end}
+  .sug-hd{margin:0 0 10px;gap:10px;align-items:flex-end}
   .sug-title{min-width:0}
   .sug-title .eyebrow{margin:0 0 3px}
-  .sug-switch{border:1px solid #e0e6f0;background:#f8fafc;color:#243b6b;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;transition:background .16s var(--ease)}
-  .sug-switch:hover{background:#eef2f9;border-color:#ccd6e6}
-  .sug-switch.on{background:var(--v-navy);border-color:var(--v-navy);color:#fff;box-shadow:0 3px 10px rgba(11,27,58,.18)}
-  .sug-switch .cnt{background:#e9eef8;color:#3b4f8f;font-size:10.5px}
-  .sug-switch.on .cnt{background:rgba(255,255,255,.22);color:#fff}
   .mysug-count{font-size:12.5px;color:var(--v-mut)}
   .codebar{background:#f8fafc;border:1px dashed #d5dfec;border-radius:11px;padding:8px 11px;margin-bottom:12px}
   .codebar .code,.code.ms{font-size:12.5px;color:#243b6b;letter-spacing:.09em}
@@ -2405,28 +2400,29 @@ const S = {
 
 const NAV = {
   guest: [
-    { k: "suggest", t: "익명 건의" },
+    { k: "suggest", t: "건의함" },
     { k: "login", t: "로그인" }
   ],
   /* 회원 모드: HighRoll이 메인 탭(맨 앞) — 뒤에 살짝 간격을 두고 나머지가 이어진다
      v34 — 회계·미납회비·점수·티어·통계요약 탭 제거
-     v42.1 — v41 탭 개편에서 빠졌던 '클럽원'(roster) 탭 복구 */
+     v42.1 — v41 탭 개편에서 빠졌던 '클럽원'(roster) 탭 복구
+     v42.4 — '내 건의함'·'익명 건의' 두 탭을 '건의함' 하나로 통일(안에서 건의하기 ↔ 내 건의함 전환) */
   member: [
     { k: "highroll", t: "홈" },
     { k: "meetings", t: "모임" },
     { k: "records", t: "기록" },
     { k: "roster", t: "클럽원" },
-    { k: "my-suggest", t: "내 건의함", s: "내건의" },
-    { k: "suggest", t: "익명 건의", s: "익명건의" }
+    { k: "suggest", t: "건의함" }
   ],
   /* v34 — 회계장부·미납회비·점수·티어·통계요약 탭 제거(화면만 내리고 자료·시트는 그대로 둔다)
-     v37 — 모임·기록 탭 추가. 좁은 화면에서는 s(짧은 이름)로 그린다. */
+     v37 — 모임·기록 탭 추가. 좁은 화면에서는 s(짧은 이름)로 그린다.
+     v42.4 — 운영진 '건의함' 탭 이름을 '건의관리'로(회원 뷰 건의함과 구분) */
   admin: [
     { k: "highroll", t: "홈" },
     { k: "meetings", t: "모임" },
     { k: "records", t: "기록" },
     { k: "members", t: "클럽원" },
-    { k: "admin-suggest", t: "건의함", s: "건의" },
+    { k: "admin-suggest", t: "건의관리", s: "건의관리" },
     { k: "suggest", t: "익명 건의", s: "익명건의" }
   ]
 };
@@ -3432,12 +3428,16 @@ function go(view, opt){
     return;
   }
   if(hrSheetOpen()) hrCloseComments();   // v39 — 다른 탭으로 가면 열린 댓글 시트는 닫는다
+  /* v42.4 — 회원 뷰의 '내 건의함'(my-suggest) 탭을 '건의함'(suggest) 하나로 통일.
+     예전 해시(#my-suggest)·푸시 딥링크·히스토리 기록으로 들어와도 튕기지 않고
+     건의함 탭이 활성화된 채 '내 건의함' 화면을 연다. */
+  const wantMine = (view === "my-suggest");
+  if(wantMine) view = "suggest";
   const list = (NAV[role()] || NAV.guest).map(n => n.k);
   if(view !== "suggest" && list.indexOf(view) < 0) view = defaultView();
-  /* v33 — 상단 '익명 건의' 탭·해시로 들어올 때는 언제나 건의 작성 화면부터 연다.
-     '내 건의'는 카드 안 우측 상단 버튼(openMySug)으로만 열린다. */
-  if(view === "my-suggest"){ sugKeepTab = true; S.data.sgTab = "mine"; }
-  if(view === "suggest" && !sugKeepTab) S.data.sgTab = "write";
+  /* v33 — 상단 '건의함' 탭·해시로 들어올 때는 언제나 건의 작성 화면부터 연다.
+     '내 건의함'은 탭 안의 전환 버튼(setSgTab)이나 openMySug()·예전 #my-suggest 로만 열린다. */
+  if(view === "suggest") S.data.sgTab = (wantMine || sugKeepTab) ? "mine" : "write";
   /* v37 — 모임 만들기 폼을 열어 둔 채 다른 탭으로 가면 폼은 닫는다(초안은 남기지 않는다) */
   if(view !== "meetings" && S.data.mtForm){ S.data.mtForm = null; tDoneLayer(); document.body.classList.remove("t-formopen"); }
   if(view !== "meetings"){
@@ -3676,15 +3676,18 @@ function mySugPollStop(){ if(mySugTimer){ clearInterval(mySugTimer); mySugTimer 
 function vSuggest(){
   const mine = S.data.sgTab === "mine";
   const n = mySugList().length;
+  /* v42.4 — 회원 뷰는 '건의함' 한 탭. 운영진의 '익명 건의' 탭은 기존 제목을 유지한다. */
+  const title = role() === "admin" ? "익명 건의함" : "건의함";
   $("app").innerHTML =
     '<div class="card pad sug-card">' +
       '<div class="sug-hd">' +
-        '<div class="sug-title"><span class="eyebrow">Anonymous</span><h2 class="sec">익명 건의함</h2></div>' +
-        '<button type="button" id="sgTabMine" class="sug-switch' + (mine ? " on" : "") + '" onclick="setSgTab(\'' + (mine ? "write" : "mine") + '\')" aria-label="' + (mine ? "건의하기로 돌아가기" : "내 건의 보기") + '">' +
-          (mine ? '✍️ 건의하기' : '🗂 내 건의' + (n ? '<span class="cnt">' + n + '</span>' : '')) +
-        '</button>' +
+        '<div class="sug-title"><span class="eyebrow">Anonymous</span><h2 class="sec">' + title + '</h2></div>' +
       '</div>' +
-      '<div class="anon-note">로그인 없이도 쓸 수 있고, 이름·계정은 어디에도 저장되지 않습니다.</div>' +
+      '<div class="sug-seg" role="tablist" aria-label="건의함 화면">' +
+        '<button type="button" role="tab" aria-selected="' + (mine ? "false" : "true") + '" class="' + (mine ? "" : "on") + '" onclick="setSgTab(\'write\')">✍️ 건의하기</button>' +
+        '<button type="button" role="tab" id="sgTabMine" aria-selected="' + (mine ? "true" : "false") + '" class="' + (mine ? "on" : "") + '" onclick="setSgTab(\'mine\')">🗂 내 건의함' + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>' +
+      '</div>' +
+      '<div class="anon-note">' + (mine ? "조회 코드로 보낸 건의의 진행 상태와 운영진 답변을 확인합니다." : "로그인 없이도 쓸 수 있고, 이름·계정은 어디에도 저장되지 않습니다.") + '</div>' +
       (mine ? mySugShellHTML(n) : suggestFormHTML()) +
     '</div>';
   if(mine){ mySugPollStart(); loadMySug(); }
@@ -11550,7 +11553,8 @@ async function adminBdayBulkDo(){
     const h = (location.hash || "").replace("#", "");
     if(!h) return;
     const allowed = (NAV[role()] || NAV.guest).map(n => n.k);
-    if(allowed.indexOf(h) >= 0 && h !== S.view) go(h);
+    /* v42.4 — 예전 #my-suggest 해시도 건의함 탭의 '내 건의함'으로 받아 준다 */
+    if((h === "my-suggest" || allowed.indexOf(h) >= 0) && h !== S.view) go(h);
   });
   document.addEventListener("visibilitychange", () => {
     if(document.visibilityState !== "visible") return;
@@ -11599,7 +11603,8 @@ async function adminBdayBulkDo(){
       setTimeout(bdayCheck, 1200);   // 오늘 생일인 회원 축하
       const h = (location.hash || "").replace("#", "");
       const allowed = (NAV[role()] || NAV.guest).map(n => n.k);
-      if(!applyAdminDeepLink()) go(h && allowed.indexOf(h) >= 0 ? h : defaultView());
+      /* v42.4 — 예전 즐겨찾기·푸시 딥링크 #my-suggest 은 건의함 탭의 '내 건의함'을 연다 */
+      if(!applyAdminDeepLink()) go((h === "my-suggest" || allowed.indexOf(h) >= 0) ? h : defaultView());
       // 폰 알림을 눌러 들어온 경우(?hrpost=<글 id>): 그 글로 바로 이동
       let jump = "";
       try { jump = new URLSearchParams(location.search).get("hrpost") || ""; } catch(e){}
