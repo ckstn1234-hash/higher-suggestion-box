@@ -1965,7 +1965,7 @@
   .mt-dt-top .t-back{margin:0 0 0 -8px}
   .mt-dt-share{border:0; background:none; padding:8px; color:#111; cursor:pointer}
   .mt-dt-share svg{width:27px; height:27px; display:block}
-  .mt-dt-scroll{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 0 108px}
+  .mt-dt-scroll{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 0 calc(160px + env(safe-area-inset-bottom,0px))}
   .mt-dt-in{width:100%; max-width:560px; margin:0 auto; padding:8px 18px 0}
   /* v42.2 — 상세 화면 맨 아래 푸터(기본 화면 footer.foot 과 같은 내용) */
   footer.foot.mt-dt-foot{margin:18px 0 0;padding:20px 0 8px;border-top:1px solid #F0F1F3}
@@ -2050,7 +2050,9 @@
   .mt-dt-bar{position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; gap:8px; padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px)); background:#F7F7F8; border-top:1px solid #ECECEE; z-index:7}
   .mt-dt-cam{flex:none; width:44px; height:44px; border:0; background:none; color:#7A7F87; display:grid; place-items:center; cursor:pointer}
   .mt-dt-cam svg{width:27px; height:27px; display:block}
-  .mt-dt-input{flex:1; min-width:0; height:44px; border:0; border-radius:999px; background:#fff; padding:0 16px; font-family:inherit; font-size:14.5px; color:#1A1D21; letter-spacing:-.02em; outline:none}
+  .mt-dt-input{flex:1; min-width:0; height:44px; border:0; border-radius:999px; background:#fff; padding:0 16px; font-family:inherit; font-size:16px; color:#1A1D21; letter-spacing:-.02em; outline:none}
+  /* iOS는 16px 미만 입력칸에 포커스하면 화면을 확대해 커서가 어긋난다 — 전역 input 규칙(15px)보다 우선 */
+  .mt-dt-bar .mt-dt-input{font-size:16px}
   .mt-dt-input::placeholder{color:#B6BBC2}
   .mt-dt-send{flex:none; height:44px; padding:0 16px; border:0; border-radius:999px; background:#D9DADD; color:#fff; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer}
   .mt-dt-send.on{background:var(--t-magenta)}
@@ -2058,6 +2060,12 @@
   .mt-dt-attach img{width:46px; height:46px; border-radius:8px; object-fit:cover}
   .mt-dt-attach span{flex:1; font-size:12px; color:#6B7078}
   .mt-dt-attach button{border:0; background:none; color:#98A0A8; font-size:18px; padding:6px 10px; cursor:pointer}
+
+  /* iOS 키보드가 올라온 상태(.kb-open) — 입력바를 키보드 바로 위에 붙이고 플로팅 버튼을 숨긴다 */
+  .mt-page.mt-dt.kb-open .mt-dt-bar{padding-bottom:9px}
+  .mt-page.mt-dt.kb-open .mt-dt-float{display:none}
+  .mt-page.mt-dt.kb-open .mt-dt-attach{bottom:64px}
+  .mt-page.mt-dt.kb-open .mt-dt-scroll{padding-bottom:74px}
 
   /* ── 레인배치 (선택·결과) ── */
   .mt-ln{background:#fff; z-index:140}
@@ -8766,6 +8774,77 @@ function mtShortTime(iso){
   return p(d.getMonth() + 1) + ". " + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 
+/* ── 모임 상세: iOS 키보드(visualViewport) 대응 ──
+   - 키보드가 올라오면 .mt-page.mt-dt 의 top/height 를 visualViewport 에 맞춰
+     iOS Safari·PWA 에서 입력창과 키보드 사이에 빈 틈이 생기지 않게 한다.
+   - .kb-open 일 때는 입력바 하단에서 safe-area 여백을 빼고 플로팅 버튼을 숨긴다. */
+const MT_KB_GAP = 100;
+let MT_KB_VV = null;
+function mtKbPage(){ const h = $("mtDetailHost"); return h ? h.querySelector(".mt-page.mt-dt") : null; }
+function mtKbKeyboardOpen(){
+  const vv = window.visualViewport;
+  if(vv && vv.height < (window.innerHeight - MT_KB_GAP)) return true;
+  const el = document.activeElement;
+  return !!(el && el.id === "mtCommentInput");
+}
+function mtKbSync(){
+  mtKbEnsure();
+  const page = mtKbPage(); if(!page) return;
+  if(!mtKbKeyboardOpen()){ mtKbReset(page); return; }
+  page.classList.add("kb-open");
+  const vv = window.visualViewport;
+  if(!vv) return;
+  const h = Math.max(0, Math.round(vv.height));
+  const top = Math.max(0, Math.round(vv.offsetTop || 0));
+  page.style.top = top + "px";
+  page.style.height = h + "px";
+  page.style.bottom = "auto";
+  page.style.setProperty("--vvh", h + "px");
+}
+function mtKbReset(page){
+  page = page || mtKbPage(); if(!page) return;
+  page.classList.remove("kb-open");
+  page.style.top = ""; page.style.height = ""; page.style.bottom = "";
+  page.style.removeProperty("--vvh");
+}
+function mtKbScrollFix(){
+  const page = mtKbPage(); if(!page || !page.classList.contains("kb-open")) return;
+  if(window.scrollY !== 0){ try{ window.scrollTo(0, 0); }catch(e){} }
+}
+function mtKbOnViewport(){ mtKbSync(); mtKbScrollFix(); }
+function mtKbEnsure(){
+  const vv = window.visualViewport || null;
+  if(vv !== MT_KB_VV) mtKbBind();
+}
+function mtKbBind(){
+  mtKbUnbind();
+  const vv = window.visualViewport || null;
+  MT_KB_VV = vv;
+  if(vv){
+    vv.addEventListener("resize", mtKbOnViewport);
+    vv.addEventListener("scroll", mtKbOnViewport);
+  }
+  window.addEventListener("resize", mtKbOnViewport);
+}
+function mtKbUnbind(){
+  if(MT_KB_VV){
+    MT_KB_VV.removeEventListener("resize", mtKbOnViewport);
+    MT_KB_VV.removeEventListener("scroll", mtKbOnViewport);
+  }
+  MT_KB_VV = null;
+  window.removeEventListener("resize", mtKbOnViewport);
+}
+function mtKbOnInputFocus(){
+  mtKbBind();
+  mtKbSync();
+  requestAnimationFrame(() => { mtKbSync(); mtKbScrollFix(); });
+  setTimeout(() => { mtKbSync(); mtKbScrollFix(); }, 120);
+  setTimeout(() => { mtKbSync(); mtKbScrollFix(); }, 320);
+}
+function mtKbOnInputBlur(){
+  setTimeout(() => { if(!mtKbKeyboardOpen()) mtKbReset(); }, 80);
+}
+
 /* ── 상세 열기·닫기 ── */
 function mtDetailOpen(id){
   const m = mtFind(id); if(!m) return;
@@ -8777,11 +8856,13 @@ function mtDetailOpen(id){
   if(!host){ host = document.createElement("div"); host.id = "mtDetailHost"; document.body.appendChild(host); }
   tPushLayer();
   mtDetailRender();
+  mtKbBind();
   mtDetailLoad();
 }
 function mtDetailClose(){
   if(!S.data.mtDetail) return;
   S.data.mtDetail = null;
+  mtKbUnbind();
   document.body.classList.remove("t-detailopen");
   const h = $("mtDetailHost"); if(h) h.remove();
   tDoneLayer();
@@ -8958,6 +9039,11 @@ function mtDetailRender(){
 
   const sc = host.querySelector(".mt-dt-scroll");
   if(sc && top0) sc.scrollTop = top0;
+  const inp = host.querySelector("#mtCommentInput");
+  if(inp){
+    inp.addEventListener("focus", mtKbOnInputFocus);
+    inp.addEventListener("blur", mtKbOnInputBlur);
+  }
 }
 
 function mtDetailToggleInfo(){
