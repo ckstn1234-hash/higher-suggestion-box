@@ -1,6 +1,25 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.4 (2026-12-03 18:39 KST) · 개인정보처리방침 v2.1**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.5 (2026-12-03 19:14 KST) · 개인정보처리방침 v2.1**
+
+## v42.5에 들어간 변경 (2026-12-03 19:14 KST) — 스토리 추가 버튼 `+` 정중앙 정렬
+
+사용자 제보: 아이폰 스크린샷과 함께 "스토리 추가 버튼 십자가 모양이 정중앙에 있지않은것같아".
+
+1. **원인** — `.hr-st .plus`(HighRoll `내 스토리` 위 원형 배지)가 텍스트 글리프 `+`를 써서 iOS 폰트 베이스라인·줄높이 때문에 원 안에서 위로 치우쳐 보였다.
+2. **아이콘 교체** — 글자 대신 대칭 좌표의 SVG 십자(`viewBox="0 0 12 12"`, `M6 2.2v7.6M2.2 6h7.6`, `stroke-width 2`·`stroke-linecap round`, `stroke:currentColor`)로 바꾸고 공용 헬퍼 `icoPlus()/icoX()`를 추가했다. 배지 버튼은 `display:flex; align-items:center; justify-content:center; padding:0; line-height:1`로 상하좌우 정확히 중앙에 놓는다. 아이콘은 12px — content box(22px 버튼 − 2px 테두리 ×2 = 18px) 안에서 오프셋이 정수 3px가 된다. 11px(오프셋 3.5px)로 두면 반픽셀 래스터화 때문에 실제 십자가 0.5px 오른쪽·아래로 밀리는 것을 5배 확대 픽셀 분석으로 확인해 12px로 확정했다.
+3. **같은 방식으로 통일** — `새 글 올리기` 원형 배지(`.hr-newbtn i`, `+`와 `×` 둘 다), 모임 상세 게임 추가 탭(`.mt-gtabs-add`), 투표 항목 사진 placeholder(`.plf-plus`)도 글자 대신 SVG로 바꿨다. `.hr-newbtn i`의 `padding-bottom:1px`(글자를 손으로 올려 두던 보정)은 제거.
+4. **`sw.js`** — `VERSION` `higher-v42.5-2026-12-03`.
+
+### 검증 (2026-12-03 19:03~19:12, 미리보기 `v425qa` + 임시 계정 1명)
+
+- **정렬 실측(5배 확대 캡처 픽셀 분석)** — 390×844에서 스토리 `+` 배지: 원 중심 대비 십자 잉크 무게중심 오차 **(-0.00, -0.01) CSS px**, 가로·세로 팔 길이 48px@5x로 동일. `새 글 올리기` `+`: **(-0.00, -0.01)**, 펼친 뒤 `×`: **(-0.00, -0.01)**. 세 배지 모두 버튼 중심과 SVG 중심 좌표가 완전히 일치(레이아웃 값 cx/cy 동일).
+- **화면** — 390×844 홈 전체, 360×760 홈 전체에서 배지가 원 안 정중앙, 문서 가로 넘침 없음. 360에서도 `+` 배지 중심·SVG 중심 일치.
+- **CSS 확인(모임 상세·투표 화면은 실데이터를 만들지 않아 실제 화면 대신 같은 클래스·마크업을 QA 페이지에 넣어 측정)** — `.mt-gtabs-add` 62×44 버튼 중심 = 18px SVG 중심(오프셋 22/13 정수), `.plf-thumb` 52×52 중심 = 16px SVG 중심.
+- **운영 반영** — `https://higher-club.pages.dev/` index **693,018 bytes md5 `3f584f1a…`**(로컬과 같은 바이트), `/sw.js` `VERSION` `higher-v42.5-2026-12-03`, `/privacy` 200·20,595 bytes. 운영 도메인에서 임시 계정으로 홈을 열어 `.hr-st .plus` 안 SVG 존재·중심 일치 확인 후 로그아웃(scope local).
+- **푸시** — `send-highroll-push` 호출 **0회**(글·스토리·댓글·모임 아무것도 만들지 않았다).
+- **정리** — 미리보기 배포 2건(`39115400`·`662e7c6d`) 삭제 → `v425qa.higher-club.pages.dev` **404**. 임시 계정 `v425qabbdc` 삭제 → `profiles 3 · auth.users 3 · suggestions 1 · suggestion_comments 0 · highroll_posts 2 · club_meetings 0 · highroll_stories 1`(원래 있던 회원 스토리 1건은 그대로). 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `browser/`와 사본 `work/v425-screenshots/`: `v425-home-390-final-…`, `v425-home-360-final-…`, `v425-story-plus-zoom5-390-…`, `v425-newbtn-zoom5-390-…`, `v425-newbtn-x-zoom5-390-…`.
 
 ## v42.4에 들어간 변경 (2026-12-03 18:39 KST) — 회원 뷰 건의함 탭 통일 · 운영진 건의관리 탭
 

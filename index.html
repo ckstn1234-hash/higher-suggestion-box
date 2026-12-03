@@ -640,7 +640,9 @@
   .hr-st.seen .ring{background:#d9dee7}
   .hr-st.seen .pava{filter:saturate(.8)}
   .hr-st.add .ring{background:#e9edf4}
-  .hr-st .plus{position:absolute;right:-2px;bottom:-2px;width:23px;height:23px;border-radius:50%;border:2.5px solid #fff;background:#2f6fed;color:#fff;font-size:15px;font-weight:900;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;font-family:inherit;box-shadow:0 1px 3px rgba(9,17,36,.25)}
+  .hr-st .plus{position:absolute;right:-2px;bottom:-2px;width:23px;height:23px;box-sizing:border-box;border-radius:50%;border:2.5px solid #fff;background:#2f6fed;color:#fff;font-size:15px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:inherit;box-shadow:0 1px 3px rgba(9,17,36,.25)}
+  /* v42.5 — 글자 '+'는 iOS 폰트 기준선 때문에 위로 치우쳐 보인다. 12px SVG를 content box(18px)에 정수 3px 오프셋으로 넣어 상하좌우 0px 오차 */
+  .hr-st .plus svg{display:block;width:12px;height:12px;flex:none}
   .hr-st .plus:active{background:#1f57c8}
   .hr-st .nm{display:block;width:68px;text-align:center;font-size:11.5px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
   .hr-st.seen .nm{color:#8b94a3;font-weight:700}
@@ -1186,7 +1188,8 @@
   .hr-newbtn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#fff;color:var(--v-navy);border:1px solid #e3e8f1;box-shadow:0 1px 2px rgba(16,24,40,.04);font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 15px 9px 12px;transition:transform .12s var(--ease),background .16s var(--ease)}
   .hr-newbtn:hover{background:#f8fafc}
   .hr-newbtn:active{transform:scale(.97)}
-  .hr-newbtn i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--v-navy);color:#fff;font-size:14px;line-height:1;padding-bottom:1px}
+  .hr-newbtn i{font-style:normal;display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--v-navy);color:#fff;font-size:14px;line-height:1;padding:0}
+  .hr-newbtn i svg{display:block;width:12px;height:12px;flex:none}
   .hr-compose,.hr-post{background:#fff;border:1px solid #e9edf4;border-radius:20px;box-shadow:var(--v-sh);margin-bottom:16px}
   .hr-compose{padding:16px;margin-bottom:14px}
   .hr-drop{border:1.5px dashed #cfd9ea;border-radius:14px;background:#fbfcff;padding:16px 12px;color:#43557a;font-size:12.5px;transition:background .16s var(--ease)}
@@ -1675,7 +1678,8 @@
   .plf-opt{display:flex;align-items:center;gap:9px}
   .plf-thumb{position:relative;width:52px;height:52px;flex:none;border:1.5px dashed #cfd6e6;border-radius:11px;background:#f8fafc;display:grid;place-items:center;overflow:hidden;padding:0;cursor:pointer;color:#98a2b3;font-family:inherit}
   .plf-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .plf-thumb .plf-plus{font-size:19px;font-weight:600;line-height:1}
+  .plf-thumb .plf-plus{display:flex;align-items:center;justify-content:center;line-height:1}
+  .plf-thumb .plf-plus svg{display:block;width:16px;height:16px}
   .plf-thumb .plf-cam{position:absolute;right:0;bottom:0;background:#5a3fc4;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:6px 0 0 0}
   .plf-opt input[type=text]{flex:1;min-width:0;border:1.5px solid #e3e8f1;border-radius:11px;padding:11px 12px;font-size:13.5px;font-weight:700;font-family:inherit;background:#fbfbfd}
   .plf-del{flex:none;width:30px;height:30px;border:0;border-radius:9px;background:#f4f6fa;color:#98a2b3;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
@@ -2168,7 +2172,8 @@
   .mt-gtabs{display:flex; align-items:stretch; gap:0; background:#EDEDEF; margin:14px -18px 0; padding:0; border-top:1px solid #E6E6E8; width:calc(100% + 36px); box-sizing:border-box; min-width:0}
   .mt-gtabs > button{flex:1 1 0; min-width:0; height:62px; border:0; background:none; font-family:inherit; font-size:15px; font-weight:600; color:#9AA0A8; letter-spacing:-.02em; cursor:pointer}
   .mt-gtabs > button.on{background:#111; color:#fff; font-weight:800}
-  .mt-gtabs > button.mt-gtabs-add{flex:none; width:62px; margin:9px 10px 9px 6px; height:44px; border-radius:10px; background:#111; color:#fff; font-size:26px; font-weight:400; line-height:1}
+  .mt-gtabs > button.mt-gtabs-add{flex:none; width:62px; margin:9px 10px 9px 6px; height:44px; border-radius:10px; background:#111; color:#fff; font-size:26px; font-weight:400; line-height:1; display:flex; align-items:center; justify-content:center; padding:0}
+  .mt-gtabs > button.mt-gtabs-add svg{display:block; width:18px; height:18px; flex:none}
   .mt-games{margin:0 -18px}
   .mt-game{position:relative; min-height:calc(100dvh - 300px); background:linear-gradient(180deg,#1B44C8 0%,#2A7BC0 42%,#57A89A 78%,#5FB293 100%); display:flex; flex-direction:column; align-items:center; padding:18px 18px 22px}
   .mt-game-del{position:absolute; top:16px; right:16px; height:36px; padding:0 15px; border-radius:999px; border:1px solid rgba(255,255,255,.55); background:rgba(255,255,255,.10); color:#fff; font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer}
@@ -2443,6 +2448,14 @@ const NAV_ICONS = {
 /* ────────── 유틸 ────────── */
 const $ = id => document.getElementById(id);
 function esc(v){ return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+/* ＋·× 배지 아이콘 — 폰트 글리프는 iOS 기준선·줄높이 때문에 원 안에서 위로 치우쳐 보인다.
+   좌우·상하 대칭 좌표의 SVG로 그려 기기와 무관하게 정중앙에 놓는다(크기는 CSS에서). */
+function icoPlus(extra){
+  return '<svg' + (extra ? ' class="' + extra + '"' : "") + ' viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 2.2v7.6M2.2 6h7.6"/></svg>';
+}
+function icoX(extra){
+  return '<svg' + (extra ? ' class="' + extra + '"' : "") + ' viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3.3 3.3l5.4 5.4M8.7 3.3L3.3 8.7"/></svg>';
+}
 /* 날짜 입력칸 래퍼(v42.2) — iOS Safari에서 빈 date/month 입력이 납작해지고 아무 표시도 없는 문제.
    값이 비어 있고 포커스가 없을 때만 "연도 - 월 - 일 선택" 안내와 달력 아이콘을 보여 준다.
    안내·아이콘은 pointer-events:none 이라 탭하면 그대로 <input>이 열린다. */
@@ -6287,7 +6300,7 @@ function hrStoriesBarHTML(){
         '<button type="button" class="ring" aria-label="내 스토리"' + myOpen + '>' +
           '<span class="inner">' + avaBlock(meName, myAvatarUrl(), "pava") + '</span>' +
         '</button>' +
-        '<button type="button" class="plus" onclick="hrStoryCompose()" aria-label="스토리 올리기">+</button>' +
+        '<button type="button" class="plus" onclick="hrStoryCompose()" aria-label="스토리 올리기">' + icoPlus() + '</button>' +
       '</div>' +
       '<span class="nm">내 스토리</span>' +
     '</div>';
@@ -6729,7 +6742,7 @@ function hrRender(){
         '<div><span class="eyebrow pink">Higher · Club Feed</span><h2>HighRoll</h2><p class="sub">클럽 사진과 이야기를 함께 나눠요.</p></div>' +
       '</div>' +
       hrStoriesBarHTML() +
-      '<div class="hr-actions"><button class="hr-newbtn" type="button" onclick="hrToggleCompose()"><i>' + (S.data.hrCompose ? "×" : "+") + '</i>' + (S.data.hrCompose ? "작성 닫기" : "새 글 올리기") + '</button></div>' +
+      '<div class="hr-actions"><button class="hr-newbtn" type="button" onclick="hrToggleCompose()"><i>' + (S.data.hrCompose ? icoX() : icoPlus()) + '</i>' + (S.data.hrCompose ? "작성 닫기" : "새 글 올리기") + '</button></div>' +
       (S.data.hrCompose ? hrComposerHTML() : "") +
       (posts.length ? posts.map(hrPostHTML).join("") :
         '<div class="hr-empty pad empty"><div>📷</div>아직 올라온 글이 없습니다.<br>첫 글을 올려 보세요.</div>') +
@@ -9715,7 +9728,7 @@ function mtGamesHTML(m, st){
   const tabs = '<div class="mt-gtabs">' +
     '<button type="button" class="' + (sel === "all" ? "on" : "") + '" onclick="mtGameTab(\'all\')">전체</button>' +
     games.map(g => '<button type="button" class="' + (sel === g.no ? "on" : "") + '" onclick="mtGameTab(' + g.no + ')">G' + g.no + '</button>').join("") +
-    '<button type="button" class="mt-gtabs-add" aria-label="게임 추가" onclick="mtGameAdd()">+</button>' +
+    '<button type="button" class="mt-gtabs-add" aria-label="게임 추가" onclick="mtGameAdd()">' + icoPlus() + '</button>' +
   '</div>';
   const goingN = mtRsvpsOf(m.id).filter(r => r.status === "going").length;
   const body = sel === "all" ? mtGameAllBoard(m, st) : mtGameOne(m, st, games.filter(g => g.no === sel)[0]);
@@ -10883,7 +10896,7 @@ function plFormHTML(){
   const rows = opts.map((o, i) =>
     '<div class="plf-opt">' +
       '<label class="plf-thumb" for="plfFile_' + i + '" aria-label="항목 ' + (i + 1) + ' 사진">' +
-        (o.img ? '<img src="' + esc(o.img.url) + '" alt="선택한 사진">' : '<span class="plf-plus">+</span>') +
+        (o.img ? '<img src="' + esc(o.img.url) + '" alt="선택한 사진">' : '<span class="plf-plus">' + icoPlus() + '</span>') +
         '<span class="plf-cam">' + (o.img ? '변경' : '사진') + '</span>' +
         '<input type="file" id="plfFile_' + i + '" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0.01;overflow:hidden;pointer-events:none" onchange="plFormImagePicked(this,' + i + ')">' +
       '</label>' +
