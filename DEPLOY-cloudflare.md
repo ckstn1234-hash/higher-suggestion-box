@@ -1,6 +1,24 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 개인정보처리방침 v2.0 (2026-12-03 05:08 KST) · 앱 v42 (2026-12-03 04:35 KST)**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.1 (2026-12-03 14:20 KST) · 개인정보처리방침 v2.0**
+
+## v42.1에 들어간 변경 (2026-12-03 14:20 KST) — 회원 뷰 `클럽원` 탭 복구 · 탭 이동 시 스크롤 맨 위로
+
+사용자 요청: ① 회원 뷰에서 `클럽원`(회원 명단) 탭이 사라졌다 ② 탭에서 스크롤을 내리다 다른 탭으로 넘어가면 새 탭이 아래로 스크롤된 채 열린다.
+
+1. **회원 뷰 탭 복구** — `NAV.member`에 `{ k: "roster", t: "클럽원" }`을 `NAV.admin`과 같은 위치(`기록` 다음, `내 건의함` 앞)에 넣어 회원·운영진(회원 뷰) 모두 `홈 · 모임 · 기록 · 클럽원 · 내 건의함 · 익명 건의` 6개 탭을 쓴다. v41 탭 개편에서 이 항목만 빠져 있었다(`NAV_ICONS.roster`·`vRoster()`·`renderRoster()`·`toggleViewMode()`의 `twin = { roster: "members", members: "roster" }`는 이미 있어 코드는 그대로 동작).
+2. **탭 이동 시 스크롤 초기화** — `go()`가 쓰던 `window.scrollTo({ top: 0, behavior: "smooth" })`는 새 화면이 그려지며 문서 높이가 바뀌는 사이 멈춰, 이전 탭의 스크롤 위치가 남았다. `resetScrollTop()`을 새로 두고 **애니메이션 없이 즉시** `window.scrollTo(0,0)` + `documentElement.scrollTop` + `body.scrollTop` + `#app` 컨테이너를 0으로 되돌린 뒤, `requestAnimationFrame`과 탭 렌더(`render()` 약속)가 끝난 뒤에 각각 한 번 더 맞춘다. 모임 상세(`mtDetail`)·만들기 폼을 닫고 다른 탭으로 갈 때도 같은 경로다.
+3. **`sw.js`** — `VERSION` `higher-v42.1-2026-12-03`.
+
+### 검증 (2026-12-03 14:05~14:25)
+
+- **모바일 레이아웃(390×844 · 360×760, 미리보기 `v421qa` + QA 하니스 `qa/v421qa.html`)** — 하단 탭 6개가 한 줄에 들어가고 라벨 줄바꿈·잘림 없음(버튼 폭 61px씩 균등, 라벨 높이 13px = line-height, `scrollWidth == clientWidth`, 문서 가로 넘침 0px). 390·360 모두 `홈 · 모임 · 기록 · 클럽원 · 내 건의(함) · 익명건의`.
+- **`클럽원` 화면** — 회원 명단 19명(모임장·운영진·회원)과 아바타(사진 없으면 이름 첫 글자) 정상 표시, 검색칸·총원 표시 그대로. 일반 회원 로그인과 운영진 `회원 뷰` 전환 양쪽에서 확인.
+- **스크롤 초기화** — 실제 UI에서 ① 홈(2,244px) 맨 아래 `scrollY 1,251` → `클럽원` 클릭 → `scrollY 0`(`docTop 0`, `bodyTop 0`) ② 클럽원 `scrollY 500` → `기록`(917px) → `scrollY 0` ③ 홈 `scrollY 865` → `모임`(첫 로딩) → `scrollY 0` ④ 운영진 회원 뷰에서 홈 맨 아래 → `클럽원` → `scrollY 0`. 운영(`higher-club.pages.dev`)에서도 홈 맨 아래 → `클럽원` → `scrollY 0` 확인.
+- **운영 반영** — `https://higher-club.pages.dev` index 679,079 bytes md5 `a2eb5bee…`(로컬과 동일), `/sw.js` `VERSION` `higher-v42.1-2026-12-03`, `/privacy` 200.
+- **푸시** — 임시 계정은 Supabase Admin API로 직접 만들어(가입 푸시 경로 미호출) 모임·투표·건의·댓글을 만들지 않았다. `send-highroll-push` 실발송 0회.
+- **정리** — 임시 회원·운영진 계정 2개 삭제(`profiles 3`), 미리보기 `v421qa` 배포 삭제. 운영진 `admin`·`wnsgod7079`·`lwh7079` 로그인 없음.
+- **스크린샷** — `browser/v421-member-roster-390-2026-12-03-141445.png`, `v421-member-roster-360-2026-12-03-141513.png`, `v421-admin-memberview-roster-390-2026-12-03-141611.png`, `v421-memberview-home-390-2026-12-03-141620.png`.
 
 ## 개인정보처리방침 v2.0 (2026-12-03 05:08 KST) — 앱 v42 기준 전면 개정
 
@@ -92,9 +110,9 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v42 index + 개인정보처리방침 v2.0 (Production 2026-12-03 05:08 KST, 활성 배포 `https://a152aefa.higher-club.pages.dev`, index 677,943 bytes md5 `e6b1741d…`, privacy 20,012 bytes md5 `6bcc4619…`) |
+| 현재 배포 | v42.1 index + 개인정보처리방침 v2.0 (Production 2026-12-03 14:20 KST, index 679,079 bytes md5 `a2eb5bee…`, privacy 20,012 bytes md5 `6bcc4619…`) |
 | 배포 확인용 주소 | https://3c4c63ee.higher-club.pages.dev (v40; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v42-2026-12-03` |
+| 캐시 버전 | `higher-v42.1-2026-12-03` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md, privacy.html (10개) |
 | 소스 | `work/higher-suggestion-box-live/` (git `35374b0`), `work/higher-pages-v40.zip` (QA는 `work/higher-pages-v40-qa.zip` + 하니스 `qa/v40qa.html`) |
 | 검증 | 배포본 `/` 가 로컬과 같은 바이트(index md5 `dd62cbbf…`), `t710`·`t-quick`·`tOnBack` 존재, `/sw.js` `VERSION` `higher-v40-2026-12-03` (md5 `777b4c39…` 로컬과 동일), 활성 배포 `3c4c63ee` |
