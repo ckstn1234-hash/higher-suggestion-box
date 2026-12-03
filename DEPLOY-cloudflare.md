@@ -1,6 +1,27 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.3 (2026-12-03 15:05 KST) · 개인정보처리방침 v2.1**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.4 (2026-12-03 18:39 KST) · 개인정보처리방침 v2.1**
+
+## v42.4에 들어간 변경 (2026-12-03 18:39 KST) — 회원 뷰 건의함 탭 통일 · 운영진 건의관리 탭
+
+사용자 요청: "회원뷰에 익명건의랑 내건의가 똑같잖아 하나로 통일하고 건의함으로 해놔", 이어 "운영진뷰에서는 건의탭을 건의관리로 이름변경해줘".
+
+1. **회원 뷰 탭 5개로 통일** — `NAV.member`에서 `my-suggest`(내 건의함) 항목을 빼고 `suggest` 라벨을 `건의함`으로. 하단 탭은 `홈 · 모임 · 기록 · 클럽원 · 건의함`. `NAV.guest`의 `suggest` 라벨도 `건의함`으로 맞췄다(비로그인 하단 탭 `건의함 · 로그인`).
+2. **한 탭 안의 두 화면** — `vSuggest()` 머리글의 작은 전환 버튼을 2칸 세그먼트(`✍️ 건의하기` | `🗂 내 건의함 N`)로 바꿔, 지금 어느 화면인지 한눈에 보이게 했다(`.sug-seg`, `role="tablist"`/`aria-selected`). 안내 문구도 화면에 따라 바뀐다(작성: 완전 익명 안내 / 내 건의함: 조회 코드 안내). 세그먼트 전환은 `setSgTab()`이 전체 재렌더 대신 `vSuggest()`만 다시 그린다.
+3. **예전 딥링크·히스토리 호환** — `go()`가 `my-suggest`를 받으면 `suggest`로 바꾸고 `S.data.sgTab = "mine"`으로 '내 건의함' 화면을 연다. `hashchange`·부팅(URL `#my-suggest`) 경로도 같은 별칭을 허용해 튕기지 않고, 해시는 `#suggest`로 정규화된다. 탭을 눌러 들어올 때는 지금처럼 `건의하기`부터.
+4. **운영진 탭 이름** — `NAV.admin`의 `admin-suggest` 라벨을 `건의함`/`건의` → **`건의관리`**(좁은 화면 `s`도 `건의관리`). 운영진 화면 제목(`건의함 관리`)과 `익명 건의` 탭 동작은 그대로.
+5. **`sw.js`** — `VERSION` `higher-v42.4-2026-12-03`.
+
+### 검증 (2026-12-03 18:35~18:41, 미리보기 `v424qa`·`v424qa2` + 임시 계정 2명)
+
+- **회원 뷰 390×844 / 360×760** — 하단 탭 **5개**(`홈·모임·기록·클럽원·건의함`)가 한 줄, 라벨 높이 13px(줄바꿈·잘림 없음), 버튼 폭 73.2px(390)/69.2px(360), `nav.scrollWidth == clientWidth`, 문서 가로 넘침 0px. `건의함` 탭 활성 상태 확인.
+- **건의함 화면** — 제목 `건의함`, 세그먼트 `건의하기`/`내 건의함` 전환 양방향 정상(390·360·768·1200). 작성 화면 카테고리·내용·`익명으로 보내기`, 내 건의함 화면 `내가 보낸 건의 0건`·조회 코드 추가·안내 정상.
+- **딥링크** — `#my-suggest`로 새로 열면 `건의함` 탭이 활성된 채 `내 건의함` 화면, URL 해시는 `#suggest`로 정리. 다른 탭(클럽원) → `건의함` 탭을 누르면 `건의하기`부터 열린다.
+- **운영진 뷰 390×844 / 360×760** — 하단 탭 **6개**(`홈·모임·기록·클럽원·건의관리·익명건의`) 한 줄, 라벨 높이 13px/12.2px, 버튼 폭 60.7px/57.5px, `건의관리` 라벨 폭 40px(38px) < 가용 56.7px, 넘침 0px. 운영진↔회원 뷰 전환 후에도 탭 구성 정상.
+- **운영 반영** — `https://higher-club.pages.dev/` index **691,558 bytes md5 `eb8e826b…`**(로컬과 같은 바이트), `/sw.js` `VERSION` `higher-v42.4-2026-12-03`(md5 `b95e9a01…`), `/privacy` 200·20,595 bytes.
+- **푸시** — `send-highroll-push` 호출 **0회**(건의·댓글·모임 아무것도 만들지 않았다).
+- **정리** — 미리보기 `v424qa`·`v424qa2` 삭제(둘 다 404), 임시 계정 2명(회원 `v424qa0773`·운영진 `v424ad1e49`) 삭제 → `profiles 3 · auth.users 3 · suggestions 1 · suggestion_comments 0 · highroll_posts 2 · club_meetings 0` 원상 복구. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다.
+- **스크린샷** — `browser/`와 사본 `work/v424-screenshots/`: `v424-member-suggest-390-…`, `v424-member-mine-390-…`, `v424-member-suggest-360-…`, `v424-member-suggest-768-…`, `v424-admin-suggest-390-…`, `v424-admin-suggest-360-…`.
 
 ## v42.3에 들어간 변경 (2026-12-03 15:05 KST) — 모임 상세 댓글 입력바 iOS 키보드 여백 · 상세 푸터 가림
 
@@ -164,12 +185,12 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v42.3 index + 개인정보처리방침 v2.1 (Production 2026-12-03 15:05 KST, index 690,636 bytes md5 `aa63f5c5…`, privacy 20,595 bytes) |
-| 배포 확인용 주소 | https://7ebc2139.higher-club.pages.dev (v42.3 Production; v42.2는 81b9732e; v40은 3c4c63ee; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v42.3-2026-12-03` |
+| 현재 배포 | v42.4 index + 개인정보처리방침 v2.1 (Production 2026-12-03 18:39 KST, index 691,558 bytes md5 `eb8e826b…`, privacy 20,595 bytes) |
+| 배포 확인용 주소 | https://87d1d588.higher-club.pages.dev (v42.4 Production; v42.3은 7ebc2139; v42.2는 81b9732e; v40은 3c4c63ee; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v42.4-2026-12-03` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md, privacy.html (10개) |
-| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v42.3.zip` (QA는 `work/higher-pages-v42.3-qa.zip` + 하니스 `qa/v423qa.html`) |
-| 검증 | `/` 가 로컬과 같은 바이트(index md5 `aa63f5c5…`), `/sw.js` `VERSION` `higher-v42.3-2026-12-03`, `/privacy` 200·20,595 bytes, 활성 배포 `7ebc2139` |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v42.4.zip` (QA는 `work/higher-pages-v42.4-qa.zip` + 하니스 `qa/v424qa.html`) |
+| 검증 | `/` 가 로컬과 같은 바이트(index md5 `eb8e826b…`), `/sw.js` `VERSION` `higher-v42.4-2026-12-03`, `/privacy` 200·20,595 bytes, 활성 배포 `87d1d588` |
 
 ## v40에 들어간 변경 (2026-12-03 03:07 KST) — 모임·기록 칠텐(7TEN) UI · 하단 뒤로가기
 
