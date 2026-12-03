@@ -1,6 +1,28 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.2 (2026-12-03 14:50 KST) · 개인정보처리방침 v2.1**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.3 (2026-12-03 15:05 KST) · 개인정보처리방침 v2.1**
+
+## v42.3에 들어간 변경 (2026-12-03 15:05 KST) — 모임 상세 댓글 입력바 iOS 키보드 여백 · 상세 푸터 가림
+
+사용자 제보 2건(`IMG_8099`·`IMG_8098`): ① 아이폰에서 댓글 입력창을 누르면 입력바가 키보드 위로 붕 떠 보이고 그 아래 빈 공간에 파란 커서가 따로 놀았다. ② 상세 화면 맨 아래 푸터가 `레인배치`·`↑` 플로팅 버튼에 가렸다.
+
+1. **상세 푸터 가림** — `.mt-dt-scroll` 하단 패딩을 `108px` → `calc(160px + env(safe-area-inset-bottom,0px))`. 플로팅(`bottom:74px+safe`, 높이 48px → 상단 122px+safe)과 입력바(63px+safe)가 모두 `position:absolute`라 스크롤 영역이 화면 맨 아래까지 내려가는데, 108px로는 모자랐다. 390×844에서 푸터 bottom 684 vs 플로팅 top 722 → **38px 여유**, 360×760에서도 38px.
+2. **키보드 상태 추적** — `mtDetailOpen`에서 `visualViewport` `resize`·`scroll` 리스너를 붙이고(닫을 때 해제), `#mtCommentInput`의 `focus`/`blur`에 반응하는 `mtKbSync()`를 추가. 키보드가 열린 상태는 `visualViewport.height < innerHeight - 100` **또는** 입력창 포커스로 판단한다.
+3. **입력바를 키보드에 딱 붙임** — `.mt-page.mt-dt`가 `position:fixed; inset:0`이라 iOS가 visual viewport를 줄여도 따라가지 못해 생기던 틈을, 키보드가 열리면 `top = visualViewport.offsetTop`, `height = visualViewport.height`, `bottom:auto`로 직접 맞춘다(닫히면 인라인 스타일을 지워 원래 `inset:0` 복원). `.kb-open` 클래스로 `.mt-dt-bar`의 `padding-bottom`을 `9px`만 남겨 safe-area(약 34px) 회색 여백을 없애고, `.mt-dt-float`는 `display:none`, 첨부 미리보기는 `bottom:64px`, 스크롤 패딩은 74px로 줄인다.
+4. **입력칸 글자 16px** — 전역 `input[type=text]`(15px) 규칙이 이기고 있어 iOS가 포커스 시 화면을 확대하던 여지가 있었다. `.mt-dt-bar .mt-dt-input{font-size:16px}`로 16px 고정.
+5. **iOS 스크롤 보정** — `visualViewport` resize/scroll 마다 `window.scrollY !== 0`이면 `scrollTo(0,0)`으로 되돌려 fixed 레이어와 커서가 어긋나지 않게 했다.
+6. **`sw.js`** — `VERSION` `higher-v42.3-2026-12-03`.
+
+### 검증 (2026-12-03 14:58~15:05)
+
+- **미리보기 `v423qa`/`v423qa2` + QA 하니스 `qa/v423qa.html`(390×844 iframe)** — 실제 운영 모임 상세를 임시 회원 계정으로 열어 측정.
+- **푸터** — 390×844: 푸터 bottom **684**, 플로팅 top **722**(여유 38px), 스크롤 패딩 `160px`; 360×760: bottom 600 vs top 638(38px), 가로 넘침 없음(360). 스크린샷 `v423-detail-footer-above-float-390`, `v423-detail-footer-clear-360`.
+- **키보드(visualViewport 시뮬레이션)** — 원격 Chrome에는 iOS 키보드가 없어 `visualViewport`를 `height 500 / offsetTop 88`로 바꿔 실제 코드 경로(`focus`→`mtKbBind`→`resize`)로 확인: `.mt-page.mt-dt` top **88**·height **500**, 입력바 bottom **588** = `offsetTop+height` → **틈 0px**, `.kb-open` 적용, `padding-bottom 9px`, `.mt-dt-float display:none`, 스크롤 패딩 74px. `offsetTop 0 / height 500`에서도 입력바 bottom 500 = 키보드 상단(틈 0). 스크린샷 `v423-kb-open-flush-final-390`(시뮬레이션 키보드 표시).
+- **복원** — blur 후 `.kb-open` 제거, 인라인 top/height/bottom/`--vvh` 비움, 페이지 `inset:0`(top 0·height 844), 플로팅 다시 `flex`, 스크롤 패딩 `160px`. 닫힌 상태의 `padding-bottom`은 `calc(9px + env(safe-area-inset-bottom,0px))` 규칙 그대로(원격 Chrome은 safe-area 0이라 9px로 계산됨 — 실제 34px 차이는 iOS에서 이 규칙으로 적용).
+- **운영 반영** — `https://higher-club.pages.dev` index **690,636 bytes md5 `aa63f5c5…`**(로컬과 동일), `/sw.js` `VERSION` `higher-v42.3-2026-12-03`, `/privacy` 200·20,595 bytes. 운영에서 같은 계정으로 상세를 열어 `.kb-open`·`padding-bottom 9px`·`font-size 16px`·플로팅 숨김 확인.
+- **푸시** — `send-highroll-push` 호출 **0회**(모임·댓글·참석 모두 만들지 않고 읽기만 했다).
+- **정리** — 미리보기 `v423qa`·`v423qa2` 삭제(404), 임시 계정 `v423qa09a4` 삭제(`profiles 3`·`auth 3`), 데이터 그대로(모임 1·참석 1·댓글 1·글 2·건의 1). 운영진 `admin`·`wnsgod7079`·`lwh7079` 로그인 없음.
+- **스크린샷** — `browser/`와 사본 `work/v423-screenshots/`: `v423-detail-footer-clear-390-…`, `v423-detail-footer-above-float-390-…`, `v423-detail-footer-clear-360-…`, `v423-kb-open-simulated-390-…`, `v423-kb-open-flush-final-390-…`.
 
 ## v42.2에 들어간 변경 (2026-12-03 14:50 KST) — 생일 입력칸 UI · admin→관리자 · 클럽원 출생연도 · HighRoll 탭 hover · 댓글 사진 크게 보기 · 누적회비 제거 · 710→HIGHER · 참석자만 점수 입력
 
@@ -142,12 +164,12 @@
 | Cloudflare 계정 | ckstn1234@gmail.com (account id `cc950e218fd9f56b4a3563969bddcad5`) |
 | 프로젝트 | `higher-club` |
 | 운영 주소 | https://higher-club.pages.dev |
-| 현재 배포 | v42.2 index + 개인정보처리방침 v2.1 (Production 2026-12-03 14:50 KST, index 687,242 bytes md5 `2d8459e2…`, privacy 20,595 bytes) |
-| 배포 확인용 주소 | https://81b9732e.higher-club.pages.dev (v42.2 Production; v40은 3c4c63ee; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
-| 캐시 버전 | `higher-v42.2-2026-12-03` |
+| 현재 배포 | v42.3 index + 개인정보처리방침 v2.1 (Production 2026-12-03 15:05 KST, index 690,636 bytes md5 `aa63f5c5…`, privacy 20,595 bytes) |
+| 배포 확인용 주소 | https://7ebc2139.higher-club.pages.dev (v42.3 Production; v42.2는 81b9732e; v40은 3c4c63ee; v39는 `2fa1c639`; v38은 `fed3585b`·`c832e5e8`, v37은 `f4cf1f25`; v36은 `c7736e09`·`c2c3f839`·`993bb306`; v35는 `af07d2fa`·`1425dcf5`; v34는 `fc5ed0b7`; v33은 `c55eec40`; 자동 정리만 있던 23:43 배포는 `23509296`; v32는 `8decb32f`, v31은 `709f5c78`, v30은 `d80208d9`, v29는 `ce10d105`, v28은 `c4d2b210`, v27은 `2b41735c`, v26은 `40516b9e`, v25는 `09632d0f`, v24는 `f6d3984b`) |
+| 캐시 버전 | `higher-v42.3-2026-12-03` |
 | 업로드한 파일 | index.html, sw.js, manifest.json, logo.png, logo-mark.png, icon-192.png, icon-512.png, apple-touch-icon.png, README.md, privacy.html (10개) |
-| 소스 | `work/higher-suggestion-box-live/` (git `16dac99`), `work/higher-pages-v42.2.zip` (QA는 `work/higher-pages-v42.2-qa.zip` + 하니스 `qa/v422qa.html`) |
-| 검증 | 배포본 `/` 가 로컬과 같은 바이트(index md5 `dd62cbbf…`), `t710`·`t-quick`·`tOnBack` 존재, `/sw.js` `VERSION` `higher-v40-2026-12-03` (md5 `777b4c39…` 로컬과 동일), 활성 배포 `3c4c63ee` |
+| 소스 | `work/higher-suggestion-box-live/`, `work/higher-pages-v42.3.zip` (QA는 `work/higher-pages-v42.3-qa.zip` + 하니스 `qa/v423qa.html`) |
+| 검증 | `/` 가 로컬과 같은 바이트(index md5 `aa63f5c5…`), `/sw.js` `VERSION` `higher-v42.3-2026-12-03`, `/privacy` 200·20,595 bytes, 활성 배포 `7ebc2139` |
 
 ## v40에 들어간 변경 (2026-12-03 03:07 KST) — 모임·기록 칠텐(7TEN) UI · 하단 뒤로가기
 
