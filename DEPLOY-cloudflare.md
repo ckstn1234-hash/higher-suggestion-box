@@ -23,6 +23,7 @@
 - **운영 반영** — `https://higher-club.pages.dev/` index **745,550 bytes md5 `fcebef32…`**, `/sw.js` 5,221 bytes md5 `4f67d0e5…`, `/manifest.json` 1,035 bytes md5 `7825d976…`, `/privacy` 200·20,595 bytes — 로컬과 네 파일 모두 같은 바이트. `/sw.js` `VERSION` `higher-v42.8-2026-12-04`. GitHub `9c6fa0c`.
 - **푸시** — `send-highroll-push` 호출 **0회**. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다(비로그인 공개 화면만 열었다).
 - **확인하지 못한 것** — ① 아이폰 실기기의 상태바는 이 자동화 브라우저(Chrome/Windows)에서 재현되지 않아 **실물 확인은 사용자 폰에서 필요**하다. ② WebKit 버그 보고(301994)에 따르면 iOS 26.1+ 홈 화면 앱은 상태바 자리를 시스템이 그리며 그 색은 페이지 배경에서 한 번 캐시되고 **앱을 다시 켜야 반영**된다 — 앱을 완전히 종료했다가 다시 열어 확인이 필요하다. ③ `apple-mobile-web-app-status-bar-style` 은 iOS 가 설치 시점에 읽으므로, 홈 화면 앱을 지웠다가 다시 추가하면 확실하다.
+- **정리** — 미리보기 `v428qa` 배포 삭제 → `https://dc0e4f26.higher-club.pages.dev` 삭제 통지, `v428qa.higher-club.pages.dev` 접근 불가(500/404), 운영 `/` 200. 계정에 남아 있던 옛 미리보기 `v411qa` 2건은 이번 작업 것이 아니어서 건드리지 않았다.
 
 ## v42.7에 들어간 변경 (2026-12-04 23:47 KST) — 아이폰 홈 화면 앱 상단 상태바 흰 번짐
 
