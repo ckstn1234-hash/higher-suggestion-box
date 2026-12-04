@@ -11,7 +11,7 @@
   "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "portrait",
   "background_color": "#0b1b3a",
-  "theme_color": "#0b1b3a",
+  "theme_color": "#0f1e3d",
   "categories": ["sports", "productivity"],
   "icons": [
     { "src": "./logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
