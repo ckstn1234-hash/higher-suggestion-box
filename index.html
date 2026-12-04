@@ -576,9 +576,10 @@
   .hr-menu button{border:1px solid var(--line);background:#fff;color:#4b5563;border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
   .hr-menu button.del{color:var(--red);border-color:#f3d3d3}
   .hr-imgs{position:relative;background:#0b0b0d}
-  .hr-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .hr-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .hr-track::-webkit-scrollbar{display:none}
-  .hr-track img{width:100%;flex:0 0 100%;aspect-ratio:1/1;object-fit:cover;display:block;scroll-snap-align:start}
+  /* v42.6 — 사진마다 다른 비율(1:1·4:5·16:9). 비율은 .hr-imgs 의 aspect-ratio 가 정하고, 사진은 그 칸을 꽉 채운다. */
+  .hr-track img{width:100%;flex:0 0 100%;height:100%;object-fit:cover;display:block;scroll-snap-align:start;touch-action:manipulation}
   .hr-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none}
   .hr-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);display:block}
   .hr-dots i.on{background:#fff}
@@ -599,6 +600,72 @@
   .hr-view-n{position:absolute;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;font-size:13px;font-weight:800;background:rgba(0,0,0,.45);padding:4px 11px;border-radius:999px;pointer-events:none;letter-spacing:.02em}
   body.hr-lock{overflow:hidden}
   .hr-thumb-new{box-shadow:inset 0 0 0 2px #2563eb}
+
+  /* ────────── v42.6 · 인스타그램식 사진 편집(비율 크롭 · 회전 · 텍스트) ────────── */
+  .hr-ratio{display:flex;gap:6px;margin:0 0 9px}
+  .hr-ratio button{flex:1;min-width:0;border:1.5px solid var(--line);background:#fff;color:#4b5563;border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;line-height:1.2}
+  .hr-ratio button.on{border-color:#d81b60;background:#fdeef4;color:#b0144a}
+  .hr-rationote{font-size:11.5px;font-weight:800;color:#d81b60}
+  .hr-thumb .hr-thumb-edit{position:absolute;left:3px;bottom:3px;top:auto;right:auto;width:auto;height:21px;padding:0 8px;border-radius:999px;background:rgba(9,17,36,.8);font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;gap:3px;line-height:1;letter-spacing:-.1px}
+  .hr-thumb .hr-thumb-r{position:absolute;right:3px;top:3px;padding:1px 5px;border-radius:6px;background:rgba(9,17,36,.62);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.02em;line-height:1.5}
+  .hr-thumb .hr-thumb-x{position:absolute;top:3px;left:3px;right:auto;width:21px;height:21px;border-radius:50%;border:0;background:rgba(9,17,36,.72);color:#fff;font-size:13px;line-height:1;display:grid;place-items:center;padding:0;font-family:inherit;cursor:pointer}
+
+  /* 전체화면 편집기(게시글·스토리 공통) */
+  .pe{position:fixed;inset:0;z-index:320;background:#0b0b0d;color:#fff;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;touch-action:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .pe-top{display:flex;align-items:center;gap:8px;padding:9px 12px 6px;flex:none}
+  .pe-top .pe-t{flex:1;text-align:center;font-size:13.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pe-btn{border:0;background:none;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;padding:6px 4px;cursor:pointer;border-radius:8px;line-height:1.3}
+  .pe-btn.done{color:#ff5b8a}
+  .pe-btn:disabled{opacity:.45}
+  .pe-ratio{display:flex;justify-content:center;gap:6px;padding:0 12px 6px;flex:none}
+  .pe-ratio button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#dfe3ea;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;line-height:1.2}
+  .pe-ratio button.on{background:#fff;color:#111;border-color:#fff}
+  .pe-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 10px;overflow:hidden}
+  .pe-frame{position:relative;overflow:hidden;background:#000;touch-action:none;line-height:0}
+  .pe-frame canvas{display:block;width:100%;height:100%}
+  .pe-texts{position:absolute;inset:0}
+  .pe-txt{position:absolute;transform:translate(-50%,-50%);font-weight:800;line-height:1.22;white-space:pre;text-align:center;padding:.14em .25em;border-radius:.42em;max-width:96%;cursor:grab;box-sizing:border-box}
+  .pe-txt.sel{outline:1.5px dashed rgba(255,255,255,.9);outline-offset:2px}
+  .pe-txt[data-bg="none"]{text-shadow:0 2px 7px rgba(0,0,0,.38)}
+  .pe-txt[data-bg="dark"]{background:rgba(0,0,0,.46)}
+  .pe-txt[data-bg="white"]{background:#fff}
+  .pe-txt[data-bg="color"]{background:var(--tc,#ff375f)}
+  .pe-tools{flex:none;padding:4px 12px 8px}
+  .pe-zoom{display:flex;align-items:center;gap:9px;font-size:11px;color:#9aa3b2;font-weight:700}
+  .pe-zoom input[type=range]{flex:1;min-width:0;accent-color:#ff5b8a}
+  .pe-zoom b{color:#fff;font-size:11.5px;min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
+  .pe-toolrow{display:flex;align-items:center;gap:7px;justify-content:center;padding:0 12px 4px;flex-wrap:wrap;flex:none}
+  .pe-tool{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;height:34px;min-width:34px;padding:0 11px;font-family:inherit;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;line-height:1}
+  .pe-tool.on{background:#fff;color:#111;border-color:#fff}
+  .pe-thumbs{display:flex;gap:6px;overflow-x:auto;padding:2px 8px 6px;flex:none;justify-content:center;scrollbar-width:none}
+  .pe-thumbs::-webkit-scrollbar{display:none}
+  .pe-thumbs button{flex:none;width:46px;height:46px;border-radius:9px;border:2px solid transparent;padding:0;overflow:hidden;background:#1b1b1f;cursor:pointer}
+  .pe-thumbs button.on{border-color:#ff5b8a}
+  .pe-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+  .pe-tpanel[hidden]{display:none}
+  .pe-tin{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:9px 11px;font-family:inherit;font-size:14px;font-weight:700;outline:none}
+  .pe-tin::placeholder{color:#8e94a3}
+  .pe-swatches{display:flex;gap:7px;justify-content:center;padding:7px 0 3px;flex-wrap:wrap}
+  .pe-sw{width:25px;height:25px;border-radius:50%;border:2px solid rgba(255,255,255,.38);padding:0;cursor:pointer;box-sizing:border-box}
+  .pe-sw.on{box-shadow:0 0 0 2px #fff;border-color:#111}
+  .pe-bgs{display:flex;gap:6px;justify-content:center;padding:4px 0 2px}
+  .pe-row{display:flex;align-items:center;gap:6px;justify-content:center;padding:4px 0 0;flex-wrap:wrap}
+  .pe-row input[type=range]{width:96px;accent-color:#ff5b8a}
+  .pe-mini{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;line-height:1.2}
+  .pe-mini.on{background:#fff;color:#111;border-color:#fff}
+  .pe-emojis{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:2px 0 6px}
+  .pe-emojis[hidden]{display:none}
+  .pe-emojis button{width:38px;height:38px;border-radius:10px;border:0;background:rgba(255,255,255,.1);font-size:20px;cursor:pointer;line-height:1}
+
+  /* 스토리 작성 미리보기(9:16) */
+  .hr-story-prev{position:relative;margin:12px auto 0;width:min(188px,48vw);aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#0b0b0d;box-shadow:0 6px 20px rgba(9,17,36,.25)}
+  .hr-story-prev > img{width:100%;height:100%;object-fit:cover;display:block}
+  .hr-story-prev .btns{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0))}
+  .hr-story-prev .btns button{flex:1;border:0;border-radius:8px;background:rgba(255,255,255,.93);color:#111;font-family:inherit;font-size:12px;font-weight:800;padding:8px 0;cursor:pointer}
+
+  /* 피드 사진 두 번 터치 = 좋아요 하트 */
+  .hr-heart{position:absolute;z-index:3;font-size:52px;line-height:1;pointer-events:none;animation:hrHeartPop .85s ease forwards;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 10px rgba(0,0,0,.4))}
+  @keyframes hrHeartPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}55%{transform:translate(-50%,-50%) scale(.97)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
   .hr-body{padding:10px 12px 12px}
   .hr-cap{font-size:14px;line-height:1.6;color:#1f2937;white-space:pre-wrap;word-break:break-word}
   .hr-bar{display:flex;align-items:center;gap:16px;margin-top:9px}
@@ -741,6 +808,45 @@
   .hr-nempty{border:1px dashed #d7deea;border-radius:12px;padding:18px 12px;text-align:center;color:#6b7280;font-size:12.5px;line-height:1.6;background:#fbfcff}
   .hr-post.hr-flash{animation:hrFlash 2.4s ease}
   @keyframes hrFlash{0%{box-shadow:0 0 0 3px rgba(47,111,237,.55)}60%{box-shadow:0 0 0 3px rgba(47,111,237,.35)}100%{box-shadow:var(--shadow)}}
+
+  /* ────────── v42.6 · 인스타그램 홈 피드(HighRoll) ────────── */
+  .hr-homebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+  .hr-homebrand{display:flex;align-items:baseline;gap:7px;min-width:0}
+  .hr-homebrand b{font-size:20px;font-weight:900;letter-spacing:-.4px;color:#111827}
+  .hr-homebrand span{font-size:11.5px;font-weight:700;color:#9aa3b2}
+  .hr-homebtn{display:inline-flex;align-items:center;gap:5px;border:1px solid #dfe4ec;background:#fff;color:#17305e;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;flex:none}
+  .hr-homebtn i{display:inline-flex;width:14px;height:14px;align-items:center;justify-content:center}
+  .hr-homebtn i svg{width:14px;height:14px;display:block}
+  .hr-head{padding:11px 12px 9px}
+  .hr-who b{font-size:13.5px;font-weight:800}
+  .hr-who span{font-size:11.5px;color:#8a93a3;font-weight:600}
+  .hr-menu{position:relative;display:flex;gap:5px;flex:none}
+  .hr-menu button.hr-more{border:0;background:none;color:#374151;font-size:20px;line-height:1;padding:2px 7px;border-radius:8px;cursor:pointer;font-family:inherit}
+  .hr-menu-pop{position:absolute;right:0;top:30px;z-index:60;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 10px 26px rgba(9,17,36,.18);overflow:hidden;min-width:108px}
+  .hr-menu-pop button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:10px 14px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;color:#374151;white-space:nowrap}
+  .hr-menu-pop button.del{color:#e11d48;border-color:transparent}
+  .hr-bar{display:flex;align-items:center;gap:16px;padding:8px 12px 0;position:relative}
+  .hr-bar .hr-dots{position:absolute;left:50%;transform:translateX(-50%);top:50%;margin-top:-2.5px;bottom:auto;display:flex;gap:5px;pointer-events:none}
+  .hr-bar .hr-dots i{width:6px;height:6px;background:#d3d7df}
+  .hr-bar .hr-dots i.on{background:#0a84ff}
+  .hr-body{padding:6px 12px 12px}
+  .hr-likes{font-size:13px;font-weight:800;color:#111827;line-height:1.4}
+  .hr-cap{font-size:13.5px;line-height:1.55;color:#1f2937;margin-top:3px;word-break:break-word}
+  .hr-cap b{font-weight:800;color:#111827;margin-right:5px}
+  .hr-cap .hr-captx{white-space:pre-wrap}
+  .hr-morebtn{border:0;background:none;padding:0;color:#8a93a3;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .hr-cm-all{display:block;border:0;background:none;padding:0;margin-top:3px;color:#8a93a3;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+  .hr-when2{font-size:10.5px;color:#9aa3b2;margin-top:5px;letter-spacing:.02em;font-weight:700}
+  .hr-stories{background:#fff;border-radius:14px;border:1px solid #eef0f4;padding:10px 10px 8px;margin:0 0 12px}
+  .hr-st .ringwrap{width:64px;height:64px}
+  .hr-st .ring{width:64px;height:64px;padding:2.5px}
+  .hr-st{width:66px}
+  .hr-thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media(max-width:640px){
+    .hr-post{margin-left:-16px;margin-right:-16px;border-radius:0;border-left:0;border-right:0;border-top:0;box-shadow:none;border-bottom:1px solid #eef0f4;margin-bottom:10px}
+    .hr-stories{margin-left:-16px;margin-right:-16px;border-radius:0;border-left:0;border-right:0;border-top:0;padding:10px 14px 8px;border-bottom:1px solid #eef0f4}
+    .hr-homebar{padding:0 2px}
+  }
 
   /* 점수 기록 확인창 요약 */
   .sc-sum{border:1px solid var(--line);border-radius:12px;background:#fbfcff;padding:4px 12px}
@@ -6317,20 +6423,28 @@ function hrStoriesBarHTML(){
 /* ── 올리기 ── */
 function hrStoryCompose(){
   const old = S.data.hrStoryDraft;
-  if(old && old.file){ try { URL.revokeObjectURL(old.file.url); } catch(e){} }
-  S.data.hrStoryDraft = { file: null, caption: "", err: "" };
+  if(old){
+    if(old.file && old.file.url){ try { URL.revokeObjectURL(old.file.url); } catch(e){} }
+    if(old.out && old.out.url){ try { URL.revokeObjectURL(old.out.url); } catch(e){} }
+  }
+  S.data.hrStoryDraft = { file: null, out: null, texts: [], caption: "", err: "" };
   hrStoryComposeRender();
 }
 function hrStoryComposeRender(){
   const d = S.data.hrStoryDraft;
   if(!d) return;
   const capEl = $("hrStoryCap"); if(capEl) d.caption = capEl.value;
+  const prev = (d.file && d.out)
+    ? '<div class="hr-story-prev" id="hrStoryPrev"><img src="' + esc(d.out.url) + '" alt="스토리 미리보기">' +
+        '<div class="btns"><button type="button" onclick="hrStoryEdit()">✎ 편집</button>' +
+        '<button type="button" onclick="hrStoryClearFile()">다시 선택</button></div></div>'
+    : "";
   openModal(
     '<h3>스토리 올리기</h3>' +
-    '<p>사진 한 장과 짧은 글을 올리면 <b>24시간 뒤 자동으로 사라집니다</b>.</p>' +
+    '<p>사진 한 장과 짧은 글을 올리면 <b>24시간 뒤 자동으로 사라집니다</b>. 사진은 인스타처럼 <b>9:16</b>으로 다듬고, <b>Aa</b>로 글자·이모지도 올릴 수 있어요.</p>' +
     '<label class="hr-drop" for="hrStoryFile">📷 사진 선택 <span class="hint2">(카메라 · 앨범)</span></label>' +
     '<input type="file" id="hrStoryFile" accept="image/*" style="display:none" onchange="hrStoryPick(this)">' +
-    (d.file ? '<div class="hr-thumbs" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="hr-thumb" style="aspect-ratio:1/1"><img src="' + esc(d.file.url) + '" alt="스토리 사진"><button type="button" onclick="hrStoryClearFile()" aria-label="사진 빼기">×</button></div></div>' : "") +
+    prev +
     '<div class="field" style="margin-top:12px"><label class="f">짧은 글 (선택)</label>' +
       '<textarea class="hr-cap-input" id="hrStoryCap" maxlength="200" style="min-height:64px" placeholder="오늘 정기전 한 컷!">' + esc(d.caption || "") + '</textarea></div>' +
     '<p class="err" id="hrStoryErr">' + esc(d.err || "") + '</p>' +
@@ -6340,15 +6454,24 @@ function hrStoryComposeRender(){
 }
 function hrStoryComposeClose(){
   const d = S.data.hrStoryDraft;
-  if(d && d.file){ try { URL.revokeObjectURL(d.file.url); } catch(e){} }
+  if(d){
+    if(d.file && d.file.url){ try { URL.revokeObjectURL(d.file.url); } catch(e){} }
+    if(d.out && d.out.url){ try { URL.revokeObjectURL(d.out.url); } catch(e){} }
+  }
   S.data.hrStoryDraft = null;
   closeModal();
 }
 function hrStoryClearFile(){
   const d = S.data.hrStoryDraft; if(!d) return;
-  if(d.file){ try { URL.revokeObjectURL(d.file.url); } catch(e){} }
-  d.file = null;
+  if(d.file && d.file.url){ try { URL.revokeObjectURL(d.file.url); } catch(e){} }
+  if(d.out && d.out.url){ try { URL.revokeObjectURL(d.out.url); } catch(e){} }
+  d.file = null; d.out = null; d.texts = [];
   hrStoryComposeRender();
+}
+function hrStoryEdit(){
+  const d = S.data.hrStoryDraft;
+  if(!d || !d.file) return;
+  pxOpen("story", 0);
 }
 async function hrStoryPick(input){
   const list = Array.prototype.slice.call((input && input.files) || []);
@@ -6358,11 +6481,20 @@ async function hrStoryPick(input){
   const err = $("hrStoryErr"); if(err) err.textContent = "";
   try {
     const prep = await hrPrepImage(list[0]);
-    if(d.file){ try { URL.revokeObjectURL(d.file.url); } catch(e){} }
-    d.file = { url: URL.createObjectURL(prep.blob), blob: prep.blob, type: prep.type, ext: prep.ext };
+    const dims = await pxSize(prep.blob);
+    if(d.file && d.file.url){ try { URL.revokeObjectURL(d.file.url); } catch(e){} }
+    if(d.out && d.out.url){ try { URL.revokeObjectURL(d.out.url); } catch(e){} }
+    d.file = { orig: prep.blob, natW: dims.w, natH: dims.h, crop: { z: 1, dx: 0, dy: 0, rot: 0 },
+               url: URL.createObjectURL(prep.blob), blob: prep.blob, type: prep.type, ext: prep.ext };
+    d.texts = [];
+    d.out = null;
     d.err = "";
-  } catch(e){ d.err = e.message || "사진을 읽지 못했습니다."; }
+    await pxApplyStoryFile(d);   // 편집을 취소해도 바로 올릴 수 있게 기본 9:16 미리보기를 만들어 둔다
+  } catch(e){
+    d.err = e.message || "사진을 읽지 못했습니다.";
+  }
   hrStoryComposeRender();
+  if(d.file) pxOpen("story", 0);   // 인스타처럼 사진을 고르면 바로 9:16 편집기로
 }
 async function hrStoryUpload(){
   const d = S.data.hrStoryDraft; if(!d) return;
@@ -6370,11 +6502,11 @@ async function hrStoryUpload(){
   const btn = $("hrStoryBtn"), err = $("hrStoryErr");
   const caption = String(d.caption || "").trim().slice(0, 200);
   if(err) err.textContent = "";
-  if(!d.file){ if(err) err.textContent = "사진을 한 장 골라 주세요."; return; }
+  if(!d.file || !d.out){ if(err) err.textContent = "사진을 한 장 골라 주세요."; return; }
   if(!hrMe()){ if(err) err.textContent = "로그인이 필요합니다."; return; }
   if(btn){ btn.disabled = true; btn.textContent = "올리는 중…"; }
   try {
-    const url = await hrUpload(d.file, "story-");
+    const url = await hrUpload({ blob: d.out.blob, type: d.out.type, ext: d.out.ext }, "story-");
     if(btn) btn.textContent = "저장 중…";
     const rows = await sbFetch("/rest/v1/highroll_stories", {
       method: "POST",
@@ -6388,6 +6520,7 @@ async function hrStoryUpload(){
       image_url: row.image_url, caption: row.caption || "", created_at: row.created_at, expires_at: row.expires_at, seen: true
     }]);
     try { URL.revokeObjectURL(d.file.url); } catch(e){}
+    try { URL.revokeObjectURL(d.out.url); } catch(e){}
     S.data.hrStoryDraft = null;
     closeModal();
     hrCacheSave();
@@ -6738,11 +6871,11 @@ function hrRender(){
   const posts = hrVisiblePosts();
   setApp(
     '<div class="hr">' +
-      '<div class="hr-top">' +
-        '<div><span class="eyebrow pink">Higher · Club Feed</span><h2>HighRoll</h2><p class="sub">클럽 사진과 이야기를 함께 나눠요.</p></div>' +
+      '<div class="hr-homebar">' +
+        '<div class="hr-homebrand"><b>HighRoll</b><span>클럽 피드</span></div>' +
+        '<button class="hr-homebtn" type="button" onclick="hrToggleCompose()"><i>' + (S.data.hrCompose ? icoX() : icoPlus()) + '</i>' + (S.data.hrCompose ? "닫기" : "새 글") + '</button>' +
       '</div>' +
       hrStoriesBarHTML() +
-      '<div class="hr-actions"><button class="hr-newbtn" type="button" onclick="hrToggleCompose()"><i>' + (S.data.hrCompose ? icoX() : icoPlus()) + '</i>' + (S.data.hrCompose ? "작성 닫기" : "새 글 올리기") + '</button></div>' +
       (S.data.hrCompose ? hrComposerHTML() : "") +
       (posts.length ? posts.map(hrPostHTML).join("") :
         '<div class="hr-empty pad empty"><div>📷</div>아직 올라온 글이 없습니다.<br>첫 글을 올려 보세요.</div>') +
@@ -6750,24 +6883,18 @@ function hrRender(){
   );
   setTimeout(hrJumpGo, 60);   // 알림에서 특정 글로 들어온 경우 스크롤·강조
 }
-
-function hrComposerHTML(){
-  const files = S.data.hrFiles || [];
-  return '<div class="hr-compose">' +
-    '<label class="f">사진 (선택 · 최대 ' + HR_MAX_FILES + '장)</label>' +
-    '<label class="hr-drop" for="hrFile">📷 사진 추가 <span class="hint2">(' + files.length + '/' + HR_MAX_FILES + ' · 카메라 · 앨범)</span></label>' +
-    '<input type="file" id="hrFile" accept="image/*" multiple style="display:none" onchange="hrPickFiles(this)">' +
-    (files.length ? '<div class="hr-thumbs">' + files.map((f, i) =>
-      '<div class="hr-thumb"><img src="' + esc(f.url) + '" alt="선택한 사진"><button type="button" onclick="hrRemoveFile(' + i + ')" aria-label="사진 빼기">×</button></div>'
-    ).join("") + '</div>' : "") +
-    '<div class="field" style="margin-top:11px"><div class="row spread" style="margin-bottom:8px"><label class="f" style="margin:0">글</label><button type="button" class="hr-tagbtn" onclick="hrMentionToggle(\'post\')">@ 태그</button></div>' +
-      '<textarea class="hr-cap-input" id="hrCap" maxlength="2000" placeholder="오늘 정기전 어땠어요? (사진 없이 글만 올려도 됩니다)" oninput="hrInput(event,\'post\')">' + esc(S.data.hrCap || "") + '</textarea>' +
-      '<div class="hr-ment-host" id="hrMentPost">' + ((S.data.hrMention && S.data.hrMention.field === "post") ? hrMentionPanelHTML("post", S.data.hrMention.query || "") : "") + '</div></div>' +
-    '<p class="err" id="hrErr"></p>' +
-    '<button class="primary" type="button" id="hrPostBtn" onclick="hrSubmitPost()">올리기</button>' +
-  '</div>';
+/* 캡션이 길면 인스타처럼 앞부분만 보여 주고 '더 보기'로 펼친다 */
+function hrCapCut(s){
+  const t = String(s || "");
+  const lines = t.split("\n");
+  if(t.length <= 88 && lines.length <= 2) return null;
+  let cut = t.slice(0, 88);
+  if(lines.length > 2){
+    const two = lines.slice(0, 2).join("\n");
+    if(two.length < cut.length) cut = two;
+  }
+  return cut.replace(/\s+$/, "") + "…";
 }
-
 function hrPostHTML(p){
   const my = hrMe();
   const mine = !!my && p.user_id === my;
@@ -6776,42 +6903,171 @@ function hrPostHTML(p){
   const liked = !!my && likes.some(l => l && l.user_id === my);
   const cmts = p.highroll_comments || [];
   const imgs = hrImages(p);
-  const drafts = S.data.hrDrafts || {};
-  const name = hrName(p.author_username);
-  const initial = String(name || "?").trim().charAt(0) || "?";
+  const ratio = hrPostRatio(p);
+  const name = hrName(p.author_username) || p.author_username || "회원";
+  const when = hrWhen(p.created_at, p.updated_at);
+  const menuOpen = (S.data.hrMenu === p.id);
+  const cap = String(p.caption || "");
+  const cut = hrCapCut(cap);
+  const expanded = !!(S.data.hrMore && S.data.hrMore[p.id]);
+  const capBody = (cut && !expanded) ? cut : cap;
   return '<article class="hr-post" id="hrp-' + p.id + '">' +
     '<div class="hr-head">' +
       avaBlock(name, hrAva(p.author_username), "pava hr") +
-      '<div class="hr-who"><b>' + esc(name) + '</b><span>' + esc(hrWhen(p.created_at, p.updated_at)) + '</span></div>' +
+      '<div class="hr-who"><b>' + esc(name) + '</b><span>' + esc(when) + '</span></div>' +
       ((mine || admin)
         ? '<div class="hr-menu">' +
-            (mine ? '<button type="button" onclick="hrEditPost(\'' + p.id + '\')">수정</button>' : "") +
-            '<button type="button" class="del" onclick="hrDelPost(\'' + p.id + '\')">삭제</button>' +
+            '<button type="button" class="hr-more" onclick="hrMenuToggle(\'' + p.id + '\')" aria-label="더 보기">⋯</button>' +
+            (menuOpen
+              ? '<div class="hr-menu-pop">' +
+                  (mine ? '<button type="button" onclick="hrEditPost(\'' + p.id + '\')">수정</button>' : "") +
+                  '<button type="button" class="del" onclick="hrDelPost(\'' + p.id + '\')">삭제</button>' +
+                '</div>'
+              : "") +
           '</div>'
         : "") +
     '</div>' +
     (imgs.length
-      ? '<div class="hr-imgs">' +
+      ? '<div class="hr-imgs" style="aspect-ratio:' + ratio.replace(":", "/") + '">' +
           '<div class="hr-track" id="hrt-' + p.id + '" onscroll="hrDots(\'' + p.id + '\')">' +
-            imgs.map((u, i) => '<img src="' + esc(u) + '" alt="게시글 사진" loading="lazy" draggable="false" onclick="hrOpenViewer(\'' + p.id + '\',' + i + ')">').join("") +
+            imgs.map((u, i) => '<img src="' + esc(u) + '" alt="게시글 사진" loading="lazy" draggable="false" data-i="' + i + '" onclick="hrImgTap(event,\'' + p.id + '\')">').join("") +
           '</div>' +
-          (imgs.length > 1
-            ? '<div class="hr-count" id="hrn-' + p.id + '">1 / ' + imgs.length + '</div>' +
-              '<div class="hr-dots" id="hrd-' + p.id + '">' + imgs.map((u, i) => '<i class="' + (i === 0 ? "on" : "") + '"></i>').join("") + '</div>'
-            : "") +
+          (imgs.length > 1 ? '<div class="hr-count" id="hrn-' + p.id + '">1/' + imgs.length + '</div>' : "") +
         '</div>'
       : "") +
+    '<div class="hr-bar">' +
+      '<button type="button" class="hr-like' + (liked ? " on" : "") + '" onclick="hrLike(\'' + p.id + '\')" aria-label="좋아요" aria-pressed="' + (liked ? "true" : "false") + '">' +
+        '<span class="hb">' + HR_IC.heart(liked) + '</span><span class="hc">' + likes.length + '</span></button>' +
+      '<button type="button" class="hr-cm-toggle" onclick="hrOpenComments(\'' + p.id + '\')" aria-label="댓글 ' + cmts.length + '개 보기">' +
+        '<span class="cic">' + HR_IC.comment + '</span></button>' +
+      (imgs.length > 1
+        ? '<div class="hr-dots" id="hrd-' + p.id + '">' + imgs.map((u, i) => '<i class="' + (i === 0 ? "on" : "") + '"></i>').join("") + '</div>'
+        : "") +
+    '</div>' +
     '<div class="hr-body">' +
-      (p.caption ? '<div class="hr-cap">' + hrRich(p.caption) + '</div>' : "") +
-      '<div class="hr-bar">' +
-        '<button type="button" class="hr-like' + (liked ? " on" : "") + '" onclick="hrLike(\'' + p.id + '\')" aria-label="좋아요" aria-pressed="' + (liked ? "true" : "false") + '">' +
-          '<span class="hb">' + HR_IC.heart(liked) + '</span><span class="hc">' + likes.length + '</span></button>' +
-        '<button type="button" class="hr-cm-toggle" onclick="hrOpenComments(\'' + p.id + '\')" aria-label="댓글 ' + cmts.length + '개 보기"><span class="cic">' + HR_IC.comment + '</span>댓글 <span id="hrcn-' + p.id + '">' + cmts.length + '</span></button>' +
-      '</div>' +
-      '<div class="hr-cm-pv" id="hrpv-' + p.id + '">' + hrCmPreviewInner(p) + '</div>' +
+      '<div class="hr-likes" id="hrlk-' + p.id + '">' + (likes.length ? '좋아요 ' + likes.length + '개' : '가장 먼저 좋아요를 눌러보세요') + '</div>' +
+      (cap
+        ? '<div class="hr-cap" id="hrcap-' + p.id + '"><span class="hr-captx"><b>' + esc(name) + '</b> ' + hrRich(capBody) + '</span>' +
+            (cut ? ' <button type="button" class="hr-morebtn" onclick="hrMoreToggle(\'' + p.id + '\')">' + (expanded ? "접기" : "더 보기") + '</button>' : "") +
+          '</div>'
+        : "") +
+      '<button type="button" class="hr-cm-all" onclick="hrOpenComments(\'' + p.id + '\')"><span id="hrca-' + p.id + '">' +
+        (cmts.length ? '댓글 ' + cmts.length + '개 모두 보기' : '댓글 달기…') + '</span></button>' +
+      '<div class="hr-when2">' + esc(when) + '</div>' +
     '</div>' +
   '</article>';
 }
+function hrMoreToggle(pid){
+  if(!S.data.hrMore) S.data.hrMore = {};
+  S.data.hrMore[pid] = !S.data.hrMore[pid];
+  const p = hrVisiblePosts().find(x => x.id === pid);
+  const art = $("hrp-" + pid);
+  if(p && art) art.outerHTML = hrPostHTML(p);
+}
+function hrMenuToggle(pid){
+  const prev = S.data.hrMenu || "";
+  S.data.hrMenu = (prev === pid) ? "" : pid;
+  const ids = [prev, pid];
+  ids.forEach(id => {
+    if(!id) return;
+    const p = hrVisiblePosts().find(x => x.id === id);
+    const art = $("hrp-" + id);
+    if(p && art) art.outerHTML = hrPostHTML(p);
+  });
+}
+/* 피드 사진 탭 — 한 번 누르면 크게 보기, 두 번 터치하면 인스타처럼 좋아요 + 큰 하트 */
+function hrImgTap(ev, pid){
+  if(ev && ev.preventDefault) ev.preventDefault();
+  const el = ev.currentTarget;
+  const now = Date.now();
+  if(!S.data.hrTap) S.data.hrTap = {};
+  const last = S.data.hrTap[pid];
+  if(last && (now - last.t) < 340){
+    clearTimeout(last.timer);
+    S.data.hrTap[pid] = null;
+    hrHeartBurst(el, ev);
+    hrLikeOnce(pid);
+    return;
+  }
+  const timer = setTimeout(function(){
+    S.data.hrTap[pid] = null;
+    hrOpenViewer(pid, Number(el.dataset.i) || 0);
+  }, 300);
+  S.data.hrTap[pid] = { t: now, timer: timer };
+}
+function hrHeartBurst(el, ev){
+  const box = el && el.closest ? el.closest(".hr-imgs") : null;
+  if(!box) return;
+  const r = box.getBoundingClientRect();
+  const h = document.createElement("span");
+  h.className = "hr-heart";
+  h.textContent = "❤️";
+  h.style.left = ((ev && ev.clientX ? ev.clientX - r.left : r.width / 2)) + "px";
+  h.style.top = ((ev && ev.clientY ? ev.clientY - r.top : r.height / 2)) + "px";
+  box.appendChild(h);
+  setTimeout(function(){ if(h.parentNode) h.parentNode.removeChild(h); }, 900);
+}
+function hrLikeOnce(pid){
+  const p = hrVisiblePosts().find(x => x.id === pid);
+  const my = hrMe();
+  if(!p || !my) return;
+  if((p.highroll_likes || []).some(l => l && l.user_id === my)) return;
+  hrLike(pid);
+}
+function hrComposerHTML(){
+  const files = S.data.hrFiles || [];
+  const ratio = S.data.hrRatio || "1:1";
+  return '<div class="hr-compose">' +
+    '<div class="row spread" style="align-items:center;margin-bottom:7px"><label class="f" style="margin:0">사진 (선택 · 최대 ' + HR_MAX_FILES + '장)</label>' +
+      (files.length ? '<span class="hr-rationote" id="hrRatioNote">' + files.length + '장 · ' + ratio + '</span>' : '') + '</div>' +
+    '<div class="hr-ratio" role="tablist" aria-label="사진 비율">' + PXR_KEYS.map(k =>
+      '<button type="button" role="tab" aria-selected="' + (k === ratio ? "true" : "false") + '" class="' + (k === ratio ? "on" : "") + '" onclick="hrSetRatio(\'' + k + '\')">' + k + '</button>').join("") + '</div>' +
+    '<label class="hr-drop" for="hrFile">📷 사진 추가 <span class="hint2">(' + files.length + '/' + HR_MAX_FILES + ' · 카메라 · 앨범)</span></label>' +
+    '<input type="file" id="hrFile" accept="image/*" multiple style="display:none" onchange="hrPickFiles(this)">' +
+    (files.length ? '<div class="hr-thumbs">' + files.map((f, i) =>
+      '<div class="hr-thumb"><img src="' + esc(f.url) + '" alt="선택한 사진" onclick="hrEditPhoto(' + i + ')">' +
+        '<span class="hr-thumb-r">' + esc(f.ratio || ratio) + '</span>' +
+        '<button type="button" class="hr-thumb-x" onclick="hrRemoveFile(' + i + ')" aria-label="사진 빼기">×</button>' +
+        '<button type="button" class="hr-thumb-edit" onclick="hrEditPhoto(' + i + ')">✎ 편집</button></div>'
+    ).join("") + '</div>' : "") +
+    '<div class="field" style="margin-top:11px"><div class="row spread" style="margin-bottom:8px"><label class="f" style="margin:0">글</label><button type="button" class="hr-tagbtn" onclick="hrMentionToggle(\'post\')">@ 태그</button></div>' +
+      '<textarea class="hr-cap-input" id="hrCap" maxlength="2000" placeholder="오늘 정기전 어땠어요? (사진 없이 글만 올려도 됩니다)" oninput="hrInput(event,\'post\')">' + esc(S.data.hrCap || "") + '</textarea>' +
+      '<div class="hr-ment-host" id="hrMentPost">' + ((S.data.hrMention && S.data.hrMention.field === "post") ? hrMentionPanelHTML("post", S.data.hrMention.query || "") : "") + '</div></div>' +
+    '<p class="err" id="hrErr"></p>' +
+    '<button class="primary" type="button" id="hrPostBtn" onclick="hrSubmitPost()">올리기</button>' +
+  '</div>';
+}
+function hrEditPhoto(i){
+  if(!(S.data.hrFiles || [])[i]) return;
+  pxOpen("post", i);
+}
+async function hrSetRatio(k){
+  if(!PXR[k]) return;
+  const files = S.data.hrFiles || [];
+  const cap = $("hrCap"); if(cap) S.data.hrCap = cap.value;
+  S.data.hrRatio = k;
+  Array.prototype.forEach.call(document.querySelectorAll(".hr-compose .hr-ratio button"), b => {
+    const on = b.textContent.trim() === k;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  const note = $("hrRatioNote"); if(note) note.textContent = files.length + "장 · " + k;
+  for(let i = 0; i < files.length; i++){
+    try { await pxApplyFile(files[i], k); } catch(e){}
+  }
+  hrRenderCompose();
+}
+function hrPostRatio(p){
+  const imgs = hrImages(p);
+  for(let i = 0; i < imgs.length; i++){
+    const u = String(imgs[i] || "");
+    if(u.indexOf("/r169-") > 0) return "16:9";
+    if(u.indexOf("/r45-") > 0) return "4:5";
+    if(u.indexOf("/r11-") > 0) return "1:1";
+  }
+  return "1:1";
+}
+
 function hrCommentHTML(c, pid){
   const my = hrMe();
   const can = (!!my && c.user_id === my) || hrIsAdmin();
@@ -6921,6 +7177,8 @@ function hrPaintCommentUI(pid){
   const cmts = hrCmList(p);
   const cnt = $("hrcn-" + pid);
   if(cnt) cnt.textContent = String(cmts.length);
+  const ca = $("hrca-" + pid);
+  if(ca) ca.textContent = cmts.length ? "댓글 " + cmts.length + "개 모두 보기" : "댓글 달기…";
   const pv = $("hrpv-" + pid);
   if(pv) pv.innerHTML = hrCmPreviewInner(p);
   const art = $("hrp-" + pid);
@@ -6937,7 +7195,7 @@ function hrDots(pid){
   const i = Math.max(0, Math.min(box.children.length - 1, Math.round(t.scrollLeft / w)));
   Array.prototype.forEach.call(box.children, (d, k) => d.classList.toggle("on", k === i));
   const n = $("hrn-" + pid);
-  if(n) n.textContent = (i + 1) + " / " + box.children.length;
+  if(n) n.textContent = (i + 1) + "/" + box.children.length;
 }
 
 /* ── 사진 크게 보기(전체 화면 · 좌우 스와이프) ──
@@ -7113,18 +7371,25 @@ async function hrPickFiles(input){
   const err = $("hrErr"); if(err) err.textContent = "";
   const cap = $("hrCap"); if(cap) S.data.hrCap = cap.value;
   const files = S.data.hrFiles || (S.data.hrFiles = []);
+  const ratio = S.data.hrRatio || "1:1";
+  const start = files.length;
   input.value = "";   // 같은 사진을 다시 고를 수 있게 비운다
   for(let i = 0; i < list.length; i++){
     if(files.length >= HR_MAX_FILES){ toast("사진은 최대 " + HR_MAX_FILES + "장까지", "", "bad"); break; }
     try {
       const prep = await hrPrepImage(list[i]);
-      files.push({ url: URL.createObjectURL(prep.blob), blob: prep.blob, type: prep.type, ext: prep.ext });
+      const dims = await pxSize(prep.blob);
+      const f = { orig: prep.blob, natW: dims.w, natH: dims.h, crop: { z: 1, dx: 0, dy: 0, rot: 0 },
+                  blob: prep.blob, url: URL.createObjectURL(prep.blob), type: prep.type, ext: prep.ext, ratio: ratio };
+      try { await pxApplyFile(f, ratio); } catch(e){}
+      files.push(f);
     } catch(e){
       const er = $("hrErr"); if(er) er.textContent = e.message || "사진을 읽지 못했습니다.";
     }
   }
   S.data.hrFiles = files;
   hrRenderCompose();
+  if(files.length > start) pxOpen("post", start);   // 인스타처럼 사진을 고르면 바로 크롭·편집 화면으로
 }
 async function hrUpload(f, prefix){
   const uid = hrMe();
@@ -7157,9 +7422,11 @@ async function hrSubmitPost(){
   if(btn){ btn.disabled = true; btn.textContent = "올리는 중…"; }
   const urls = [];
   try {
+    const ratioKey = S.data.hrRatio || "1:1";
+    const rcode = (PXR[ratioKey] || PXR["1:1"]).code;
     for(let i = 0; i < files.length; i++){
       if(btn) btn.textContent = "사진 " + (i + 1) + "/" + files.length + " 올리는 중…";
-      urls.push(await hrUpload(files[i]));
+      urls.push(await hrUpload(files[i], "r" + rcode + "-"));
     }
     if(btn) btn.textContent = "저장 중…";
     const rows = await sbFetch("/rest/v1/highroll_posts", {
@@ -7218,8 +7485,11 @@ function hrPaintLike(p){
   const btn = art.querySelector(".hr-like"); if(!btn) return;
   const liked = (p.highroll_likes || []).some(l => l && l.user_id === hrMe());
   btn.classList.toggle("on", liked);
-  const hb = btn.querySelector(".hb"); if(hb) hb.textContent = liked ? "♥" : "♡";
+  btn.setAttribute("aria-pressed", liked ? "true" : "false");
+  const hb = btn.querySelector(".hb"); if(hb) hb.innerHTML = HR_IC.heart(liked);
   const hc = btn.querySelector(".hc"); if(hc) hc.textContent = String((p.highroll_likes || []).length);
+  const lk = $("hrlk-" + p.id);
+  if(lk) lk.textContent = (p.highroll_likes || []).length ? "좋아요 " + (p.highroll_likes || []).length + "개" : "가장 먼저 좋아요를 눌러보세요";
 }
 function hrDraft(pid, v){
   if(!S.data.hrDrafts) S.data.hrDrafts = {};
@@ -7279,17 +7549,20 @@ function hrEditPost(pid){
   const p = hrVisiblePosts().find(x => x.id === pid);
   if(!p) return;
   const imgs = hrImages(p);
-  S.data.hrEdit = { pid: pid, orig: imgs.slice(), keep: imgs.slice(), files: [], caption: p.caption || "" };
+  S.data.hrEdit = { pid: pid, orig: imgs.slice(), keep: imgs.slice(), files: [], caption: p.caption || "", ratio: hrPostRatio(p) };
+  S.data.hrMenu = "";
   hrEditRender();
 }
 function hrEditThumbsHTML(){
   const st = S.data.hrEdit || { keep: [], files: [] };
   const out = [];
   (st.keep || []).forEach((u, i) => {
-    out.push('<div class="hr-thumb"><img src="' + esc(u) + '" alt="올린 사진"><button type="button" onclick="hrEditRemoveKeep(' + i + ')" aria-label="이 사진 빼기">×</button></div>');
+    out.push('<div class="hr-thumb"><img src="' + esc(u) + '" alt="올린 사진"><button type="button" class="hr-thumb-x" onclick="hrEditRemoveKeep(' + i + ')" aria-label="이 사진 빼기">×</button></div>');
   });
   (st.files || []).forEach((f, i) => {
-    out.push('<div class="hr-thumb hr-thumb-new"><img src="' + esc(f.url) + '" alt="새로 고른 사진"><button type="button" onclick="hrEditRemoveFile(' + i + ')" aria-label="새 사진 빼기">×</button></div>');
+    out.push('<div class="hr-thumb hr-thumb-new"><img src="' + esc(f.url) + '" alt="새로 고른 사진"><span class="hr-thumb-r">' + esc(f.ratio || st.ratio || "1:1") + '</span>' +
+      '<button type="button" class="hr-thumb-x" onclick="hrEditRemoveFile(' + i + ')" aria-label="새 사진 빼기">×</button>' +
+      '<button type="button" class="hr-thumb-edit" onclick="pxOpen(\'edit\',' + i + ')">✎ 편집</button></div>');
   });
   return out.length ? '<div class="hr-thumbs">' + out.join("") + '</div>' : "";
 }
@@ -7302,10 +7575,11 @@ function hrEditRender(){
   openModal(
     '<h3>글 수정</h3>' +
     '<p>사진을 빼거나 더할 수 있고, 글도 고칠 수 있습니다.</p>' +
-    '<div><label class="f">사진 (선택 · 최대 ' + HR_MAX_FILES + '장)</label>' +
+    '<div><label class="f">사진 (선택 · 최대 ' + HR_MAX_FILES + '장)' + ((st.keep || []).length ? ' <span style="color:#8a93a3;font-weight:700">· 올린 사진 ' + st.keep.length + '장은 ' + esc(st.ratio || "1:1") + '</span>' : '') + '</label>' +
       '<label class="hr-drop" for="hrEditFile">📷 사진 추가 <span class="hint2">(' + n + '/' + HR_MAX_FILES + ' · 카메라 · 앨범)</span></label>' +
       '<input type="file" id="hrEditFile" accept="image/*" multiple style="display:none" onchange="hrEditPickFiles(this)">' +
       hrEditThumbsHTML() +
+      '<p class="hint" style="margin:7px 0 0;font-size:11.5px">새로 고른 사진은 <b>올린 글과 같은 비율(' + esc(st.ratio || "1:1") + ')</b>로 다듬어집니다. 썸네일의 <b>편집</b>으로 구도를 바꿀 수 있어요.</p>' +
     '</div>' +
     '<div class="field" style="margin-top:12px"><label class="f">글</label>' +
       '<textarea class="hr-cap-input" id="hrEditCap" maxlength="2000" style="min-height:96px">' + esc(st.caption || "") + '</textarea></div>' +
@@ -7329,17 +7603,24 @@ async function hrEditPickFiles(input){
   if(!list.length) return;
   input.value = "";   // 같은 사진을 다시 고를 수 있게 비운다
   const err = $("hrEditErr"); if(err) err.textContent = "";
+  const ratio = st.ratio || "1:1";
+  const start = (st.files || []).length;
   for(let i = 0; i < list.length; i++){
     if((st.keep || []).length + (st.files || []).length >= HR_MAX_FILES){ toast("사진은 최대 " + HR_MAX_FILES + "장까지", "", "bad"); break; }
     try {
       const prep = await hrPrepImage(list[i]);
+      const dims = await pxSize(prep.blob);
       if(!st.files) st.files = [];
-      st.files.push({ url: URL.createObjectURL(prep.blob), blob: prep.blob, type: prep.type, ext: prep.ext });
+      const f = { orig: prep.blob, natW: dims.w, natH: dims.h, crop: { z: 1, dx: 0, dy: 0, rot: 0 },
+                  blob: prep.blob, url: URL.createObjectURL(prep.blob), type: prep.type, ext: prep.ext, ratio: ratio };
+      try { await pxApplyFile(f, ratio); } catch(e){}
+      st.files.push(f);
     } catch(e){
       const er = $("hrEditErr"); if(er) er.textContent = e.message || "사진을 읽지 못했습니다.";
     }
   }
   hrEditRender();
+  if((st.files || []).length > start) pxOpen("edit", start);
 }
 function hrEditRemoveKeep(i){
   const st = S.data.hrEdit;
@@ -7388,9 +7669,10 @@ async function hrSaveEdit(pid){
   const files = (st.files || []).slice();
   const urls = (st.keep || []).slice();
   try {
+    const rcode = (PXR[st.ratio] || PXR["1:1"]).code;
     for(let i = 0; i < files.length; i++){
       if(btn) btn.textContent = "사진 " + (i + 1) + "/" + files.length + " 올리는 중…";
-      urls.push(await hrUpload(files[i]));
+      urls.push(await hrUpload(files[i], "r" + rcode + "-"));
     }
     if(btn) btn.textContent = "저장 중…";
     const rows = await sbFetch("/rest/v1/highroll_posts?id=eq." + encodeURIComponent(st.pid), {
@@ -11557,6 +11839,735 @@ async function adminBdayBulkDo(){
 }
 
 /* ────────── 부팅 ────────── */
+/* ══════════════════════════════════════════════════════════════════════
+   v42.6 · 인스타그램식 사진 편집기 (게시글 비율 크롭 · 스토리 9:16 · 텍스트/이모지)
+   - 미리보기(canvas)와 업로드(canvas)가 같은 pxDraw() 를 쓰므로 구도가 100% 같다.
+   - 게시글: 1:1 / 4:5 / 16:9 · 손가락 드래그·핀치·휠·슬라이더 줌(1~3x) · 90° 회전
+   - 스토리: 9:16 · 축소하면 사진이 들어가고 남는 곳은 같은 사진의 블러·어둡게 배경
+   - 스토리 텍스트: 여러 개 · 색 · 배경(없음/검정/흰색/컬러) · 정렬 · 크기 · 드래그 · 복제
+   ══════════════════════════════════════════════════════════════════════ */
+const PXR = {
+  "1:1":  { ar: 1,      ow: 1080, oh: 1080, code: "11"  },
+  "4:5":  { ar: 4 / 5,  ow: 1080, oh: 1350, code: "45"  },
+  "16:9": { ar: 16 / 9, ow: 1152, oh: 648,  code: "169" }
+};
+const PXR_KEYS = ["1:1", "4:5", "16:9"];
+const PX_STORY = { ar: 9 / 16, ow: 1080, oh: 1920 };
+const PX_MAX_ZOOM = 3;
+const PX_COLORS = ["#ffffff", "#000000", "#ff375f", "#ffd60a", "#0a84ff", "#30d158", "#ff9f0a", "#bf5af2"];
+const PX_EMOJI = ["😀", "😍", "🔥", "❤️", "🎳", "🍻", "👏", "✨", "💯", "😎", "🫶", "🎉"];
+/* QA 임시 제거 완료 */
+
+function pxFontFamily(){ try { return getComputedStyle(document.body).fontFamily || "sans-serif"; } catch(e){ return "sans-serif"; } }
+function pxClamp(v, a, b){ v = Number(v); if(isNaN(v)) v = a; return Math.max(a, Math.min(b, v)); }
+function pxIsLight(c){
+  const s = String(c || "").replace("#", "");
+  if(s.length !== 6) return false;
+  const r = parseInt(s.slice(0, 2), 16), g = parseInt(s.slice(2, 4), 16), b = parseInt(s.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 165;
+}
+/* 사진의 실제(회전 반영) 크기 · cover/contain 배율 */
+function pxGeom(img, fw, fh, cr){
+  const rot = (((cr && cr.rot) || 0) % 360 + 360) % 360;
+  const swap = (rot === 90 || rot === 270);
+  const iw = (img && (img.naturalWidth || img.width)) || 1;
+  const ih = (img && (img.naturalHeight || img.height)) || 1;
+  const rw = swap ? ih : iw, rh = swap ? iw : ih;
+  return { iw: iw, ih: ih, rw: rw, rh: rh, rot: rot,
+           cover: Math.max(fw / rw, fh / rh), contain: Math.min(fw / rw, fh / rh) };
+}
+/* 프레임(fw×fh) 안에 사진을 그린다. cr = {z, dx, dy, rot} (dx·dy 는 프레임 폭·높이 대비 비율) */
+function pxDraw(ctx, img, fw, fh, cr){
+  cr = cr || { z: 1, dx: 0, dy: 0, rot: 0 };
+  const g = pxGeom(img, fw, fh, cr);
+  const s = g.cover * (cr.z || 1);
+  const mx = Math.abs(g.rw * s - fw) / 2;
+  const my = Math.abs(g.rh * s - fh) / 2;
+  const dx = pxClamp((cr.dx || 0) * fw, -mx, mx);
+  const dy = pxClamp((cr.dy || 0) * fh, -my, my);
+  if(fw > 0 && fh > 0){ cr.dx = dx / fw; cr.dy = dy / fh; }
+  ctx.save();
+  ctx.translate(fw / 2 + dx, fh / 2 + dy);
+  ctx.rotate(g.rot * Math.PI / 180);
+  ctx.drawImage(img, -g.iw * s / 2, -g.ih * s / 2, g.iw * s, g.ih * s);
+  ctx.restore();
+}
+/* 축소했을 때 남는 여백을 같은 사진의 블러·어둡게 배경으로 채운다(캔버스 filter 미지원 기기 대응: 작은 캔버스 왕복) */
+function pxStoryBg(ctx, img, fw, fh, cr){
+  const sw = 44, sh = Math.max(1, Math.round(sw * fh / fw));
+  const t = document.createElement("canvas");
+  t.width = sw; t.height = sh;
+  const tc = t.getContext("2d");
+  tc.fillStyle = "#000000"; tc.fillRect(0, 0, sw, sh);
+  pxDraw(tc, img, sw, sh, { z: 1.5, dx: 0, dy: 0, rot: (cr && cr.rot) || 0 });
+  tc.fillStyle = "rgba(0,0,0,.42)"; tc.fillRect(0, 0, sw, sh);
+  try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; } catch(e){}
+  ctx.drawImage(t, 0, 0, t.width, t.height, 0, 0, fw, fh);
+}
+function pxRoundRect(ctx, x, y, w, h, r){
+  r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+function pxTextColors(t){
+  const bg = (t && t.bg) || "none";
+  const col = (t && t.color) || "#ffffff";
+  if(bg === "none") return { fill: "", color: col };
+  if(bg === "dark") return { fill: "rgba(0,0,0,.46)", color: col };
+  if(bg === "white") return { fill: "#ffffff", color: pxIsLight(col) ? "#111111" : col };
+  return { fill: col, color: pxIsLight(col) ? "#111111" : "#ffffff" };
+}
+function pxDrawText(ctx, t, W, H){
+  const txt = String((t && t.text) || "");
+  if(!txt.trim()) return;
+  const px = Math.max(10, (t.size || 0.075) * W);
+  const lines = txt.split("\n");
+  ctx.save();
+  ctx.font = "800 " + px + "px " + pxFontFamily();
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  const widths = lines.map(l => ctx.measureText(l).width);
+  const maxW = Math.max.apply(null, widths.concat([px * 0.6]));
+  const lh = px * 1.22;
+  const padX = px * 0.25, padY = px * 0.14;
+  const boxW = maxW + padX * 2, boxH = lh * lines.length + padY * 2;
+  const cx = (t.x || 0.5) * W, cy = (t.y || 0.5) * H;
+  const bg = t.bg || "none";
+  const c = pxTextColors(t);
+  if(bg !== "none"){
+    ctx.fillStyle = c.fill;
+    pxRoundRect(ctx, cx - boxW / 2, cy - boxH / 2, boxW, boxH, Math.min(boxH / 2, px * 0.42));
+    ctx.fill();
+  } else {
+    ctx.shadowColor = "rgba(0,0,0,.38)";
+    ctx.shadowBlur = px * 0.28;
+    ctx.shadowOffsetY = px * 0.07;
+  }
+  ctx.fillStyle = c.color;
+  const align = t.align || "center";
+  let ax = cx;
+  if(align === "left") ax = cx - maxW / 2;
+  else if(align === "right") ax = cx + maxW / 2;
+  ctx.textAlign = align === "left" ? "left" : (align === "right" ? "right" : "center");
+  lines.forEach((l, i) => {
+    const y = cy - (lines.length - 1) * lh / 2 + i * lh;
+    ctx.fillText(l, ax, y);
+  });
+  ctx.restore();
+}
+function pxDecode(blob){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => resolve({ img: img, url: url });
+    img.onerror = () => { try { URL.revokeObjectURL(url); } catch(e){} reject(new Error("이 사진은 열 수 없습니다.")); };
+    img.src = url;
+  });
+}
+function pxSize(blob){
+  return pxDecode(blob).then(dec => {
+    const w = dec.img.naturalWidth || dec.img.width, h = dec.img.naturalHeight || dec.img.height;
+    try { URL.revokeObjectURL(dec.url); } catch(e){}
+    return { w: w, h: h };
+  });
+}
+async function pxExportPost(f, key){
+  const R = PXR[key] || PXR["1:1"];
+  const dec = await pxDecode(f.orig);
+  try {
+    const c = document.createElement("canvas");
+    c.width = R.ow; c.height = R.oh;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, R.ow, R.oh);
+    pxDraw(ctx, dec.img, R.ow, R.oh, f.crop || { z: 1, dx: 0, dy: 0, rot: 0 });
+    const blob = await new Promise(res => { try { c.toBlob(res, "image/jpeg", 0.9); } catch(e){ res(null); } });
+    if(!blob) throw new Error("사진을 처리하지 못했습니다.");
+    return blob;
+  } finally { try { URL.revokeObjectURL(dec.url); } catch(e){} }
+}
+async function pxApplyFile(f, key){
+  if(!f || !f.orig) return;
+  const blob = await pxExportPost(f, key);
+  if(f.url){ try { URL.revokeObjectURL(f.url); } catch(e){} }
+  f.blob = blob; f.type = "image/jpeg"; f.ext = "jpg"; f.ratio = key;
+  f.url = URL.createObjectURL(blob);
+}
+async function pxApplyStoryFile(d){
+  const f = d && d.file;
+  if(!f) return;
+  const dec = await pxDecode(f.orig);
+  const W = PX_STORY.ow, H = PX_STORY.oh;
+  try {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#000000"; ctx.fillRect(0, 0, W, H);
+    pxStoryBg(ctx, dec.img, W, H, f.crop);
+    pxDraw(ctx, dec.img, W, H, f.crop);
+    (d.texts || []).forEach(t => pxDrawText(ctx, t, W, H));
+    const blob = await new Promise(res => { try { c.toBlob(res, "image/jpeg", 0.92); } catch(e){ res(null); } });
+    if(!blob) throw new Error("사진을 처리하지 못했습니다.");
+    if(d.out && d.out.url){ try { URL.revokeObjectURL(d.out.url); } catch(e){} }
+    d.out = { blob: blob, url: URL.createObjectURL(blob), type: "image/jpeg", ext: "jpg" };
+  } finally { try { URL.revokeObjectURL(dec.url); } catch(e){} }
+}
+
+/* ── 편집기 상태 ── */
+function pxStateFor(kind){
+  if(kind === "story"){
+    const d = S.data.hrStoryDraft;
+    if(!d || !d.file) return null;
+    if(!d.texts) d.texts = [];
+    return { files: [d.file], texts: d.texts, ratio: "story" };
+  }
+  if(kind === "edit"){
+    const st = S.data.hrEdit;
+    if(!st) return null;
+    if(!st.files) st.files = [];
+    return { files: st.files, texts: [], ratio: st.ratio || "1:1" };
+  }
+  return { files: S.data.hrFiles || [], texts: [], ratio: S.data.hrRatio || "1:1" };
+}
+function pxOpen(kind, idx){
+  const src = pxStateFor(kind);
+  if(!src || !src.files.length) return;
+  pxCloseSilent();
+  src.files.forEach(f => { if(!f.crop) f.crop = { z: 1, dx: 0, dy: 0, rot: 0 }; });
+  const pe = {
+    kind: kind, files: src.files, texts: src.texts, ratio: src.ratio, idx: 0, tsel: -1,
+    snap: JSON.stringify({ ratio: src.ratio, crops: src.files.map(f => JSON.parse(JSON.stringify(f.crop))), texts: JSON.parse(JSON.stringify(src.texts || [])) })
+  };
+  S.data.pe = pe;
+  pe.idx = pxClamp(Number(idx) || 0, 0, src.files.length - 1);
+  const host = document.createElement("div");
+  host.className = "pe";
+  host.id = "pe";
+  host.innerHTML = pxEditorHTML();
+  document.body.appendChild(host);
+  document.body.classList.add("hr-lock");
+  try { history.pushState({ pe: true }, ""); } catch(e){}
+  window.addEventListener("popstate", pxPopClose);
+  window.addEventListener("resize", pxLayout);
+  pxBind();
+  pxLoad(pe.idx);
+}
+function pxCloseSilent(){
+  const pe = S.data.pe;
+  const host = $("pe");
+  if(host && host.parentNode) host.parentNode.removeChild(host);
+  document.body.classList.remove("hr-lock");
+  window.removeEventListener("popstate", pxPopClose);
+  window.removeEventListener("resize", pxLayout);
+  const vv = window.visualViewport;
+  if(vv && S.data.peVv){ try { vv.removeEventListener("resize", S.data.peVv); vv.removeEventListener("scroll", S.data.peVv); } catch(e){} }
+  S.data.peVv = null;
+  if(pe && pe.imgUrl){ try { URL.revokeObjectURL(pe.imgUrl); } catch(e){} }
+  S.data.pe = null;
+}
+function pxRestoreSnap(){
+  const pe = S.data.pe;
+  if(!pe || !pe.snap) return;
+  try {
+    const snap = JSON.parse(pe.snap);
+    pe.files.forEach((f, i) => { if(snap.crops && snap.crops[i]) f.crop = snap.crops[i]; });
+    if(pe.kind === "story"){
+      const list = pe.texts;
+      list.length = 0;
+      (snap.texts || []).forEach(t => list.push(t));
+    }
+  } catch(e){}
+}
+function pxDoneClose(){
+  pxCloseSilent();
+  if(history.state && history.state.pe){ try { tSkipBackPop++; history.back(); } catch(e){ tSkipBackPop--; } }
+}
+function pxPopClose(ev){
+  if(!S.data.pe) return;
+  pxRestoreSnap();
+  pxCloseSilent();
+  if(S.data.hrStoryDraft) hrStoryComposeRender();
+}
+function pxCancel(){
+  if(!S.data.pe) return;
+  const kind = S.data.pe.kind;
+  pxRestoreSnap();
+  pxDoneClose();
+  if(kind === "story" && S.data.hrStoryDraft) hrStoryComposeRender();
+  else if(kind === "edit") hrEditRender();
+  else hrRenderCompose();
+}
+async function pxApply(){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const btn = $("peDone");
+  if(pe.kind === "story"){
+    const d = S.data.hrStoryDraft;
+    if(!d || !d.file){ pxDoneClose(); return; }
+    if(btn){ btn.disabled = true; btn.textContent = "적용 중…"; }
+    try {
+      d.texts = pe.texts;
+      await pxApplyStoryFile(d);
+      pxDoneClose();
+      hrStoryComposeRender();
+      toast("스토리 사진을 적용했습니다", "올리기를 누르면 게시돼요");
+    } catch(e){
+      toast("사진을 적용하지 못했습니다", e.message, "bad");
+    } finally { if(btn){ btn.disabled = false; btn.textContent = "적용"; } }
+    return;
+  }
+  const key = pe.ratio;
+  if(btn){ btn.disabled = true; btn.textContent = "적용 중…"; }
+  try {
+    for(let i = 0; i < pe.files.length; i++){
+      if(btn) btn.textContent = "사진 " + (i + 1) + "/" + pe.files.length + " 적용 중…";
+      try { await pxApplyFile(pe.files[i], key); } catch(e){}
+    }
+    if(pe.kind === "edit"){
+      if(S.data.hrEdit) S.data.hrEdit.ratio = key;
+      pxDoneClose();
+      hrEditRender();
+    } else {
+      S.data.hrRatio = key;
+      pxDoneClose();
+      hrRenderCompose();
+    }
+    toast("사진을 적용했습니다", pe.files.length + "장 · " + key);
+  } catch(e){
+    toast("사진을 적용하지 못했습니다", e.message, "bad");
+  } finally { if(btn){ btn.disabled = false; btn.textContent = "적용"; } }
+}
+
+/* ── 편집기 화면 ── */
+function pxEditorHTML(){
+  const pe = S.data.pe;
+  const story = pe.kind === "story";
+  const multi = pe.files.length > 1;
+  let h = '<div class="pe-top">' +
+    '<button type="button" class="pe-btn" onclick="pxCancel()">취소</button>' +
+    '<div class="pe-t" id="peT">' + (story ? "스토리 편집" : "사진 편집") + '</div>' +
+    '<button type="button" class="pe-btn done" id="peDone" onclick="pxApply()">적용</button>' +
+  '</div>';
+  if(story){
+    h += '<div class="pe-toolrow">' +
+      '<button type="button" class="pe-tool" onclick="pxTextAdd()" aria-label="텍스트 추가"><b style="font-size:14px;letter-spacing:0">Aa</b></button>' +
+      '<button type="button" class="pe-tool" onclick="pxEmojiToggle()" aria-label="이모지">😊</button>' +
+      '<button type="button" class="pe-tool" onclick="pxRotate()" aria-label="회전">↻</button>' +
+    '</div>';
+  } else {
+    h += '<div class="pe-ratio" role="tablist" aria-label="사진 비율">' + PXR_KEYS.map(k =>
+      '<button type="button" data-r="' + k + '" class="' + (k === pe.ratio ? "on" : "") + '" onclick="pxRatioSet(\'' + k + '\')">' + k + '</button>').join("") + '</div>';
+  }
+  h += '<div class="pe-stage" id="peStage"><div class="pe-frame" id="peFrame">' +
+    '<canvas id="peCanvas"></canvas><div class="pe-texts" id="peTexts"></div></div></div>';
+  if(multi){
+    h += '<div class="pe-thumbs" id="peThumbs">' + pe.files.map((f, i) =>
+      '<button type="button" data-i="' + i + '" onclick="pxLoad(' + i + ')"><img src="' + esc(f.url) + '" alt="사진 ' + (i + 1) + '"></button>').join("") + '</div>';
+  }
+  if(story){
+    h += '<div class="pe-tools">' +
+      '<div class="pe-emojis" id="peEmojiBox" hidden>' + PX_EMOJI.map(e => '<button type="button" onclick="pxEmojiAdd(\'' + e + '\')">' + e + '</button>').join("") + '</div>' +
+      '<div class="pe-tpanel" id="peTPanel" hidden>' + pxTextPanelHTML() + '</div>' +
+      '<div class="pe-zoom"><span>줌</span><input type="range" id="peZoom" min="1" max="3" step="0.01" value="1" oninput="pxZoomSlider(this.value)"><b id="peZoomV">100%</b></div>' +
+    '</div>';
+  } else {
+    h += '<div class="pe-tools"><div class="pe-zoom"><span>줌</span>' +
+      '<input type="range" id="peZoom" min="1" max="3" step="0.01" value="1" oninput="pxZoomSlider(this.value)"><b id="peZoomV">100%</b></div>' +
+      '<div class="pe-row" style="padding-top:6px"><button type="button" class="pe-mini" onclick="pxRotate()">↻ 회전</button>' +
+      '<button type="button" class="pe-mini" onclick="pxCenter()">가운데</button></div></div>';
+  }
+  return h;
+}
+function pxTextPanelHTML(){
+  return '<input class="pe-tin" id="peTIn" maxlength="140" placeholder="텍스트를 입력하세요" oninput="pxTextInput(this.value)">' +
+    '<div class="pe-swatches" id="peSwatches">' + PX_COLORS.map(c =>
+      '<button type="button" class="pe-sw" data-c="' + c + '" style="background:' + c + '" onclick="pxColorSet(\'' + c + '\')" aria-label="글자색 ' + c + '"></button>').join("") + '</div>' +
+    '<div class="pe-bgs" id="peBgs">' +
+      '<button type="button" class="pe-mini" data-b="none" onclick="pxBGSet(\'none\')">배경 없음</button>' +
+      '<button type="button" class="pe-mini" data-b="dark" onclick="pxBGSet(\'dark\')">검정</button>' +
+      '<button type="button" class="pe-mini" data-b="white" onclick="pxBGSet(\'white\')">흰색</button>' +
+      '<button type="button" class="pe-mini" data-b="color" onclick="pxBGSet(\'color\')">컬러</button>' +
+    '</div>' +
+    '<div class="pe-row">' +
+      '<button type="button" class="pe-mini" data-a="left" onclick="pxAlignSet(\'left\')">좌</button>' +
+      '<button type="button" class="pe-mini" data-a="center" onclick="pxAlignSet(\'center\')">중</button>' +
+      '<button type="button" class="pe-mini" data-a="right" onclick="pxAlignSet(\'right\')">우</button>' +
+      '<input type="range" id="peTSize" min="0.035" max="0.18" step="0.002" value="0.075" oninput="pxTextSize(this.value)" aria-label="글자 크기">' +
+      '<button type="button" class="pe-mini" onclick="pxTextDup()">복제</button>' +
+      '<button type="button" class="pe-mini" onclick="pxTextDel()">삭제</button>' +
+    '</div>';
+}
+
+/* ── 화면 크기·그리기 ── */
+function pxLayout(){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const stage = $("peStage"), frame = $("peFrame"), cv = $("peCanvas");
+  if(!stage || !frame || !cv) return;
+  const ar = pe.kind === "story" ? PX_STORY.ar : (PXR[pe.ratio] || PXR["1:1"]).ar;
+  const cs = getComputedStyle(stage);
+  const availW = Math.max(60, stage.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+  const availH = Math.max(60, stage.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0));
+  let fw = Math.min(availW, availH * ar);
+  let fh = fw / ar;
+  if(fh > availH){ fh = availH; fw = fh * ar; }
+  fw = Math.max(40, Math.floor(fw));
+  fh = Math.max(40, Math.floor(fh));
+  frame.style.width = fw + "px";
+  frame.style.height = fh + "px";
+  pe.fw = fw; pe.fh = fh;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(fw * dpr);
+  cv.height = Math.round(fh * dpr);
+  pxRedraw();
+  pxPaintTexts();
+  pxSyncZoom();
+}
+function pxRedraw(){
+  const pe = S.data.pe;
+  if(!pe || !pe.img || !pe.fw) return;
+  const cv = $("peCanvas");
+  if(!cv) return;
+  const ctx = cv.getContext("2d");
+  const dpr = cv.width / pe.fw;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  if(pe.kind === "story") pxStoryBg(ctx, pe.img, pe.fw, pe.fh, pe.crop);
+  pxDraw(ctx, pe.img, pe.fw, pe.fh, pe.crop);
+  ctx.restore();
+}
+function pxPaintTexts(){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const host = $("peTexts");
+  if(!host) return;
+  if(pe.kind !== "story"){ host.innerHTML = ""; return; }
+  host.innerHTML = (pe.texts || []).map((t, i) => {
+    const c = pxTextColors(t);
+    const fpx = Math.max(10, (t.size || 0.075) * pe.fw);
+    return '<div class="pe-txt' + (i === pe.tsel ? " sel" : "") + '" data-i="' + i + '" data-bg="' + (t.bg || "none") + '"' +
+      ' style="left:' + ((t.x || 0.5) * 100).toFixed(3) + '%;top:' + ((t.y || 0.5) * 100).toFixed(3) + '%;font-size:' + fpx.toFixed(1) + 'px;color:' + c.color + ';text-align:' + (t.align || "center") +
+      (t.bg === "color" ? ';--tc:' + c.fill : "") + '">' + esc(t.text) + '</div>';
+  }).join("");
+}
+function pxZMin(){
+  const pe = S.data.pe;
+  if(!pe || !pe.img) return 1;
+  const g = pxGeom(pe.img, pe.fw || 1, pe.fh || 1, pe.crop);
+  return pe.kind === "story" ? Math.min(1, g.contain / g.cover) : 1;
+}
+function pxSyncZoom(){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const lo = pxZMin();
+  const sl = $("peZoom");
+  if(sl){ sl.min = lo.toFixed(2); sl.max = String(PX_MAX_ZOOM); sl.value = String(pxClamp(pe.crop.z || 1, lo, PX_MAX_ZOOM)); }
+  const v = $("peZoomV");
+  if(v) v.textContent = Math.round((pe.crop.z || 1) * 100) + "%";
+}
+async function pxLoad(i){
+  const pe = S.data.pe;
+  if(!pe) return;
+  pe.idx = pxClamp(Number(i) || 0, 0, pe.files.length - 1);
+  const f = pe.files[pe.idx];
+  if(!f) return;
+  if(!f.crop) f.crop = { z: 1, dx: 0, dy: 0, rot: 0 };
+  pe.crop = f.crop;   // 지금 사진의 구도(객체)를 그대로 가리킨다 — 썸네일을 바꾸면 그 사진 구도로
+  pe.tsel = -1;
+  if(pe.imgUrl){ try { URL.revokeObjectURL(pe.imgUrl); } catch(e){} pe.imgUrl = null; }
+  pe.img = null;
+  const want = pe.idx;
+  const dec = await pxDecode(f.orig);
+  if(!S.data.pe || S.data.pe !== pe){ try { URL.revokeObjectURL(dec.url); } catch(e){} return; }
+  pe.img = dec.img; pe.imgUrl = dec.url;
+  const t = $("peT");
+  if(t) t.textContent = (pe.kind === "story" ? "스토리 편집" : "사진 편집") + (pe.files.length > 1 ? " · " + (want + 1) + "/" + pe.files.length : "");
+  Array.prototype.forEach.call(document.querySelectorAll("#peThumbs button"), b => b.classList.toggle("on", Number(b.dataset.i) === want));
+  pxLayout();
+  pxPanelSync();
+}
+
+/* ── 손가락·마우스 조작 ── */
+function pxBind(){
+  const frame = $("peFrame");
+  if(!frame) return;
+  const pts = new Map();
+  let ges = null;
+  const rect = () => frame.getBoundingClientRect();
+  function zoomAnchor(cx, cy, z){
+    const pe = S.data.pe;
+    if(!pe || !pe.img || !pe.crop) return;
+    const g = pxGeom(pe.img, pe.fw, pe.fh, pe.crop);
+    const r = rect();
+    const s0 = g.cover * (pe.crop.z || 1);
+    const p = { x: cx - r.left - pe.fw / 2, y: cy - r.top - pe.fh / 2 };
+    const u = (p.x - (pe.crop.dx || 0) * pe.fw) / s0;
+    const v = (p.y - (pe.crop.dy || 0) * pe.fh) / s0;
+    const zz = pxClamp(z, pxZMin(), PX_MAX_ZOOM);
+    const s1 = g.cover * zz;
+    pe.crop.z = zz;
+    pe.crop.dx = (p.x - u * s1) / pe.fw;
+    pe.crop.dy = (p.y - v * s1) / pe.fh;
+    pxRedraw(); pxSyncZoom();
+  }
+  frame.onpointerdown = function(e){
+    const pe = S.data.pe;
+    if(!pe || !pe.img || !pe.crop) return;
+    const txt = e.target && e.target.closest ? e.target.closest(".pe-txt") : null;
+    if(txt){ pxTextGrab(e, txt); return; }
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    try { frame.setPointerCapture(e.pointerId); } catch(err){}
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const arr = Array.from(pts.values());
+    if(arr.length === 1){
+      ges = { mode: "pan", x0: arr[0].x, y0: arr[0].y, dx0: pe.crop.dx || 0, dy0: pe.crop.dy || 0 };
+    } else if(arr.length === 2){
+      const mid = { x: (arr[0].x + arr[1].x) / 2, y: (arr[0].y + arr[1].y) / 2 };
+      const d0 = Math.max(1, Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y));
+      const g = pxGeom(pe.img, pe.fw, pe.fh, pe.crop);
+      const r = rect();
+      const s0 = g.cover * (pe.crop.z || 1);
+      const mx = mid.x - r.left - pe.fw / 2, my = mid.y - r.top - pe.fh / 2;
+      ges = { mode: "pinch", d0: d0, z0: pe.crop.z || 1, cover: g.cover,
+              u: (mx - (pe.crop.dx || 0) * pe.fw) / s0, v: (my - (pe.crop.dy || 0) * pe.fh) / s0 };
+    }
+  };
+  frame.onpointermove = function(e){
+    const pe = S.data.pe;
+    if(!pe || !pe.img || !pe.crop || !pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const arr = Array.from(pts.values());
+    if(ges && ges.mode === "pan" && arr.length === 1){
+      pe.crop.dx = ges.dx0 + (arr[0].x - ges.x0) / pe.fw;
+      pe.crop.dy = ges.dy0 + (arr[0].y - ges.y0) / pe.fh;
+      pxRedraw(); pxSyncZoom();
+    } else if(ges && ges.mode === "pinch" && arr.length >= 2){
+      const d = Math.max(1, Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y));
+      const mid = { x: (arr[0].x + arr[1].x) / 2, y: (arr[0].y + arr[1].y) / 2 };
+      const r = rect();
+      const z1 = pxClamp(ges.z0 * (d / ges.d0), pxZMin(), PX_MAX_ZOOM);
+      const s1 = ges.cover * z1;
+      pe.crop.z = z1;
+      pe.crop.dx = (mid.x - r.left - pe.fw / 2 - ges.u * s1) / pe.fw;
+      pe.crop.dy = (mid.y - r.top - pe.fh / 2 - ges.v * s1) / pe.fh;
+      pxRedraw(); pxSyncZoom();
+    }
+  };
+  function up(e){
+    pts.delete(e.pointerId);
+    const pe = S.data.pe;
+    const arr = Array.from(pts.values());
+    if(!arr.length){ ges = null; return; }
+    if(arr.length === 1 && pe){ ges = { mode: "pan", x0: arr[0].x, y0: arr[0].y, dx0: pe.crop.dx || 0, dy0: pe.crop.dy || 0 }; }
+  }
+  frame.onpointerup = up;
+  frame.onpointercancel = up;
+  frame.onwheel = function(e){
+    e.preventDefault();
+    const pe = S.data.pe;
+    if(!pe || !pe.img) return;
+    zoomAnchor(e.clientX, e.clientY, (pe.crop.z || 1) * Math.exp(-e.deltaY * 0.0015));
+  };
+  frame.ondblclick = function(e){ e.preventDefault(); };
+  frame.oncontextmenu = function(e){ e.preventDefault(); return false; };
+  /* 인스타처럼 글자를 쓰려고 키보드가 올라오면 편집 화면도 함께 줄어든다(입력칸이 키보드에 가리지 않게) */
+  const tin = $("peTIn");
+  if(tin){
+    tin.addEventListener("focus", function(){ setTimeout(pxKb, 60); setTimeout(pxKb, 320); });
+    tin.addEventListener("blur", function(){ setTimeout(pxKb, 60); });
+  }
+  const vv = window.visualViewport;
+  if(vv){
+    S.data.peVv = function(){ pxKb(); };
+    vv.addEventListener("resize", S.data.peVv);
+    vv.addEventListener("scroll", S.data.peVv);
+  }
+}
+function pxKb(){
+  const host = $("pe");
+  if(!host) return;
+  const vv = window.visualViewport;
+  let kb = 0;
+  if(vv) kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+  host.style.paddingBottom = kb > 70 ? "calc(env(safe-area-inset-bottom,0px) + " + kb + "px)" : "";
+  pxLayout();
+}
+function pxTextGrab(ev, el){
+  const pe = S.data.pe;
+  if(!pe) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const i = Number(el.dataset.i);
+  const t = pe.texts[i];
+  if(!t) return;
+  pxSelect(i, true);   // 드래그 중에는 DOM 을 다시 그리지 않는다(잡고 있는 요소가 사라지면 안 됨)
+  const x0 = t.x, y0 = t.y, sx = ev.clientX, sy = ev.clientY;
+  const move = function(e){
+    if(!S.data.pe || !S.data.pe.texts[i]) return;
+    t.x = pxClamp(x0 + (e.clientX - sx) / pe.fw, 0.02, 0.98);
+    t.y = pxClamp(y0 + (e.clientY - sy) / pe.fh, 0.02, 0.98);
+    el.style.left = (t.x * 100) + "%";
+    el.style.top = (t.y * 100) + "%";
+  };
+  const end = function(){
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", end);
+    window.removeEventListener("pointercancel", end);
+  };
+  window.addEventListener("pointermove", move, { passive: false });
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
+}
+function pxZoomSlider(v){
+  const pe = S.data.pe;
+  if(!pe || !pe.crop) return;
+  pe.crop.z = pxClamp(Number(v) || 1, pxZMin(), PX_MAX_ZOOM);
+  pxRedraw(); pxSyncZoom();
+}
+function pxRatioSet(k){
+  const pe = S.data.pe;
+  if(!pe || !PXR[k]) return;
+  pe.ratio = k;
+  Array.prototype.forEach.call(document.querySelectorAll("#pe .pe-ratio button"), b => b.classList.toggle("on", b.dataset.r === k));
+  pxLayout();
+}
+function pxRotate(){
+  const pe = S.data.pe;
+  if(!pe || !pe.crop) return;
+  pe.crop.rot = (((pe.crop.rot || 0) + 90) % 360);
+  pe.crop.dx = 0; pe.crop.dy = 0;
+  pxLayout();
+}
+function pxCenter(){
+  const pe = S.data.pe;
+  if(!pe || !pe.crop) return;
+  pe.crop.dx = 0; pe.crop.dy = 0;
+  pxRedraw();
+}
+function pxSelect(i, noPaint){
+  const pe = S.data.pe;
+  if(!pe) return;
+  pe.tsel = i;
+  if(noPaint){
+    Array.prototype.forEach.call(document.querySelectorAll("#peTexts .pe-txt"), el => el.classList.toggle("sel", Number(el.dataset.i) === i));
+  } else {
+    pxPaintTexts();
+  }
+  pxPanelSync();
+}
+function pxPanelSync(){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const t = pe.tsel >= 0 ? pe.texts[pe.tsel] : null;
+  const panel = $("peTPanel");
+  if(panel) panel.hidden = !t;
+  if(!t) return;
+  const inp = $("peTIn");
+  if(inp && document.activeElement !== inp) inp.value = t.text;
+  Array.prototype.forEach.call(document.querySelectorAll("#peSwatches .pe-sw"), b => b.classList.toggle("on", b.dataset.c === t.color));
+  Array.prototype.forEach.call(document.querySelectorAll("#peBgs .pe-mini"), b => b.classList.toggle("on", b.dataset.b === (t.bg || "none")));
+  Array.prototype.forEach.call(document.querySelectorAll("#pe .pe-row .pe-mini[data-a]"), b => b.classList.toggle("on", b.dataset.a === (t.align || "center")));
+  const sz = $("peTSize");
+  if(sz) sz.value = String(t.size || 0.075);
+}
+function pxTextAdd(){
+  const pe = S.data.pe;
+  if(!pe || pe.kind !== "story") return;
+  const n = pe.texts.length;
+  const t = { text: "텍스트", x: 0.5, y: 0.42 + (n % 3) * 0.09, size: 0.075, color: "#ffffff", bg: "none", align: "center" };
+  pe.texts.push(t);
+  pxSelect(pe.texts.length - 1);
+  const eb = $("peEmojiBox");
+  if(eb) eb.hidden = true;
+  const inp = $("peTIn");
+  if(inp){ try { inp.focus(); inp.select(); } catch(e){} }
+}
+function pxTextInput(v){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const t = pe.texts[pe.tsel];
+  if(!t) return;
+  t.text = v;
+  pxPaintTexts();
+}
+function pxTextSize(v){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const t = pe.texts[pe.tsel];
+  if(!t) return;
+  t.size = pxClamp(Number(v) || 0.075, 0.035, 0.18);
+  pxPaintTexts();
+}
+function pxColorSet(c){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const t = pe.texts[pe.tsel];
+  if(!t) return;
+  t.color = c;
+  pxPaintTexts();
+  pxPanelSync();
+}
+function pxBGSet(b){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const t = pe.texts[pe.tsel];
+  if(!t) return;
+  t.bg = b;
+  pxPaintTexts();
+  pxPanelSync();
+}
+function pxAlignSet(a){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const t = pe.texts[pe.tsel];
+  if(!t) return;
+  t.align = a;
+  pxPaintTexts();
+  pxPanelSync();
+}
+function pxTextDup(){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const t = pe.texts[pe.tsel];
+  if(!t) return;
+  const c = JSON.parse(JSON.stringify(t));
+  c.y = pxClamp(t.y + 0.06, 0.05, 0.95);
+  pe.texts.push(c);
+  pxSelect(pe.texts.length - 1);
+}
+function pxTextDel(){
+  const pe = S.data.pe;
+  if(!pe) return;
+  if(pe.tsel < 0) return;
+  pe.texts.splice(pe.tsel, 1);
+  pe.tsel = -1;
+  pxPaintTexts();
+  pxPanelSync();
+}
+function pxEmojiToggle(){
+  const eb = $("peEmojiBox");
+  if(eb) eb.hidden = !eb.hidden;
+}
+function pxEmojiAdd(e){
+  const pe = S.data.pe;
+  if(!pe) return;
+  const t = { text: e, x: 0.5, y: 0.55, size: 0.16, color: "#ffffff", bg: "none", align: "center" };
+  pe.texts.push(t);
+  pxSelect(pe.texts.length - 1);
+  const eb = $("peEmojiBox");
+  if(eb) eb.hidden = true;
+}
+
 (function boot(){
   swSetup();                 // 서비스워커 등록·새 버전 감시(자동 업데이트)
   window.addEventListener("resize", syncHeaderHeight);
