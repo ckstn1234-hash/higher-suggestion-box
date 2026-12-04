@@ -6,6 +6,17 @@
 - **앱 주소(미러)**: https://ckstn1234-hash.github.io/higher-suggestion-box/
 - 홈 화면에 추가하면 바탕화면의 **HIGHER 로고**로 앱처럼 열립니다(iOS Safari · Android Chrome · 삼성 인터넷).
 
+## v42.9 모임·기록 점수 ↔ 구글 시트 점수관리 자동 동기화 (2026-12-05)
+
+앱의 `모임`·`기록` 탭에서 점수를 저장·수정·삭제하거나 모임을 지우면 `HIGHER볼링클럽 장부`의 **`점수관리`** 탭에 그대로 반영된다.
+
+- **원본은 앱(Supabase)** — 앱은 모임 id 만 보내고, Apps Script `meeting_score_sync`(Code.gs v10.1, 배포 버전 11)가 **요청자 토큰으로 `club_meetings`·`meeting_scores` 를 다시 읽어** 시트에 옮긴다. 회원이 시트에 임의의 점수를 써 넣을 수 없다. 반영이 늦거나 실패해도 점수 저장은 그대로 두고, 모임 id 를 기기에 남겨 앱을 다시 열 때 자동으로 다시 맞춘다(최대 40건).
+- **회원 한 명 = 한 행** — `점수관리` R열(모임ID)·S열(회원ID)로 그 모임·회원의 행을 찾아 고쳐 쓰고, DB 에 없는 행은 지운다. 같은 모임의 점수를 여러 번 수정해도 행이 중복으로 쌓이지 않는다. 모임이 지워지면 그 모임의 행이 모두 사라진다.
+- **열 구성** — 기존 A~K(날짜·행사명·회원명·게임1~4·총점·평균점수·최고단일게임·비고)는 그대로 두고, **L~Q 게임5~게임10**, **R 모임ID**, **S 회원ID**, **T 동기화시각**을 더했다. 총점·평균·최고(H·I·J)는 행마다 **수식**으로 채워 값으로 덮어쓰지 않는다(게임이 4개를 넘으면 L~Q까지 합산하는 수식). 통계요약·랭킹보드·티어는 손대지 않았다.
+- **회원명 드롭다운** — C열에는 `코드!F` 목록만 허용하는 데이터 확인 규칙이 있다. 앱에서 온 이름이 목록에 없으면(신입·`관리자` 등) 목록 끝에 자동으로 보태 규칙을 유지한다.
+- **권한** — Apps Script 승인 가드(`approval_status='approved'`) 그대로. 비로그인 `UNAUTHORIZED`, 승인 대기 `APPROVAL_PENDING`, 일반 회원의 전체 재정렬(`all`)은 `FORBIDDEN`(운영진만).
+- **`sw.js`** — `higher-v42.9-2026-12-05`.
+
 ## v42 신입 회원가입 운영진 승인제 · 기록 탭 서브탭 (2026-12-03)
 
 새로 가입한 계정은 **운영진 승인**을 거쳐야 클럽 기능을 쓸 수 있고, 가입 즉시 운영진 폰으로 승인 요청 알림이 간다. 기록 탭은 `클럽 순위` / `모임별 기록` 두 화면으로 나뉘었다.
@@ -97,7 +108,7 @@
 | Supabase `highroll_posts` · `highroll_comments` · `highroll_likes` | HighRoll 게시판(사진·캡션·좋아요·댓글·@태그) |
 | Supabase `push_subscriptions` · `highroll_notifications` · `suggestion_push_log` + Edge Function `send-highroll-push` | @태그·새 익명 건의 폰 알림(웹 푸시)과 인앱 🔔 알림함 (규격: `work/higher-suggestion-webapp/db/push_API.md`) |
 | Google Apps Script 웹앱 (`HIGHER 장부 웹앱 API`) | 스프레드시트 읽기/쓰기. 요청마다 Supabase 토큰 검증 후 역할 확인. 일반 회원은 `roster`·`scores`·`tiers`·`member_accounting_summary`(총수입·총지출·현재 잔액만) 만 호출 가능 |
-| 스프레드시트 `HIGHER볼링클럽 장부` | 실제 데이터 원본 (회원관리·회계장부·미납회비추적·점수관리·티어·통계요약) |
+| 스프레드시트 `HIGHER볼링클럽 장부` | 클럽 장부 원본(회원관리·회계장부·미납회비추적) + 모임·기록 점수의 사본(점수관리, v42.9 자동 동기화)·티어·통계요약 |
 
 ## 계정
 
