@@ -1,6 +1,84 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.9 (2026-12-05 00:35 KST) · 개인정보처리방침 v2.1**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.10 (2026-12-05 08:39 KST) · 개인정보처리방침 v2.1**
+
+## v42.10에 들어간 변경 (2026-12-05 08:39 KST) — 시트 동기화 큐가 모임 한 건에서 멈추던 문제 · 운영진 화면 인라인 핸들러 따옴표 주입 차단
+
+인수인계: `attachments/2026-12-05/HIGHER 웹앱 v42.9 점검 결과 인수인계 (2026-12-05)-596453e8…md` 의 수정 항목을 반영했다(변경 21줄: index.html +13/−8, sw.js 1, version.json 1).
+
+1. **시트 동기화 큐** — `sheetSyncFlush()` 가 큐를 돌다 첫 실패에서 `break` 하던 것을, 오류 코드가 없거나 `UNAUTHORIZED` 일 때만 멈추고 그 모임만의 오류(지워진 모임 등)면 그 항목을 큐에 남긴 채 다음 모임을 계속 맞추게 바꿨다(큐 상한 40건 그대로).
+   - Apps Script `meeting_score_sync` 는 **지워진 모임이면 오류가 아니라 성공**(그 모임의 시트 행만 삭제)으로 끝나고, 잘못된 id 만 `BAD_MEETING`, 토큰 없음·무효는 `UNAUTHORIZED`, Supabase 읽기 실패는 `SB_<코드>` 를 `error` 로 돌려준다. 앱은 `err.code = j.error` 로 받으므로 "코드 없는 오류=네트워크, `UNAUTHORIZED`=로그인" 구분이 성립한다.
+   - 남은 한계: 요청 도중 토큰이 만료돼 `SB_401` 이 오면 코드가 있으므로 건너뛰기로 가고, 그 항목은 큐에 남아 다음 실행에서 성공한다(모임 40건이면 그만큼 재시도). 영구 실패 항목을 일정 횟수 뒤 버리는 로직은 넣지 않았다.
+2. **인라인 핸들러 7곳** — `esc()` 가 `'` 를 `&#39;` 로 바꿔도 브라우저가 속성값을 읽을 때 `'` 로 되돌아가 JS 문자열이 끊기던 문제(저장형 XSS). 값을 `data-u` 에 넣고 핸들러는 `this.dataset.u` 로 읽는다.
+
+   | 핸들러 | 넘기는 값 | 위치 |
+   | --- | --- | --- |
+   | `rcFillLoginId` | `username` / `uid` | 아이디 찾기 결과, 비밀번호 재설정 완료 모달 |
+   | `adminPwReset`, `deleteAccount` | `a.username` | 회원관리 계정 버튼 |
+   | `adminBdayEdit` | `member_name \|\| username` | 회원관리 카드·표 |
+   | `adminPwResetDo` | `username` | 비밀번호 초기화 모달 |
+
+   - uuid 만 넘기던 `adminBdaySave`·`setApproval`·`toggleRole` 등은 그대로.
+   - 전수 스캔(`on*="…"` 300종)에서 같은 모양은 더 없었다. `dropMySug`·`deleteMySug`·`copySugCode`(조회 코드)도 같은 형태지만 `MY_SUG_RE = ^HG-[A-Z0-9]{4,10}$` 가 저장·렌더 모든 경로에 걸려 코드에 `'` 가 들어올 수 없다. 팀 이름(`mtTeamRender`)은 `MT_TEAM_NAMES` 상수에서만 오고 `fab.fn`·`esc(onchg)` 도 상수·정적 문자열이다.
+3. **버전** — `sw.js` `VERSION` `higher-v42.10-2026-12-05`, `index.html` 첫 줄에 버전 주석, `version.json` 에 `"webVersion": "v42.10"` 한 줄 추가(네이티브 스키마 `versionCode 4 / versionName 2.0.0` 은 그대로 — 이 파일은 웹 버전이 아니라 APK 업데이트용이다).
+
+### 검증 (2026-12-05 08:20~08:39 KST, Playwright+Chromium 격리 실행)
+
+- **24/24 PASS** — `work/v4210-qa.py`. 로컬 파일을 http.server 로 띄우고 Supabase·auth·Apps Script 응답을 전부 가짜로 대체, `/functions/v1/`(푸시)와 그 밖의 외부 요청은 차단. 실제 서버·실제 계정 미사용.
+  - **큐** — `[bad-1, good-2, good-3]` 에서 서버가 bad-1 만 `BAD_MEETING` → 시도 순서 `bad-1→good-2→good-3`, 남은 큐 `["bad-1"]`. 네트워크 단절 → 1회 시도 후 중단·큐 그대로. `UNAUTHORIZED` → 1회 시도 후 중단·큐 그대로. 성공 → 큐에서 제거.
+  - **주입** — 아이디 `x');window.__pwned=(window.__pwned||0)+1;//` 로 회원관리 화면(390 카드·1200 표)을 그리고 `비밀번호 초기화`·`탈퇴`·`입력/변경` 8개 버튼을 누름 → `window.__pwned` **0**. 대조군(수정 전 마크업을 그대로 만들어 클릭)은 1회 실행되어 탐지기가 동작함을 확인.
+  - **모달** — 초기화·생일 모달이 `data-u` 에 원문을 보존하고 아이디/이름을 글자로 표시, `onclick` 에는 값이 없다. 아이디 찾기 → `로그인에 채우기` → 로그인 칸에 `o'brien` 그대로(따옴표 포함) 들어감.
+  - **수정 전** v42.9(`attachments/2026-12-05/higher-index-v42.9.html`, md5 `e3edeee5…`=운영본)에 같은 하네스: 큐 테스트 실패(bad-1 만 시도하고 멈춤), `data-u` 0개.
+- **문법** — 단일 `<script>`(489,665자) Esprima 파싱 통과(이 환경에 node 가 없어 대신 사용), 브라우저 실행 오류 0건.
+- **Apps Script** — 라이브 `GET /exec` → `version 10.1.0`. 편집기 원본은 로그인 없이 볼 수 없어 워크스페이스 사본(`work/higher-suggestion-webapp/apps-script-sheet-sync/Code.gs`, zip `backend/apps-script/Code.gs`)과 라이브 버전으로 확인.
+- **운영 반영** — `https://higher-club.pages.dev/` index **749,184 bytes md5 `4bbe34c3…`**, `/sw.js` 5,222 bytes md5 `e9250f9b…` `VERSION` `higher-v42.10-2026-12-05`, `/version.json` 197 bytes, `/manifest.json` 1,035 bytes, `/privacy` 200·20,595 bytes, `/README.md` — 로컬과 여섯 파일 모두 같은 바이트. Cloudflare 배포 **`7a45787d.higher-club.pages.dev`**(문서(README)까지 맞춰 같은 파일로 한 번 더 올렸다. 앱 파일이 같은 직전 배포는 `27fb96d0`). GitHub `33639a1`.
+- **푸시** — `send-highroll-push` 호출 **0회**. 운영진 `admin`·`wnsgod7079`·`lwh7079` 로그인 없음. Supabase 쓰기·가입·계정 생성 없음.
+- **정리** — 미리보기 `v4210qa`(배포 `652f65a2`) 삭제 → **404**, 운영 `/` 200.
+- **확인하지 못한 것** — ① 아이폰 홈 화면 앱·갤럭시 실기기 확인은 사용자 폰에서 필요하다(앱을 완전히 닫았다 열어 버전이 바뀌는지). ② Apps Script 편집기 원본(10.1.0)은 보지 못했다. ③ 서버 아이디 형식 가드는 아직 없다 — `handle_new_user` 가 `raw_user_meta_data->>'username'` 을 그대로 저장하므로, 이번 앱 수정과 별개로 아래 SQL 초안을 사용자가 Supabase SQL 편집기에서 적용해야 서버에서도 막힌다.
+
+```sql
+-- (초안·미직용) 아이디 형식 가드 — 앱의 클라이언트 검사 ^[a-z0-9_-]{3,20}$ 를 서버에서도 강제한다.
+--  적용 전에 실제 DB의 함수 정의(select prosrc from pg_proc where proname='handle_new_user';)를 먼저 보고,
+--  기존 행이 규칙을 어기는지(select username from public.profiles where username !~ '^[a-z0-9_-]{3,20}$';) 확인한다.
+-- 1) 테이블 제약 — 기존 행은 검사하지 않는 NOT VALID 로 걸고, 위 조회가 0건일 때만 validate 한다.
+alter table public.profiles
+  add constraint profiles_username_chk check (username ~ '^[a-z0-9_-]{3,20}$') not valid;
+
+-- 2) 가입 트리거 — 앱이 보낸 username 이 규칙을 어기면 가입을 거부하고,
+--    이메일 앞자리로 대신 채우는 경우에는 허용 문자만 남긴다(소셜 가입이 막히지 않게).
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_username text;
+  v_member   text;
+  v_raw      text := nullif(btrim(coalesce(new.raw_user_meta_data->>'username', '')), '');
+begin
+  if v_raw is not null and v_raw !~ '^[a-z0-9_-]{3,20}$' then
+    raise exception 'INVALID_USERNAME' using errcode = '22023';
+  end if;
+
+  v_username := coalesce(v_raw, regexp_replace(lower(split_part(new.email, '@', 1)), '[^a-z0-9_-]', '', 'g'));
+  if v_username = '' then v_username := 'user'; end if;
+  v_username := left(v_username, 20);
+  if exists (select 1 from public.profiles where username = v_username) then
+    v_username := left(v_username, 15) || '_' || substr(new.id::text, 1, 4);
+  end if;
+
+  v_member := nullif(btrim(coalesce(new.raw_user_meta_data->>'member_name', '')), '');
+
+  begin
+    insert into public.profiles (id, username, role, member_name, approval_status)
+    values (new.id, v_username, 'member', v_member, 'pending')
+    on conflict (id) do nothing;
+  exception when unique_violation then
+    insert into public.profiles (id, username, role, approval_status)
+    values (new.id, v_username, 'member', 'pending')
+    on conflict (id) do nothing;
+  end;
+  return new;
+end;
+$$;
+```
 
 ## v42.9에 들어간 변경 (2026-12-05 00:20 KST) — 모임·기록 점수 ↔ 시트 `점수관리` 자동 동기화
 
