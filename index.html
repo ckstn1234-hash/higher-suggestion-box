@@ -8576,6 +8576,7 @@ function appResume(force){
   if(now - BOOT_AT < 4000) return;      // 앱을 처음 여는 중에는 부팅 로직이 이미 받는다
   resumeAt = now;
   hrFlushPending();
+  sheetSyncFlush();                      // v42.9 — 밀린 시트 동기화가 있으면 다시 맞춘다
   appRefreshView();
 }
 async function appRefreshView(){
@@ -9052,6 +9053,7 @@ async function mtDeleteDo(id){
     if(S.data.mt && S.data.mt.scores){ S.data.mt.scores = S.data.mt.scores.filter(s => s.meeting_id !== id); }
     invalidate("meetings");
     if(S.view === "meetings") mtRender();
+    mtSheetSync(id);                         // v42.9 — 시트에서도 이 모임의 행을 지운다
     toast("모임을 삭제했습니다");
   } catch(e){ toast("모임을 삭제하지 못했습니다", e.message || "", "bad"); }
 }
@@ -10564,12 +10566,64 @@ async function mtGameScoreSave(){
     mtScoreClose();
     await mtRefreshScores(m.id);
     mtDetailRender();
+    mtSheetSync(m.id);                       // v42.9 — 시트 점수관리 탭에도 반영(백그라운드)
     toast(savedTabs.length ? savedTabs.join("·") + " 기록을 저장했습니다" : "바뀐 기록이 없습니다", n ? n + "건 반영" : "");
   } catch(e){
     if(btn){ btn.disabled = false; btn.textContent = "저장"; }
     toast("기록을 저장하지 못했습니다", e.message || "", "bad");
   }
 }
+/* ────────── v42.9 · 모임·기록 점수 → 구글 시트 '점수관리' 자동 동기화 ──────────
+ * 앱(Supabase)이 원본이고 시트는 사본이다. 점수 값은 앱이 보내지 않는다 — Apps Script
+ * `meeting_score_sync`(Code.gs v10.1)가 요청자 토큰으로 Supabase 를 다시 읽어
+ * '점수관리' 시트의 모임ID(R)·회원ID(S) 행을 찾아 추가·수정하고, 없어진 행은 지운다.
+ * 시트 반영이 늦거나 실패해도 점수 저장은 그대로 두고, 모임 id 를 기기에 남겨
+ * 다음 실행·앱 복귀 때 다시 맞춘다.
+ */
+const SHEET_SYNC_KEY = "higher.sheetSync.v1";
+const SHEET_SYNC_MAX = 40;
+function sheetSyncQueue(){
+  try { const v = JSON.parse(localStorage.getItem(SHEET_SYNC_KEY) || "[]"); return Array.isArray(v) ? v.filter(x => typeof x === "string" && x) : []; }
+  catch(e){ return []; }
+}
+function sheetSyncQueueSet(q){ try { localStorage.setItem(SHEET_SYNC_KEY, JSON.stringify(q.slice(-SHEET_SYNC_MAX))); } catch(e){} }
+function sheetSyncQueueAdd(id){ if(!id) return; const q = sheetSyncQueue(); if(q.indexOf(id) < 0){ q.push(id); sheetSyncQueueSet(q); } }
+function sheetSyncQueueDel(id){ sheetSyncQueueSet(sheetSyncQueue().filter(x => x !== id)); }
+function sheetSyncCall(id){ return api("meeting_score_sync", { meeting_id: id }); }
+let SHEET_SYNC_BUSY = false;
+/* 모임 하나의 점수를 시트에 맞춘다 — 실패해도 앱 동작을 막지 않는다 */
+async function mtSheetSync(id, quiet){
+  if(!id || !S.session) return null;
+  sheetSyncQueueAdd(id);
+  try {
+    const r = await sheetSyncCall(id);
+    sheetSyncQueueDel(id);
+    return r;
+  } catch(e){
+    try {
+      const r2 = await sheetSyncCall(id);       // 토큰 갱신·일시 오류는 한 번 더
+      sheetSyncQueueDel(id);
+      return r2;
+    } catch(e2){
+      if(!quiet) toast("기록은 저장됐지만 구글 시트 반영이 늦어지고 있습니다", "앱을 다시 열 때 자동으로 맞춥니다", "bad");
+      return null;
+    }
+  }
+}
+/* 앱을 다시 열었을 때 밀린 모임을 차례로 맞춘다 */
+async function sheetSyncFlush(){
+  if(SHEET_SYNC_BUSY || !S.session || !isApproved()) return;
+  const q = sheetSyncQueue();
+  if(!q.length) return;
+  SHEET_SYNC_BUSY = true;
+  try {
+    for(const id of q){
+      try { await sheetSyncCall(id); sheetSyncQueueDel(id); }
+      catch(e){ break; }
+    }
+  } finally { SHEET_SYNC_BUSY = false; }
+}
+
 async function mtRefreshScores(id){
   try{
     const rows = await sbFetch(SCORE_TB + "?meeting_id=eq." + encodeURIComponent(id) + "&select=meeting_id,user_id,display_name,game_no,score");
@@ -10851,6 +10905,7 @@ async function mtSubmit(){
     }
     S.data.mtForm = null;
     invalidate("meetings");
+    if(f.editingId) mtSheetSync(f.editingId, true);   // v42.9 — 날짜·이름이 바뀌면 시트 행도 고친다
     if(S.view === "meetings") await vMeetings(); else go("meetings");
     toast(f.editingId ? "모임을 수정했습니다" : "모임이 등록되었습니다", d.push && !f.editingId ? "클럽원에게 참불 알림을 보내는 중…" : (row ? mtDateLabel(row.meeting_date) + " " + mtTimeLabel(row.meeting_time) : ""));
   } catch(e){
@@ -11651,6 +11706,7 @@ async function rcScoreSave(){
     invalidate("meetings");
     /* v41.1 — 저장한 점수가 모임 상세 G1..GN 탭·전체 순위표에 즉시 보이게 */
     try{ await mtRefreshScores(mid); } catch(e){}
+    mtSheetSync(mid);                        // v42.9 — 시트 점수관리 탭에도 반영(백그라운드)
     if(S.view === "records") await vRecords(); else if(S.view === "meetings") await vMeetings();
     if(S.data.mtDetail && S.data.mtDetail.id === mid) mtDetailRender();
     toast("점수를 저장했습니다", rows.length + "게임 기록" + (dels.length ? " · " + dels.length + "게임 삭제" : ""));
