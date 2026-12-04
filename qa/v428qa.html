@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIGHER v42.8 QA — 상태바 샘플링/하단 배경</title>
+<style>
+  html,body{margin:0;background:#0b1020;color:#c9d3e6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;flex-wrap:wrap}
+  .bar b{color:#fff}
+  .bar a,.bar button{color:#8fb4ff;text-decoration:none;border:1px solid #2a3a5c;border-radius:8px;padding:4px 9px;background:none;font:inherit;cursor:pointer}
+  .bar a.on,.bar button.on{background:#1b2b4d;color:#fff}
+  .stage{padding:0 12px 12px}
+  iframe{display:block;border:0;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  pre{margin:0 12px 12px;padding:10px 12px;background:#111a2e;border:1px solid #22314f;border-radius:10px;font-size:11.5px;line-height:1.6;white-space:pre-wrap;color:#d7e2f5}
+  pre b{color:#ffd9a0}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>HIGHER v42.8 QA</b>
+  <span id="size"></span>
+  <a href="?w=390&h=844" data-w="390">390×844</a>
+  <a href="?w=360&h=760" data-w="360">360×760</a>
+  <a href="?w=768&h=1024" data-w="768">768×1024</a>
+  <a href="?w=1200&h=900" data-w="1200">1200×900</a>
+  <button id="safeBtn" type="button" title="아이폰 상태바 자리를 59px 로 흉내">safe-inset 0</button>
+  <button id="scrBtn" type="button" title="본문을 맨 아래로 스크롤">맨 아래로</button>
+</div>
+<div class="stage"><iframe id="app" title="HIGHER app" scrolling="no"></iframe></div>
+<pre id="out">measuring…</pre>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var w = parseInt(q.get("w") || "390", 10);
+  var h = parseInt(q.get("h") || "844", 10);
+  var hash = q.get("hash") || "";
+  var safe = parseInt(q.get("safe") || "0", 10);
+  var f = document.getElementById("app");
+  f.width = w; f.height = h;
+  f.src = "./index.html" + (hash ? "#" + hash : "");
+  document.getElementById("size").textContent = w + " × " + h;
+  Array.prototype.forEach.call(document.querySelectorAll(".bar a"), function(a){
+    if(parseInt(a.getAttribute("data-w"), 10) === w) a.className = "on";
+  });
+  var btn = document.getElementById("safeBtn");
+  btn.className = safe ? "on" : "";
+  btn.textContent = "safe-inset " + safe;
+  btn.onclick = function(){
+    var n = safe ? 0 : 59;
+    var u = new URL(location.href);
+    if(n) u.searchParams.set("safe", n); else u.searchParams.delete("safe");
+    location.href = u.toString();
+  };
+  document.getElementById("scrBtn").onclick = function(){
+    var d = f.contentDocument, win = f.contentWindow;
+    if(!d) return;
+    win.scrollTo(0, d.documentElement.scrollHeight);
+    setTimeout(measure, 350);
+  };
+
+  function px(v){ return Math.round(parseFloat(v || "0") * 100) / 100; }
+
+  /* safe > 0 이면 아이폰 상태바 자리(env(safe-area-inset-top))를 흉내: 헤더 위 여백만 N px 늘린다. */
+  function injectSafe(){
+    if(!safe) return;
+    var d = f.contentDocument;
+    if(!d || !d.head) return;
+    if(d.getElementById("qaSafe")) return;
+    var st = d.createElement("style");
+    st.id = "qaSafe";
+    st.textContent = "header.top{padding-top:calc(12px + " + safe + "px) !important}";
+    d.head.appendChild(st);
+  }
+
+  function measure(){
+    var d = f.contentDocument, win = f.contentWindow;
+    if(!d || !d.querySelector("header.top")) return false;
+    var hd = d.querySelector("header.top");
+    var main = d.querySelector("main");
+    var foot = d.querySelector("body > footer.foot");
+    var cs = win.getComputedStyle(hd);
+    var hcs = win.getComputedStyle(d.documentElement);
+    var bodyCs = win.getComputedStyle(d.body);
+    var mainCs = win.getComputedStyle(main);
+    var footCs = foot ? win.getComputedStyle(foot) : null;
+    var hb = hd.getBoundingClientRect().bottom;
+    var mt = main.getBoundingClientRect().top;
+    var firstTop = null;
+    var first = main.firstElementChild;
+    if(first) firstTop = px(first.getBoundingClientRect().top);
+    var lines = [];
+    lines.push("viewport            " + win.innerWidth + " × " + win.innerHeight + (safe ? "   (safe-inset " + safe + "px 흉내)" : ""));
+    lines.push("header.top          top " + px(hd.getBoundingClientRect().top) + " · height " + px(hd.offsetHeight) + " · bottom " + px(hb));
+    lines.push("  background-color  " + cs.backgroundColor + "   background-image " + (cs.backgroundImage === "none" ? "none" : cs.backgroundImage.slice(0, 60)));
+    lines.push("  padding-top       " + px(cs.paddingTop) + "   (safe-area " + (safe ? safe + "px 흉내" : "0px") + ")");
+    lines.push("html background      " + hcs.backgroundColor);
+    lines.push("body background      " + bodyCs.backgroundColor + "   image " + (bodyCs.backgroundImage === "none" ? "none" : bodyCs.backgroundImage.slice(0, 50)));
+    lines.push("main background      " + mainCs.backgroundColor);
+    lines.push("footer background    " + (footCs ? footCs.backgroundColor : "(no body>footer)"));
+    lines.push("--hdr               " + (d.documentElement.style.getPropertyValue("--hdr") || "(unset)"));
+    lines.push("main padding-top    " + px(mainCs.paddingTop) + "   main top " + px(mt));
+    lines.push("first main child    top " + firstTop + "   → header bottom와 겹침 " + (firstTop !== null && firstTop < hb ? "YES(" + px(hb - firstTop) + "px)" : "없음(여유 " + px(firstTop - hb) + "px)"));
+    lines.push("문서 가로 넘침       " + (d.documentElement.scrollWidth - d.documentElement.clientWidth) + "px   (scrollWidth " + d.documentElement.scrollWidth + " / client " + d.documentElement.clientWidth + ")");
+    lines.push("문서 높이/스크롤     " + d.documentElement.scrollHeight + " / scrollY " + Math.round(win.scrollY));
+    if(foot){
+      var fr = foot.getBoundingClientRect();
+      lines.push("footer rect         top " + px(fr.top) + " · bottom " + px(fr.bottom) + "   페이지 아래 남은 높이 " + px(win.innerHeight - fr.bottom));
+    }
+    lines.push("meta theme-color    " + ((d.querySelector('meta[name=theme-color]') || {}).content || "(없음)"));
+    lines.push("status-bar-style    " + ((d.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]') || {}).content || "(없음)"));
+    lines.push("theme-color 유효    " + ((d.querySelector('meta[name=theme-color]') || {}).content === "#0f1e3d" ? "예(#0f1e3d)" : "아니오"));
+    var topEl = d.elementFromPoint ? d.elementFromPoint(win.innerWidth / 2, 6) : null;
+    lines.push("y=6 지점 요소        " + (topEl ? topEl.tagName.toLowerCase() + "." + (topEl.className || "") : "?") + " → 배경 " + (topEl ? win.getComputedStyle(topEl).backgroundColor : "?"));
+    var botEl = d.elementFromPoint ? d.elementFromPoint(win.innerWidth / 2, win.innerHeight - 4) : null;
+    lines.push("y=바닥-4 지점 요소   " + (botEl ? botEl.tagName.toLowerCase() + "." + (botEl.className || "") : "?") + " → 배경 " + (botEl ? win.getComputedStyle(botEl).backgroundColor : "?"));
+    document.getElementById("out").innerHTML = lines.join("\n");
+    return true;
+  }
+
+  /* 흉내 주입 후 ResizeObserver 가 --hdr 을 다시 잠을 시간을 준 다음에 측정한다 */
+  f.addEventListener("load", function(){
+    setTimeout(function(){ injectSafe(); measure(); }, 500);
+    setTimeout(measure, 1400);
+    setTimeout(measure, 2600);   /* ResizeObserver 가 --hdr 을 다시 넣은 뒤 값으로 덮어쓴다 */
+  });
+})();
+</script>
+</body>
+</html>

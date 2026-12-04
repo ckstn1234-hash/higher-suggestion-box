@@ -10,7 +10,9 @@
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- v42.8 — apple-mobile-web-app-status-bar-style 은 두지 않는다.
+     iOS 26 부터 이 메타 태그는 무시되고, black-translucent 는 상태바 자리에 시스템 반투명(블러) 레이어를
+     그려 위로 갈수록 하얗게 뿌옇게 비치는 원인이 된다. 상태바 색은 theme-color 와 html/body 배경색으로 맞춘다. -->
 <meta name="apple-mobile-web-app-title" content="HIGHER">
 <style>
   :root{
@@ -26,13 +28,16 @@
   /* ── 직접 화면 확대 차단(핀치 줌·더블탭 줌) ──
      iOS는 viewport의 user-scalable=no를 무시하므로 touch-action + JS 제스처 차단을 함께 쓴다.
      한 손가락 스크롤·입력칸 커서 이동·글자 선택·키보드 동작은 그대로 둔다(확대만 막는다). */
-  /* html 바탕은 헤더와 같은 남색 — 홈 화면 앱에서 상태바 뒤·바운스(오버스크롤) 영역에 흰 바탕이 비치지 않게 한다.
-     실제 콘텐츠 바탕(body)은 기존 밝은 회색 그대로 두어 하단 safe-area·스크롤 끝이 어두워지지 않는다. */
+  /* ── v42.8 아이폰 상태바 색 샘플링 ──
+     iOS 26+ 홈 화면 앱·Safari 는 상단 상태바·엣지 블러 색을 theme-color 가 아니라 html/body 의
+     background-color 에서 읽는다. html 만 남색이고 body 가 밝은 회색이면 상태바 뒤로 흰 블러가 계속 생긴다.
+     그래서 html·body 를 모두 헤더와 같은 남색(#0f1e3d)으로 두고, 실제 화면 바탕(밝은 #f4f6fa)은
+     main 과 footer 에 칠한다(body 는 세로 flex 라 main 이 남는 높이를 모두 채워 하단까지 밝다). */
   html{background:#0f1e3d}
   html,body{margin:0;padding:0;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
-    background:var(--bg); color:var(--ink); line-height:1.55;
+    background:#0f1e3d; color:var(--ink); line-height:1.55;
     min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; -webkit-text-size-adjust:100%;
     overflow-x:hidden;
   }
@@ -41,7 +46,8 @@
   /* 헤더는 화면 위쪽에 fixed로 붙이고, 실제 높이는 JS가 --hdr에 넣어 main 위 여백으로 확보한다.
      아이폰 홈 화면 앱(iOS 26)은 맨 위 fixed 박스에 '단색' 배경이 없으면 상태바 자리에 흰 빛 번짐(블러)을 그린다.
      그래서 그라데이션 대신 헤더 상단색(#0f1e3d) 단색을 쓰고, theme-color·manifest theme_color 도 같은 값으로 맞춘다.
-     상태바는 black-translucent → 웹뷰가 상태바 뒤까지 올라가고 env(safe-area-inset-top)만큼 헤더가 아래로 비켜난다. */
+     v42.8 — apple-mobile-web-app-status-bar-style 은 쓰지 않고, 상태바 색은 theme-color + html/body 배경색으로 맞춘다.
+     상태바가 웹뷰 위에 올라오는 기기에서는 env(safe-area-inset-top)만큼 헤더가 아래로 비켜난다. */
   header.top{background:#0f1e3d;color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 0 0;position:fixed;left:0;right:0;top:0;z-index:30;box-shadow:0 6px 20px rgba(9,17,36,.18)}
   /* 헤더 위쪽(화면 밖 120px)까지 같은 단색을 깔아, 위로 튕기는 바운스 순간에도 오직 #0f1e3d 만 보이게 한다. */
   header.top::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:120px;background:#0f1e3d;pointer-events:none}
@@ -106,7 +112,8 @@
     nav.tabs button.lead{margin-right:12px}
   }
 
-  main{flex:1;padding:calc(var(--hdr,124px) + 6px) 0 44px}
+  main{flex:1;padding:calc(var(--hdr,124px) + 6px) 0 44px;background:#f4f6fa}
+  body>footer.foot{background:#f4f6fa}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   .pad{padding:18px}
   h2.sec{font-size:18px;margin:0 0 4px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -906,7 +913,9 @@
     --ease:cubic-bezier(.22,.61,.36,1);
   }
   body{
-    background:radial-gradient(900px 420px at 50% -180px,#e9eef9 0%,rgba(233,238,249,0) 72%), var(--v-bg);
+    /* v42.8 — 위쪽 밝은 라디얼 그라데이션을 없앤 단색 남색. iOS 가 상태바 색으로 body 의
+       background-color 를 읽으므로 여기서 밝은 색이 섞이면 안 된다. 밝은 바탕은 main·footer 가 맡는다. */
+    background:#0f1e3d;
     color:var(--v-ink); letter-spacing:-.012em; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
   }
   ::selection{background:rgba(46,107,230,.16)}
@@ -1825,7 +1834,8 @@
     --t-ink:#1A1D21; --t-mut:#8E949C; --t-faint:#AEB4BC; --t-line:#E8E9EB; --t-line2:#F0F1F3;
     --t-bg:#F5F6F8; --t-navy:#1B3A9B;
   }
-  body.tab-meetings, body.tab-records{ background:var(--t-bg); }
+  /* v42.8 — 모임·기록 탭도 body 는 남색 그대로 두고(상태바 색 샘플링), 밝은 바탕은 main·footer 에 칠한다. */
+  body.tab-meetings main, body.tab-records main, body.tab-meetings>footer.foot, body.tab-records>footer.foot{ background:var(--t-bg); }
   body.t-formopen{ overflow:hidden; }
   .mt, .rc{ position:relative; }
 
