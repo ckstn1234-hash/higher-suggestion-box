@@ -1,6 +1,28 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.7 (2026-12-04 23:47 KST) · 개인정보처리방침 v2.1**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.8 (2026-12-05 00:00 KST) · 개인정보처리방침 v2.1**
+
+## v42.8에 들어간 변경 (2026-12-04 23:55 KST) — 아이폰 상태바가 위로 갈수록 하얗게 뿌옇게 비치던 문제
+
+사용자 제보: v42.7 배포 직후 `https://higher-club.pages.dev` 를 열어 보고 **"그대로인데?"**. v42.7 은 `html` 과 fixed `header` 를 남색으로 맞췄지만 `body` 는 밝은 회색이었다.
+
+1. **`body` 배경까지 남색** — iOS 26+ 홈 화면 앱·Safari 는 상단 상태바·엣지 블러 색을 `theme-color` 가 아니라 **`html`/`body` 의 `background-color`** 에서 읽는다(v42.7 은 `theme-color`·헤더 색만 맞춰 효과가 없었다). `html`·`body` 를 모두 `#0f1e3d` 로 통일했다.
+   - v35 디자인 레이어의 `body{background:radial-gradient(900px 420px at 50% -180px,#e9eef9,…) , var(--v-bg)}`(**나중에 선언돼 실제 화면을 덮던 규칙**)를 단색 `#0f1e3d` 로 교체 — v42.7 의 헤더 그라데이션과 같은 종류의 함정이 하나 더 있었다.
+   - `body.tab-meetings, body.tab-records{background:var(--t-bg)}` 도 `body` 는 남색 유지로 바꾸고, `main`·`footer` 에 `var(--t-bg)`(#F5F6F8)를 칠했다. 모임·기록 탭에서도 상태바 색이 밝아지지 않는다.
+2. **밝은 바탕은 `main`·`footer` 로 분리** — `main{background:#f4f6fa}`(flex:1 이라 짧은 화면에서도 남는 높이를 모두 채운다), `body>footer.foot{background:#f4f6fa}`(모임 상세 안의 `.mt-dt-foot` 는 흰 바탕 그대로라 `body>` 자손 선택자로 제한). 문서가 밝게 덮여 하단 스크롤 끝·safe-area 가 어두워지지 않고, 남색은 헤더 뒤(화면 밖)에만 남는다.
+3. **`apple-mobile-web-app-status-bar-style` 메타 제거** — iOS 26 부터 무시되고, `black-translucent` 는 상태바 자리에 시스템 반투명 레이어를 그려 흰 번짐의 원인이 된다. `apple-mobile-web-app-capable`·`mobile-web-app-capable`·`theme-color(#0f1e3d)`·`viewport-fit=cover` 는 유지.
+4. **`sw.js`** — `VERSION` `higher-v42.8-2026-12-04`(문서·정적 파일 모두 네트워크 우선이라 그대로, 새 버전이 바로 받아진다).
+
+### 검증 (2026-12-04 23:50~23:59, 미리보기 `v428qa` + QA 하니스 `v428qa.html`)
+
+- **색(운영 도메인 실측)** — `html` `rgb(15,30,61)`, `body` `rgb(15,30,61)` / `background-image: none`, `main` `rgb(244,246,250)`, `body>footer.foot` `rgb(244,246,250)`. y=6 지점 요소 `header.top` → `rgb(15,30,61)`. 스크린샷 픽셀도 상단이 `(15,30,61)`, 본문 `(244,246,250)`.
+- **모임·기록 탭(클래스 주입 측정)** — `body.tab-meetings`/`body.tab-records` 에서 `body` `rgb(15,30,61)` 유지, `main`·`footer` `rgb(245,246,248)`(#F5F6F8).
+- **390×844** — inset 0: 헤더 **55**, `--hdr` 55, `main` 69, 첫 카드 top 69 → 여유 **14px**, 가로 넘침 0. inset 59px 흉내: 헤더 **117**, `--hdr` 117, `main` **131**, 첫 카드 131 → 여유 **14px**. **360×760** inset 0: 55 / 69 / 여유 14, 넘침 0. **768×1024** inset 59: 헤더 **170**, `--hdr` 170, `main` **192**, 여유 **22px**, 넘침 0. **1200×900** inset 0: 헤더 110, `main` 132, 여유 22, 넘침 0.
+- **하단(스크롤 끝)** — 390×844에서 `main` 패딩을 끝까지 스크롤: `footer.foot` bottom 777.5, 그 아래는 `body` 하단 패딩(66px)이며 하단 탭 바(`rgba(255,255,255,.95)`)가 덮는다. 탭 바 영역 픽셀 `(242,244,246)` — 남색 기운 없음. `y=바닥-4` 요소: 모바일 `nav.tabs`, 768·1200 `footer.foot`(244,246,250).
+- **화면** — `work/v428-screenshots/`: `v428-top-390-…`, `v428-top-390-safe59-…`, `v428-top-360-…`, `v428-bottom-390b-…`, `v428-top-1200-…`.
+- **운영 반영** — `https://higher-club.pages.dev/` index **745,550 bytes md5 `fcebef32…`**, `/sw.js` 5,221 bytes md5 `4f67d0e5…`, `/manifest.json` 1,035 bytes md5 `7825d976…`, `/privacy` 200·20,595 bytes — 로컬과 네 파일 모두 같은 바이트. `/sw.js` `VERSION` `higher-v42.8-2026-12-04`. GitHub `9c6fa0c`.
+- **푸시** — `send-highroll-push` 호출 **0회**. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다(비로그인 공개 화면만 열었다).
+- **확인하지 못한 것** — ① 아이폰 실기기의 상태바는 이 자동화 브라우저(Chrome/Windows)에서 재현되지 않아 **실물 확인은 사용자 폰에서 필요**하다. ② WebKit 버그 보고(301994)에 따르면 iOS 26.1+ 홈 화면 앱은 상태바 자리를 시스템이 그리며 그 색은 페이지 배경에서 한 번 캐시되고 **앱을 다시 켜야 반영**된다 — 앱을 완전히 종료했다가 다시 열어 확인이 필요하다. ③ `apple-mobile-web-app-status-bar-style` 은 iOS 가 설치 시점에 읽으므로, 홈 화면 앱을 지웠다가 다시 추가하면 확실하다.
 
 ## v42.7에 들어간 변경 (2026-12-04 23:47 KST) — 아이폰 홈 화면 앱 상단 상태바 흰 번짐
 
