@@ -1,6 +1,26 @@
 # Cloudflare Pages 배포 정보
 
-2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.6 (2026-12-04 23:20 KST) · 개인정보처리방침 v2.1**
+2026-11-29 배포 (Direct Upload, 무료 플랜). **최신: 앱 v42.7 (2026-12-04 23:47 KST) · 개인정보처리방침 v2.1**
+
+## v42.7에 들어간 변경 (2026-12-04 23:47 KST) — 아이폰 홈 화면 앱 상단 상태바 흰 번짐
+
+사용자 제보: 아이폰 실화면 상단 캡처(`attachments/2026-12-04/IMG_8120-0dd34f4b401d4d22b3c895f1613a8416.jpg`)와 함께 "아이폰에서 이거 위로 갈수록 하얗게 뿌연거 없앨수없어?". 캡처의 상태바 자리 픽셀은 `rgb(148,154,168)` 의 흰 회색 — 그 아래 헤더는 남색이었다.
+
+1. **헤더 단색** — iOS 26 홈 화면 앱은 맨 위 fixed 박스에 **단색** 배경이 없으면(그라데이션은 `background-color` 가 투명) 상태바 자리에 시스템 번짐(블러)을 그린다. `header.top` 의 그라데이션 두 곳(기본 규칙 + v35 디자인 레이어 `#0c1c3d→#0b1b3a→#0a1834`)을 모두 **`#0f1e3d` 단색**으로 바꿨다.
+2. **상태바·테마 색 일치** — `<meta name="theme-color">` `#0b1b3a` → **`#0f1e3d`**, `manifest.json` `theme_color` 도 `#0f1e3d`(이미지 캐시·스플래시용 `background_color` 는 어두운 `#0b1b3a` 그대로 — 흰 화면이 뜨지 않는다). `apple-mobile-web-app-status-bar-style` `black` → **`black-translucent`** 로 웹뷰가 상태바 뒤까지 올라가고 `env(safe-area-inset-top)` 만큼 헤더가 비켜난다.
+3. **html 바탕** — `html{background:#0f1e3d}`. `body` 는 기존 밝은 `#f4f6fa` 그대로 두어 하단 safe-area·스크롤 끝이 어두워지지 않게 했다. `header.top::before`(위로 120px, 같은 단색)로 바운스 순간에도 `#0f1e3d` 만 보이게 했다.
+4. **헤더 높이 추적 보강** — 상태바 inset 이 padding 으로 들어오므로 `ResizeObserver` 를 `{ box: "border-box" }` 로 관찰하고 `visualViewport` `resize` 에서도 `syncHeaderHeight()` 를 부른다(통화·핫스팟 배너처럼 inset 이 나중에 바뀌어도 `--hdr` 이 따라온다). content-box 관찰이던 v42.6 까지는 padding 만 바뀌면 높이 변화를 놓쳐 본문이 헤더를 48px 파고들었다(아래 QA 에서 실측).
+5. **`sw.js`** — `VERSION` `higher-v42.7-2026-12-04`.
+
+### 검증 (2026-12-04 23:40~23:47, 미리보기 `v427qa` + QA 하니스 `v427qa.html`)
+
+- **390×844** — 상태바 inset 0: `header.top` 높이 **55**, `--hdr` **55**, `main` padding-top **69**, 첫 카드 top 69 → 겹침 없음(여유 **14px**), 가로 넘침 **0px**. inset 59px 흉내: 헤더 **117**, `--hdr` **117**, `main` **131**, 여유 **14px**. 360×760 동일. 768×1024: 헤더 **170**, `--hdr` **170**, `main` **192**, 여유 **22px**. 1200×900: 헤더 **170**, `main` **192**, 여유 **22px**, 넘침 0px.
+- **색** — `header.top` computed `background-color rgb(15,30,61)` / `background-image none`, `html` `rgb(15,30,61)`, `::before` 120px `rgb(15,30,61)`, y=6 지점 요소도 `header.top`. 스크린샷 픽셀도 상태바 자리가 `(15,30,61)` — 제보 캡처의 `(148,154,168)` 과 대비.
+- **화면** — `work/v427-screenshots/`: `v427-topbar-390-final-…`, `v427-topbar-safe59-390-final-…`, `v427-topbar-768-…`, `v427-topbar-1200-…`.
+- **운영 반영** — `https://higher-club.pages.dev/` index **744,441 bytes md5 `f4a36dce…`**, `/sw.js` 5,221 bytes md5 `fe98b80b…`, `/manifest.json` 1,035 bytes md5 `7825d976…` (로컬과 세 파일 모두 같은 바이트), `/sw.js` `VERSION` `higher-v42.7-2026-12-04`. GitHub `d70d5d8`.
+- **푸시** — `send-highroll-push` 호출 **0회**. 운영진 `admin`·`wnsgod7079`·`lwh7079` 계정은 로그인하지 않았다(비로그인 상태의 공개 화면만 열었다).
+- **확인하지 못한 것** — ① 아이폰 실기기의 상태바는 이 자동화 브라우저(Chrome/Windows)에서 재현되지 않아 **실물 확인은 사용자 폰에서 필요**하다. ② iOS 는 `apple-mobile-web-app-status-bar-style` 을 설치 시점에 읽는 것으로 알려져 있어, 홈 화면 앱을 지우고 다시 추가해야 상태바 스타일 변경이 반영될 수 있다(단, 헤더 단색·`theme-color` 는 다음 실행부터 적용). ③ 그래도 시스템 번짐이 남으면 애플 권고대로 해당 메타 태그를 아예 지우는 방법이 있다(상태바가 페이지 색을 따라가고 아래에 붙는다).
+- **정리** — 미리보기 `v427qa` 배포 삭제 → `v427qa.higher-club.pages.dev` **404**.
 
 ## v42.6에 들어간 변경 (2026-12-04 23:20 KST) — 인스타그램식 사진 편집(비율·확대·회전·텍스트) + HighRoll 홈 피드
 
